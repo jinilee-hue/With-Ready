@@ -1,0 +1,170 @@
+/* With Ready — 5세 유치부 입학 예비생 콘텐츠 플랫폼 (started 2026-12-22).
+   Look = With Family concept D ("Cards"): grey page, white rounded canvas, tall gradient cards with a picture / friend popping
+   out of the top, dark navy pills, Outfit + Pretendard. Structure and content are its own (user: "디자인 스타일은 가져가더라도
+   구성이나 내용은 with family와 달라"). Screens so far: title → sign in → home (empty until the home layout is decided). */
+@font-face { font-family: 'Lilita One'; src: url('../assets/fonts/LilitaOne.woff2') format('woff2'); font-display: swap; }
+
+:root {
+  --bg: #eceef3; --canvas: #ffffff; --ink: #1c2032; --ink2: #5b6178; --soft: #9ba1b5; --line: #e8ebf2; --chip: #f2f4f8;
+  --shade: rgba(24, 28, 52, .12); --shade2: rgba(20, 24, 40, .22);
+  --acc: #8b5cf0;                       /* "Ready" in the wordmark + focus lines — one token, swap here for another brand colour */
+  --acc-l: #efebff; --bad: #e0583a; --gold: #ffd34d;
+  --f-bobo: #cfe6ff; --f-tata: #ffe2c4; --f-nunu: #fff1b0;   /* sticker grounds per friend */
+  --road-1: #fff7ea; --road-dash: #e9c99c; --sky: #eef7ff; --grass: #e3f4da;   /* the road */
+  --tv-osd: #7dff9a;
+  /* background pictures (Figma AI, pastel clay — 2026-12-22); ?bg=2 = the other road (see bg.html). login-1 = the school yard with its
+     rainbow painted out (tools: ~/.cache/agent-scratch/with-ready/derainbow.py) */
+  --bg-login: url('../assets/img/bg/login-1.webp'); --bg-road: url('../assets/img/bg/road-1.webp');
+  --bg-land: url('../assets/img/bg/land-1.webp');   /* 주차별 A: Alphabet Land */
+  --k-blue: #3f74f5; --k-pink: #ff5f9c; --k-purple: #8b5cf0; --k-sky: #3f9cf2; --k-violet: #c063dd; --k-coral: #ff7a5c;
+  --k-teal: #2db7a4; --k-orange: #ff9330; --k-green: #45b062;
+  --kakao: #fee500; --kakao-ink: #191600; --apple: #0b0b0f;
+  --font: 'Outfit', 'Pretendard', system-ui, sans-serif; --ko: 'Pretendard', 'Outfit', system-ui, sans-serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --pf-ink: var(--ink); --pf-acc: var(--acc); --pf-font: var(--font); --pf-weight: 800; --pf-ls: -.025em;   /* wordmark (js/wr-brand.js) */
+}
+:root[data-bg="2"] { --bg-road: url('../assets/img/bg/road-2.webp'); }   /* login (school yard) and A (Alphabet Hill) are decided (user 2026-12-22) */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+svg.fill { fill: currentColor; stroke: none; }
+
+/* ================================================================ screens: a white canvas on the grey page */
+.wr { position: fixed; inset: 0; }
+.fs { position: absolute; inset: 16px; display: none; border-radius: 30px; background: var(--canvas); overflow: hidden; box-shadow: 0 16px 48px rgba(24, 28, 52, .1); }
+.fs.on { display: flex; animation: fsin .45s cubic-bezier(.3, 1.2, .5, 1) both; }
+@keyframes fsin { 0% { opacity: 0; transform: translateY(14px); } }
+.primary { height: 60px; min-width: 260px; padding: 0 34px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 700; font-size: 20px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 12px 26px -10px rgba(20, 24, 40, .45); transition: transform .1s, opacity .3s; }
+.primary svg { width: 24px; height: 24px; stroke-width: 2.6; }
+.primary:active { transform: scale(.97); }
+
+/* ================================================================ the card face (With Family D .d-face). Children sized in cqw = % of the face width */
+.face { --ct: color-mix(in srgb, #fff8dc 84%, var(--c)); position: absolute; inset: 0; container-type: inline-size; border-radius: 9% / 8.6%; color: var(--ct);
+  background: radial-gradient(120% 80% at 12% 0%, color-mix(in srgb, #fff 30%, var(--c)) 0%, transparent 58%),
+    linear-gradient(160deg, color-mix(in srgb, #fff 8%, var(--c)) 0%, var(--c) 46%, color-mix(in srgb, #000 24%, var(--c)) 100%);
+  box-shadow: 0 2.4cqw 6cqw -1.6cqw color-mix(in srgb, var(--c) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -1px 0 rgba(0, 0, 0, .08); }
+.face .hero { position: absolute; left: 50%; bottom: 37%; height: 82cqw; width: auto; max-width: 118%; translate: -50% 0; transform-origin: 50% 100%;
+  filter: drop-shadow(0 2cqw 2.4cqw rgba(0, 0, 0, .22)); pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.face .hero.kid { height: 104cqw; bottom: 31%; }
+.face .ctext { position: absolute; left: 8cqw; right: 8cqw; bottom: 7.4cqw; }
+.face .ctext small { display: block; font-size: 4.2cqw; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; opacity: .84; margin-bottom: .8cqw; white-space: nowrap; }
+.face .ctext > b { display: block; font-size: var(--fs, 12cqw); font-weight: 700; line-height: 1.04; letter-spacing: -.015em; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; color: #fff; padding-bottom: .14em; margin-bottom: -.14em; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.6cqw); } }
+@keyframes rise { from { opacity: 0; transform: translateY(26px) scale(.96); } }
+@keyframes fade { from { opacity: 0; } }
+
+/* ================================================================ title: the brand big in the middle, the cards fanned along the bottom edge */
+.splash { flex-direction: column; align-items: center; justify-content: center; padding: 30px 40px calc(290px * var(--fk, 1));
+  background: radial-gradient(70% 55% at 18% 100%, color-mix(in srgb, var(--k-sky) 13%, transparent), transparent 70%),
+    radial-gradient(70% 55% at 82% 100%, color-mix(in srgb, var(--k-purple) 12%, transparent), transparent 70%), var(--canvas); }
+.sp-txt { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+.sp-txt .tag { margin: 0; font-size: 22px; font-weight: 500; color: var(--ink2); }
+.sp-load { width: 300px; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.sp-load i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--ink); transition: width .12s; }
+.splash .primary { opacity: 0; pointer-events: none; }
+.splash .primary.in { opacity: 1; pointer-events: auto; animation: rise .5s var(--ease); }
+.fine { color: var(--soft); font-weight: 600; font-size: 14px; letter-spacing: .04em; font-family: var(--ko); }
+.fan { position: absolute; left: 50%; bottom: 34px; width: 0; height: 0; scale: var(--fk, 1); transform-origin: 50% 100%; }
+.fan-card { position: absolute; left: -92px; bottom: 0; width: 184px; height: 194px; transform-origin: 50% 520%;
+  transform: rotate(calc((var(--i) - 3) * 9deg)); animation: fanin .9s var(--ease) both; animation-delay: calc(var(--i) * 70ms); }
+.narrow .fan-card:is(:first-child, :last-child) { display: none; }
+.fan-card .hero { animation: float 3.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.5s); }
+@keyframes fanin { from { transform: rotate(0deg) translateY(120px); opacity: 0; } }
+
+/* ================================================================ sign in (user 2026-12-22): a picture with the three friends standing in it,
+   the white login card on top in the middle. The friends are the company cut-outs (AI pictures get them wrong), not part of the picture. */
+.login { display: none; background: var(--bg-login) center / cover no-repeat, var(--canvas); }
+.login.on { display: block; }
+.lg-fr { position: absolute; z-index: 0; inset: 0; pointer-events: none; animation: fade .8s .15s backwards; }   /* z 0: the friends always stay behind the card */
+.lg-fr img { position: absolute; bottom: 5%; height: 36%; width: auto; filter: drop-shadow(0 16px 14px rgba(40, 60, 90, .28)); transform-origin: 50% 100%; }
+/* placed from the middle, next to the 460px card (user 2026-12-22: "로그인 박스쪽 가운데로" → then "양옆으로 좀더, 창·하단 풀과 겹치지
+   않게"): 28px clear of the card on each side, feet on the lawn above the front bushes and stones */
+.lg-fr .bobo { right: calc(50% + 258px); bottom: 10%; animation: sway2 4s ease-in-out infinite; }
+.lg-fr .tata { left: calc(50% + 258px); bottom: 8.5%; height: 27%; z-index: 1; animation: sway2 3.8s ease-in-out -.8s infinite; }
+.lg-fr .nunu { left: calc(50% + 318px); bottom: 10%; animation: sway2 4.6s ease-in-out -1.5s infinite; }
+@keyframes sway2 { 50% { rotate: -2.5deg; translate: 0 -6px; } }
+.lcard { position: absolute; z-index: 1; left: 50%; top: 50%; translate: -50% -50%; width: 460px; max-height: calc(100% - 40px); overflow-y: auto; scrollbar-width: none;
+  padding: 36px 38px 28px; margin: 0; background: #fff; border-radius: 34px; box-shadow: 0 24px 70px var(--shade2), 0 0 0 1px var(--line);
+  display: flex; flex-direction: column; gap: 10px; font-family: var(--ko); animation: rise .6s var(--ease) .1s backwards; }
+.lcard::-webkit-scrollbar { display: none; }
+.lcard > *, .lcol > * { flex-shrink: 0; }
+.lcol { display: contents; }               /* two groups (ID sign-in | quick sign-in) that sit side by side on landscape phones */
+.lhead { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 4px 0 14px; }
+.lsub { margin: 0; font-size: 16px; font-weight: 500; color: var(--ink2); }
+.field { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 16px; border-radius: 16px; background: var(--chip); color: var(--soft);
+  box-shadow: inset 0 0 0 1.5px transparent; transition: box-shadow .2s, background .2s; }
+.field:focus-within { background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); }
+.field input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-family: var(--ko); font-weight: 600; font-size: 16px; color: var(--ink); }
+.field input::placeholder { color: #b0b5c3; font-weight: 500; }
+.eye { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #a3a8b8; }
+.eye.on { color: var(--acc); background: var(--acc-l); }
+.err { margin: 0; color: var(--bad); font-weight: 700; font-size: 14px; padding-left: 4px; }
+.err:empty { display: none; }
+.lbtn { width: 100%; height: 54px; border-radius: 27px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; font-family: var(--ko);
+  font-size: 16px; font-weight: 700; transition: transform .1s, filter .2s; }
+.lbtn svg { width: 21px; height: 21px; }
+.lbtn:active { transform: scale(.97); }
+.lbtn.go { margin-top: 4px; background: var(--ink); color: #fff; box-shadow: 0 12px 26px -10px rgba(20, 24, 40, .45); }
+.lbtn.kakao { background: var(--kakao); color: var(--kakao-ink); }
+.lbtn.apple { background: var(--apple); color: #fff; }
+.ldiv { display: flex; align-items: center; gap: 12px; margin: 8px 0 2px; color: var(--soft); font-size: 13px; font-weight: 600; }
+.ldiv::before, .ldiv::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.lrow { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 2px; }
+.lghost { height: 46px; border-radius: 23px; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--ko); font-size: 15px; font-weight: 700; color: var(--ink2); }
+.lghost:hover, .lghost.on { background: var(--chip); color: var(--ink); }
+.lghost svg { width: 20px; height: 20px; }
+.code { display: none; align-items: center; gap: 8px; }
+.code.open { display: flex; animation: fsin .35s both; }
+.code .cells { display: flex; gap: 6px; flex: 1; min-width: 0; }
+.code .cells input { width: 100%; min-width: 0; height: 50px; border-radius: 12px; border: 0; background: var(--chip); text-align: center; font: 800 22px var(--font);
+  color: var(--ink); outline: 0; text-transform: uppercase; }
+.code .cells input:focus { background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.code .lbtn { width: auto; height: 50px; padding: 0 18px; margin: 0; }
+.shake { animation: shake .4s; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+/* ================================================================ smaller screens */
+@media (max-width: 1000px) {                 /* tablets portrait, phones: the login card alone in the middle */
+  .lcard { width: min(460px, calc(100% - 32px)); }
+  .lg-fr .bobo { left: 3%; right: auto; bottom: 3%; height: 20%; } .lg-fr .nunu { left: auto; right: 3%; bottom: 3%; height: 20%; }
+  .lg-fr .tata { left: auto; right: 17%; bottom: 2.5%; height: 15%; }   /* tablets: under the card, clear of it */
+}
+@media (max-width: 600px) {                  /* phones portrait */
+  .fs { inset: 10px; border-radius: 24px; }
+  .splash { padding: 24px 20px calc(290px * var(--fk, 1)); }
+  .sp-txt { gap: 14px; }
+  .sp-txt .tag { font-size: 17px; }
+  .sp-load { width: 220px; }
+  .primary { min-width: 220px; height: 56px; font-size: 18px; }
+  .lcard { padding: 28px 22px 20px; border-radius: 28px; }
+  .lg-fr img { bottom: 1.5%; height: 15%; } .lg-fr .bobo { left: 4%; height: 15%; } .lg-fr .nunu { right: 4%; height: 15%; }
+  .lg-fr .tata { right: 30%; bottom: 1%; height: 12%; }   /* under the card, all three in view */
+}
+@media (max-height: 520px) {                 /* phones landscape: the title fits above the fan, the login card in two columns */
+  .fs { inset: 8px; border-radius: 22px; }
+  .splash { padding: 14px 24px calc(290px * var(--fk, 1)); }
+  .sp-txt { gap: 10px; }
+  .sp-txt .tag { font-size: 16px; }
+  .primary { height: 48px; min-width: 200px; font-size: 17px; }
+  .fine { display: none; }
+  .lcard { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-items: center; width: min(740px, calc(100% - 24px)); max-height: calc(100% - 16px);
+    padding: 20px 28px; }
+  .lcol { display: flex; flex-direction: column; gap: 8px; }
+  .lhead { margin: 0 0 6px; gap: 4px; }
+  .lsub { font-size: 14px; }
+  .field { height: 48px; }
+  .lbtn { height: 48px; }
+  .ldiv { margin: 0; }
+}
+@media (max-width: 600px), (max-height: 520px) {   /* phones: no picture, no friends — the login card is the whole screen (user 2026-12-22) */
+  .login { background: var(--canvas); }
+  .lg-fr { display: none; }
+  .lcard { inset: 0; translate: none; width: auto; max-height: none; border-radius: 0; box-shadow: none; justify-content: center; align-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fan-card, .lg-fr, .lg-fr img, .hero, .fs.on, .lcard { animation: none !important; }
+}

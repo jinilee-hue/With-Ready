@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>With Ready · 주차별 시안</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* 주차별 시안 비교 (2026-12-22): A 선물상자 · B 길 위의 정거장. Each frame is the real app (index.html) in that look, as in week 3
+     with weeks 1–2 already watched (?demo). Laptop frames on top, phone frames below. */
+  :root { --bg: #eceef3; --ink: #1c2032; --ink2: #5b6178; --soft: #9ba1b5; --card: #ffffff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Pretendard', 'Outfit', system-ui, sans-serif; }
+  header { padding: 28px 32px 8px; }
+  h1 { margin: 0; font: 800 28px 'Outfit', 'Pretendard', sans-serif; letter-spacing: -.02em; }
+  header p { margin: 6px 0 0; color: var(--ink2); font-size: 15px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 18px 32px; }
+  .col { background: var(--card); border-radius: 24px; padding: 16px 16px 18px; box-shadow: 0 12px 30px rgba(24, 28, 52, .08); }
+  .col h2 { display: flex; align-items: center; gap: 10px; margin: 2px 4px 12px; font: 800 20px 'Outfit', 'Pretendard', sans-serif; }
+  .col h2 i { font-style: normal; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; font-size: 16px; }
+  .col h2 a { margin-left: auto; font: 600 14px 'Pretendard', sans-serif; color: var(--ink2); text-decoration: none; padding: 8px 14px; border-radius: 99px; background: #f2f4f8; }
+  .col h2 a:hover { color: var(--ink); }
+  .col ul { margin: 0 4px 12px; padding-left: 18px; color: var(--ink2); font-size: 14px; line-height: 1.6; }
+  .frame { position: relative; width: 100%; overflow: hidden; border-radius: 16px; background: var(--bg); }
+  .frame iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+  .phones { display: flex; justify-content: center; gap: 18px; margin-top: 14px; }
+  .phones .frame { width: 220px; border-radius: 22px; box-shadow: 0 0 0 6px var(--ink); }
+  @media (max-width: 900px) { .row { grid-template-columns: 1fr; padding: 14px 16px; } header { padding: 22px 16px 4px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>주차별 시안 — A 선물상자 · B 길 위의 정거장</h1>
+  <p>3주차인 상태예요(1~2주는 이미 본 것으로). 각 화면은 실제 앱이라 눌러 볼 수 있어요.</p>
+</header>
+<div class="row">
+  <section class="col">
+    <h2><i>A</i>선물상자<a href="index.html?at=home&view=week&wk=box&week=3&demo" target="_blank">새 창으로 열기</a></h2>
+    <ul><li>알파벳 언덕 지도에 선물상자 7개가 길을 따라 집처럼 서 있어요(화면 가득)</li>
+      <li>이번 주 상자를 누르면 들썩이다 뚜껑이 날아가고, 빛·별과 함께 보보·누누·타타가 튀어나온 뒤 그 주 카드가 쏟아지며 목록 화면으로</li>
+      <li>연 상자는 그 주 친구가 손을 흔들고 목록으로 · 다음 주 상자는 잠금 + 여는 날짜 · 목록에서 '전체 주차'로 지도 복귀</li></ul>
+    <div class="frame" data-w="1280" data-h="800"><iframe src="index.html?at=home&view=week&wk=box&week=3&demo" title="A 선물상자"></iframe></div>
+    <div class="phones"><div class="frame" data-w="390" data-h="844"><iframe src="index.html?at=home&view=week&wk=box&week=3&demo" title="A 선물상자 (폰)"></iframe></div></div>
+  </section>
+  <section class="col">
+    <h2><i>B</i>길 위의 정거장<a href="index.html?at=home&view=week&wk=road&week=3&demo" target="_blank">새 창으로 열기</a></h2>
+    <ul><li>들판 지도에 정거장 7개(화면 가득) — 보보·타타·누누가 고른 주로 깡충깡충 걸어간 뒤 그 주 목록 화면으로</li>
+      <li>다 본 주는 깃발, 보는 중인 주는 스티커 수 · 다음 주는 구름에 가려진 채 여는 날짜</li><li>목록에서 '전체 주차'로 지도 복귀</li></ul>
+    <div class="frame" data-w="1280" data-h="800"><iframe src="index.html?at=home&view=week&wk=road&week=3&demo" title="B 길 위의 정거장"></iframe></div>
+    <div class="phones"><div class="frame" data-w="390" data-h="844"><iframe src="index.html?at=home&view=week&wk=road&week=3&demo" title="B 길 위의 정거장 (폰)"></iframe></div></div>
+  </section>
+</div>
+<script>
+  // each iframe renders at its real size (1280×800 or 390×844) and is scaled down to the frame's width
+  function fit() {
+    document.querySelectorAll('.frame').forEach(f => {
+      const w = +f.dataset.w, h = +f.dataset.h, k = f.clientWidth / w, i = f.querySelector('iframe');
+      i.style.width = w + 'px'; i.style.height = h + 'px'; i.style.transform = `scale(${k})`; f.style.height = h * k + 'px';
+    });
+  }
+  addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

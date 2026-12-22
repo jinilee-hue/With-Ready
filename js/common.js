@@ -1,0 +1,33 @@
+// With Ready — shared helpers for the way in (ready.js) and the home (home.js): storage, escaping, line icons, card text size.
+window.WR = (() => {
+  const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+  const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const svg = d => `<svg viewBox="0 0 24 24">${d}</svg>`;
+  const IC = {
+    next: svg('<path d="M5 12h13M13 6l6 6-6 6"/>'),
+    prev: svg('<path d="M19 12H6M11 6l-6 6 6 6"/>'),
+    user: svg('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/>'),
+    lock: svg('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>'),
+    eye: svg('<path d="M2.8 12s3.4-6.2 9.2-6.2 9.2 6.2 9.2 6.2-3.4 6.2-9.2 6.2S2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.8"/>'),
+    key: svg('<circle cx="8" cy="12" r="3.6"/><path d="M11.6 12H21M17.5 12v3.2M20 12v2.4"/>'),
+    login: svg('<path d="M13.5 4.5h4A2.5 2.5 0 0 1 20 7v10a2.5 2.5 0 0 1-2.5 2.5h-4"/><path d="M4 12h11M11 8l4 4-4 4"/>'),
+    out: svg('<path d="M10.5 4.5h-4A2.5 2.5 0 0 0 4 7v10a2.5 2.5 0 0 0 2.5 2.5h4"/><path d="M9.5 12h10.5M16.5 8l4 4-4 4"/>'),
+    cal: svg('<rect x="3.8" y="5.5" width="16.4" height="14.5" rx="3"/><path d="M3.8 10h16.4M8.2 3.6v3.6M15.8 3.6v3.6"/>'),
+    menu: svg('<rect x="4" y="4" width="6.6" height="6.6" rx="1.8"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.8"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.8"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.8"/>'),
+    chant: svg('<path d="M4.5 6.5h9a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1-2.5 2.5H10l-3.5 3v-3h-2A2.5 2.5 0 0 1 2 13V9a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M19 8.5c1.2.9 2 2.3 2 3.9s-.8 3-2 3.9"/>'),
+    abc: svg('<path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/><path d="M9 9.5l10-2"/>'),
+    letter: svg('<path d="M3.5 18.5 8 5.5h1l4.5 13M5.2 14h6.6"/><path d="M20.5 18.5V13a2.8 2.8 0 0 0-5.3-1.2M20.5 15.6c-.6-.4-1.4-.6-2.3-.6-1.7 0-2.9.9-2.9 2s1 1.9 2.4 1.9c1.2 0 2.2-.6 2.8-1.5"/>'),
+    game: svg('<path d="M7 8h10a4 4 0 0 1 3.9 4.9l-.9 3.6a2.3 2.3 0 0 1-4 .8L14.6 16H9.4L8 17.3a2.3 2.3 0 0 1-4-.8l-.9-3.6A4 4 0 0 1 7 8z"/><path d="M8 11v3M6.5 12.5h3M15.5 11.5h.01M17.5 13.5h.01"/>'),
+    play: '<svg viewBox="0 0 24 24" class="fill"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.3 0-1.7l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg>',
+    check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+    close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+    kakao: '<svg viewBox="0 0 24 24" class="fill"><path d="M12 4C6.9 4 2.8 7.2 2.8 11.2c0 2.6 1.7 4.8 4.3 6.1l-1 3.6c-.1.4.3.7.6.5l4.3-2.9c.3 0 .7.1 1 .1 5.1 0 9.2-3.2 9.2-7.2S17.1 4 12 4z"/></svg>',
+    apple: '<svg viewBox="0 0 24 24" class="fill"><path d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.2.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2-1.1 2.8-2.3.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.5-1-2.5-3.6zM14.1 5.9c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.7-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg>',
+  };
+  IC.star = '<svg viewBox="0 0 24 24" class="fill"><path d="M12.79 4.95 L14.06 7.90 Q14.65 9.26 16.11 9.39 L19.32 9.69 Q21.32 9.87 19.81 11.20 L17.39 13.32 Q16.28 14.29 16.61 15.73 L17.32 18.87 Q17.76 20.83 16.03 19.80 L13.27 18.15 Q12.00 17.40 10.73 18.15 L7.97 19.80 Q6.24 20.83 6.68 18.87 L7.39 15.73 Q7.72 14.29 6.61 13.32 L4.19 11.20 Q2.68 9.87 4.68 9.69 L7.89 9.39 Q9.35 9.26 9.94 7.90 L11.21 4.95 Q12.00 3.10 12.79 4.95Z"/></svg>';
+  const fsOf = name => Math.min(13, 84 / Math.max(5, name.length * .56)).toFixed(2) + 'cqw';   // card title size by length (With Family D)
+  const shake = el => { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
+  const WEEKC = ['var(--k-blue)', 'var(--k-pink)', 'var(--k-orange)', 'var(--k-purple)', 'var(--k-teal)', 'var(--k-coral)', 'var(--k-green)'];   // one colour per week
+  return { get, put, esc, svg, IC, fsOf, shake, WEEKC };
+})();
