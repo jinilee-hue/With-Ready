@@ -1,6 +1,6 @@
 // With Ready — home. 7 weeks from Mon 2027-01-11, seen 주차별 (by week) or 메뉴별 (by menu); chants, Alphabet Songs, Letter Songs
 // and G-Learning games only — no worksheets, no parent pages (user 2026-12-22).
-//   주차별 has three looks while the user compares (?wk=): tiles (first build) · box · road. box and road are a MAP first that fills
+//   주차별 = box (decided 2026-12-22); ?wk=road · ?wk=tiles keep the other looks for comparing. box and road are a MAP first that fills
 //   the screen (user 2026-12-22): box = 7 gift boxes standing like houses along a path in Alphabet Land, road = 7 stops the friends
 //   hop along. Tapping one opens that week's screen (back: 전체 주차). Compare pages: weeks.html, bg.html.
 //   A week's content is ONE sideways-swiped row, not split by menu (user 2026-12-22).
@@ -22,7 +22,7 @@ window.WRHome = (() => {
   D.weeks.forEach(w => w.items.forEach((x, i) => { x.w = w.n; x.peek = FRIENDS[(CATS.findIndex(c => c.k === x.cat) + i) % 3]; }));
   const ALL = D.weeks.flatMap(w => w.items);
   const q = new URLSearchParams(location.search);
-  const WK = ['tiles', 'box', 'road'].includes(q.get('wk')) ? q.get('wk') : 'tiles';
+  const WK = ['tiles', 'box', 'road'].includes(q.get('wk')) ? q.get('wk') : 'box';   // 주차별 = A gift boxes (user 2026-12-22); ?wk=road|tiles keep the others
   const MAP = WK === 'box' || WK === 'road';   // a map first, then the week's own screen
 
   // which weeks are open: up to this week (before 1/11 the first week is open as a preview; after the 7th all stay open)
