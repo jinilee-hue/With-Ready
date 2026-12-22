@@ -71,7 +71,7 @@ http://127.0.0.1:5471/ — 테스트 링크: `?at=login`, `?at=home`(로그인�
 | `js/wr-brand.js` | 브랜드(친구들이 튀어나오는 타일 + With Ready 워드마크). With Family `wf-brand.js` 복사본 |
 | `tools/stickers.py` | 친구 얼굴 스티커(`assets/img/stickers/*.webp`)를 jump 그림에서 잘라 만든다 |
 | `assets/` | 캐릭터(보보·타타·누누 jump, 로그인용 bobo-point·nunu-book·tata-stand), 손가락(hand), 그림 단어 6개, 썸네일, Lilita One 폰트 — With Family 에서 복사 |
-| `assets/img/bg/` | 배경 그림 `login-1`(학교 앞마당, 무지개 지움 — `~/.cache/agent-scratch/with-ready/derainbow.py`)·`land-1`(알파벳 언덕, Figma 130:2)·`road-1/2`. Figma AI(gemini-3.1-flash-image)로 생성 — Blend Station 파일 프레임 129:2–129:7. `login-2` = `road-2` 와 같은 그림(파스텔 골짜기, 사용자 2026-12-22 — 하늘 놀이터 대신, 하늘 놀이터 원본은 bg-src/login-2.png), 원본 PNG 는 `~/.cache/agent-scratch/with-ready/bg-src/`. 화면에서 흐려 보여 2026-12-22 Real-ESRGAN ×4 (`realesrgan-x4plus-anime`)로 키움 — 로그인·언덕 5504×3072, 길 6336×2688, WebP q90. 4배 PNG 마스터는 `bg-src/x4/`. 같은 날 클레이 하이라이트를 낮춰 광택을 줄임 |
+| `assets/img/bg/` | 배경 그림 `login-1`(학교 앞마당, 무지개 지움 — `~/.cache/agent-scratch/with-ready/derainbow.py`)·`land-1`(알파벳 언덕, Figma 130:2)·`road-1/2`. Figma AI(gemini-3.1-flash-image)로 생성 — Blend Station 파일 프레임 129:2–129:7. `login-2` = `road-2` 와 같은 그림(파스텔 골짜기, 사용자 2026-12-22 — 하늘 놀이터 대신, 하늘 놀이터 원본은 bg-src/login-2.png), 원본 PNG 는 `~/.cache/agent-scratch/with-ready/bg-src/`. 화면에서 흐려 보여 2026-12-22 Real-ESRGAN ×4 (`realesrgan-x4plus-anime`)로 키움 — 로그인·언덕 5504×3072, 길 6336×2688, WebP q90. 4배 PNG 마스터는 `bg-src/x4/` |
 | `assets/img/box/` | 주차별 A 선물상자 7색 × back·front·lid. 원본 시트 `~/.cache/agent-scratch/with-ready/box/sheet.png`(Figma 131:6)를 배경과 같이 2026-12-22 Real-ESRGAN ×4 한 뒤 `cut_box.py` 자리를 4배로 다시 자름 — 1520×1880 WebP. 화면 비율은 그대로 380∶470. 흰 리본에 상자 색이 비치던 반사는 회색 음영만 남기고 채도를 낮춤. 뚜껑은 상자 색을 유지하고, 뚜껑·테두리 광택은 줄임 |
 
 ## 7주 편성 (임시안 — 사용자 확정 전)

@@ -16,8 +16,8 @@
      rainbow painted out (tools: ~/.cache/agent-scratch/with-ready/derainbow.py) */
   /* smooth 3D renders like the friends (user 2026-12-22: "캐릭터와 같은 질감으로 깨끗하게", not clay) — Figma 131:2–131:5.
      The clay set stays for comparing: ?tex=clay. Pictures are Real-ESRGAN ×4 (5504×3072 / 6336×2688). */
-  --bg-login: url('../assets/img/bg/login-s.webp?v=5'); --bg-road: url('../assets/img/bg/road-1s.webp?v=5');
-  --bg-land: url('../assets/img/bg/land-s.webp?v=5');   /* 주차별 A: Alphabet Land */
+  --bg-login: url('../assets/img/bg/login-s.webp?v=6'); --bg-road: url('../assets/img/bg/road-1s.webp?v=6');
+  --bg-land: url('../assets/img/bg/land-s.webp?v=6');   /* 주차별 A: Alphabet Land */
   --k-blue: #3f74f5; --k-pink: #ff5f9c; --k-purple: #8b5cf0; --k-sky: #3f9cf2; --k-violet: #c063dd; --k-coral: #ff7a5c;
   --k-teal: #2db7a4; --k-orange: #ff9330; --k-green: #45b062;
   --kakao: #fee500; --kakao-ink: #191600; --naver: #03c75a; --apple: #0b0b0f;
@@ -25,9 +25,9 @@
   --ease: cubic-bezier(.2, .8, .2, 1);
   --pf-ink: var(--ink); --pf-acc: var(--acc); --pf-font: var(--font); --pf-weight: 800; --pf-ls: -.025em;   /* wordmark (js/wr-brand.js) */
 }
-:root[data-bg="2"] { --bg-road: url('../assets/img/bg/road-2s.webp?v=5'); }   /* login (school yard) and A (Alphabet Hill) are decided (user 2026-12-22) */
-:root[data-tex="clay"] { --bg-login: url('../assets/img/bg/login-1.webp?v=5'); --bg-road: url('../assets/img/bg/road-1.webp?v=5'); --bg-land: url('../assets/img/bg/land-1.webp?v=5'); }
-:root[data-tex="clay"][data-bg="2"] { --bg-road: url('../assets/img/bg/road-2.webp?v=5'); }
+:root[data-bg="2"] { --bg-road: url('../assets/img/bg/road-2s.webp?v=6'); }   /* login (school yard) and A (Alphabet Hill) are decided (user 2026-12-22) */
+:root[data-tex="clay"] { --bg-login: url('../assets/img/bg/login-1.webp?v=6'); --bg-road: url('../assets/img/bg/road-1.webp?v=6'); --bg-land: url('../assets/img/bg/land-1.webp?v=6'); }
+:root[data-tex="clay"][data-bg="2"] { --bg-road: url('../assets/img/bg/road-2.webp?v=6'); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: hidden; }
