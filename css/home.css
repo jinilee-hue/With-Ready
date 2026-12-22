@@ -15,13 +15,13 @@
 .hchip svg { width: 20px; height: 20px; }
 .hout { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--ink2); }
 .hout:hover { background: var(--chip); color: var(--ink); }
-.hbody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 32px 40px; }
+.hbody { flex: 1; min-height: 0; overflow-y: hidden; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 32px 40px; }
 
 /* the picker: 7 week tiles, or 4 menu tiles — sticks under the header while the sections scroll */
 .pick { position: sticky; top: 0; z-index: 2; display: grid; gap: 12px; padding: 8px 0 18px; background: linear-gradient(var(--canvas) 86%, transparent); }
 .pick.week { grid-template-columns: repeat(7, 1fr); }
 .pick.menu { display: flex; justify-content: center; gap: 32px; padding-bottom: 0; }   /* names under the icons: less room below, so the cards start where they did */
-.secs[class*=" m-"] > .whead { margin-top: -2px; }
+.secs[class*=" m-"] > .whead { margin-top: 14px; }   /* room between the menu names and the menu's title (user 2026-12-22) */
 .wk { position: relative; height: 112px; border-radius: 22px; background: var(--chip); display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; padding: 8px 6px 14px; color: var(--ink); transition: transform .15s, background .25s, color .25s, box-shadow .25s; }
 .wk small { font-size: 11px; font-weight: 700; letter-spacing: .16em; color: var(--soft); }
@@ -62,21 +62,21 @@
 .wdate { display: inline-flex; align-items: center; gap: 6px; font-family: var(--ko); font-size: 15px; font-weight: 600; color: var(--ink2); }
 .wdate svg { width: 18px; height: 18px; }
 /* 주차별: the week's content in ONE row, swiped sideways (no menu sections). It runs to the screen edges so the next card peeks in. */
-.rnav { position: relative; z-index: 1; display: flex; justify-content: flex-end; gap: 14px; margin: -10px 0 8px; }   /* under the row, bottom right, big (user 2026-12-22) */
+.rnav { position: relative; z-index: 1; display: flex; justify-content: flex-end; gap: 14px; margin: 0 0 8px; }   /* under the row, bottom right, big (user 2026-12-22) */
 .rn { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink); transition: background .2s, color .2s, opacity .2s; }
 .rn svg { width: 28px; height: 28px; }
 .rn:hover:not(:disabled) { background: var(--ink); color: #fff; }
 .rn:disabled { opacity: .35; cursor: default; }
 @media (hover: none) { .rnav { display: none; } }   /* touch: just swipe */
 .rail { display: flex; gap: clamp(34px, 3vw, 42px); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
-  margin: -42px -32px -40px; padding: 64px 32px 90px; scroll-padding-inline: 32px; }   /* top: room for what pops out over a card (letter characters, the badge) —
+  margin: -42px -32px -70px; padding: 64px 32px 90px; scroll-padding-inline: 32px; }   /* bottom: the ← → sit 20px under the cards (a margin on .rnav would collapse into this one) */   /* top: room for what pops out over a card (letter characters, the badge) —
      the negative margin keeps the cards where they were */   /* top: sticker + hover lift, bottom: the card glow (it fades ~80px down) */
 .rail::-webkit-scrollbar { display: none; }
 .rail { position: relative; z-index: 0; }   /* keeps the cards' own z-index (earlier card on top) inside the row — never over the player */
 .rail::after { content: ''; flex: none; width: 1px; }   /* end room for the last card's friend (the gap before it) */
 /* big cards (user 2026-12-22), as big as the height allows with the ← → under the row still on screen: the header and the menu / week tiles
    take ~410px (menu, tiles); a week's own screen has no tiles above (~320px) */
-.rail .card { flex: none; width: clamp(240px, min(36vw, calc((100vh - 410px) / 1.06)), 460px); scroll-snap-align: start; }
+.rail .card { flex: none; width: clamp(180px, min(36vw, calc((100vh - 426px) / 1.06)), 460px); scroll-snap-align: start; }   /* no vertical scroll (user 2026-12-22): sized so the row and its ← → fit the height */
 .secs.wt .rail .card { width: clamp(240px, min(36vw, calc((100vh - 450px) / 1.06)), 460px); }   /* the week tiles + letter chips are taller */
 .rail.dragging { scroll-snap-type: none; cursor: grabbing; }
 .rail.dragging .card { pointer-events: none; }
@@ -93,6 +93,7 @@
 .face .peek { position: absolute; right: -9cqw; bottom: 36%; height: 50cqw; width: auto; rotate: 7deg; transform-origin: 50% 100%;
   filter: drop-shadow(0 1.6cqw 2cqw rgba(0, 0, 0, .25)); pointer-events: none; user-select: none; }
 .card:hover .peek { animation: float 1.6s ease-in-out infinite; }
+.face .peek.tutor { height: 46cqw; max-width: 50cqw; object-fit: contain; object-position: 50% 100%; }   /* game tutors come in all shapes (the croc is wide) */
 .face .meta { display: flex; align-items: center; gap: 1.6cqw; margin-top: 2.6cqw; font-size: 4.8cqw; font-weight: 500; }
 .face .meta svg { width: 5.4cqw; height: 5.4cqw; }
 .face .meta b { font-weight: 700; }
@@ -219,7 +220,7 @@
 /* a week's own screen (A/B): [전체] [◀] Week n / letters · dates [▶] in the middle — the same tiles as the 메뉴별 icons (user 2026-12-22) */
 /* 전체 at the left end, ◀ week ▶ in the middle. Placed like 메뉴별 (user 2026-12-22): this row where the menu icons are, the cards where the
    menu's cards are (the gap under it = the menu's title row), same card size */
-.whead.wnavs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 6px 0 77px; }
+.whead.wnavs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 8px 0 91px; }   /* same line as the 메뉴별 icon row */
 .wgroup { display: flex; align-items: center; gap: 14px; }
 .wn { position: relative; width: 84px; height: 84px; flex: none; border-radius: 26px; display: grid; place-items: center; background: #fff; color: var(--ink2);
   box-shadow: inset 0 0 0 1.5px #dfe3ec; transition: color .2s, transform .15s, box-shadow .2s, opacity .2s; }
@@ -266,17 +267,8 @@
 /* ================================================================ 메뉴별 boards */
 
 /* Alphabet Song · a TV and its channels */
-.tvb { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: 40px; align-items: start; margin-top: 18px; }
+.tvb { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: 40px; align-items: start; margin-top: 22px; }   /* TV starts where the other menus' cards do */
 .tv { position: sticky; top: 8px; padding-top: 56px; }
-@media (min-width: 1101px) and (min-height: 521px) {   /* TV and channels side by side: the TV stays put, only the channel list scrolls
-                                                          (user 2026-12-22 — the page scroll slid the TV under the menu icons) */
-  .hbody:has(> .secs.m-abc) { display: flex; flex-direction: column; overflow: hidden; }
-  .hbody:has(> .secs.m-abc) > .pick { flex: none; }
-  .secs.m-abc { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .secs.m-abc .whead { flex: none; }
-  .secs.m-abc .tvb { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }   /* stretch: the list takes the row's height and scrolls */
-  .secs.m-abc .tv { position: relative; top: 0; align-self: start; justify-self: center; width: 100%; }
-  .secs.m-abc .chs { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 12px 14px 12px 2px; margin: -12px -14px 0 -2px; }
 }
 .ant { position: absolute; top: 8px; width: 5px; height: 64px; border-radius: 3px; background: var(--ink2); transform-origin: 50% 100%; }
 .ant.a1 { left: 44%; rotate: -26deg; } .ant.a2 { left: 54%; rotate: 22deg; }
@@ -349,10 +341,13 @@
 @media (max-width: 1100px) {
   .wk { height: 96px; } .wk .wd { display: none; }
   .gb-lb small { display: none; }
-  .tvb { grid-template-columns: 1fr; gap: 26px; }
+  .tvb { grid-template-columns: minmax(0, 1fr); gap: 26px; }   /* minmax: a long channel name can't push the list past the screen */
   .tv { position: relative; top: 0; max-width: 640px; width: 100%; justify-self: center; }
 }
 @media (max-width: 600px) {                  /* phones portrait */
+  .pick.menu { justify-content: space-between; }   /* the four icons span the same width as the content under them */
+  .ch-t { min-width: 0; } .ch-t b, .ch-t small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tvb { margin-top: 20px; }
   .htop { grid-template-columns: 1fr auto; grid-template-areas: "brand who" "seg seg"; padding: 14px 16px 10px; gap: 12px; }
   .hbrand { grid-area: brand; } .hwho { grid-area: who; } .seg { grid-area: seg; }
   .seg button { flex: 1; justify-content: center; height: 42px; }
@@ -376,8 +371,8 @@
   .rs-cloud { width: 62px; } .rs-cloud em { font-size: 9px; margin-top: 6px; } .rs-cloud em svg { width: 9px; height: 9px; }
   .rd-svg .rd-way { stroke-width: 23; } .rd-svg .rd-dash { stroke-dasharray: 1 10; }
   .rd-f { height: 46px; } .map .rd-f { height: 62px; }
-  .land { --gbw: 96px; --gbn: 190px; }
-  .whead.wnavs, .wgroup { gap: 6px; } .whead.wnavs { margin: 2px 0 69px; } .wn { width: 56px; height: 56px; border-radius: 18px; } .wn svg { width: 26px; height: 26px; }
+  .land { --gbw: 118px; --gbn: 200px; }   /* phones: bigger boxes, out to the sides (js shrinks them with --bk if the height runs out) */
+  .whead.wnavs, .wgroup { gap: 6px; } .whead.wnavs { margin: 10px 0 77px; }   /* 56px tiles centred on the 68px menu icons */ .wn { width: 56px; height: 56px; border-radius: 18px; } .wn svg { width: 26px; height: 26px; }
   .wtitle { min-width: 0; margin: 0 2px; } .wtitle h2 { font-size: 24px; } .wsub { font-size: 12px; }
   .pick.menu { gap: 10px; }
   .ct { min-width: 0; gap: 6px; } .ct i { width: 68px; height: 68px; border-radius: 21px; } .ct i svg { width: 34px; height: 34px; } .ct b { font-size: 12px; }
@@ -395,7 +390,10 @@
     .cheer .ch-in { padding: 0 30px 24px; } .ch-fr img { height: 110px; } .ch-fr { margin-top: -70px; }
 }
 @media (max-height: 520px) {                 /* phones landscape */
-  .whead.wnavs { margin: 0 0 65px; } .wn { width: 52px; height: 52px; border-radius: 16px; } .wn svg { width: 24px; height: 24px; } .wtitle h2 { font-size: 22px; } .wsub { font-size: 12px; }
+  .secs[class*=" m-"] > .whead { display: none; }   /* too short for a title row: the picked icon's name says it */
+  .rail .card, .secs.wt .rail .card { width: clamp(130px, calc((100vh - 184px) / 1.06), 230px) !important; }
+  .tvb { margin-top: 18px; }
+  .whead.wnavs { margin: 5px 0 26px; } .secs[class*=" m-"] > .whead { margin-top: 10px; } .wn { width: 52px; height: 52px; border-radius: 16px; } .wn svg { width: 24px; height: 24px; } .wtitle h2 { font-size: 22px; } .wsub { font-size: 12px; }
   .htop { padding: 10px 20px 8px; }
   .seg button { height: 38px; padding: 0 16px 0 13px; font-size: 15px; }
   .hbody { padding: 0 20px 24px; }

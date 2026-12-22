@@ -58,12 +58,15 @@ window.WRHome = (() => {
         <div class="ctext"><small>${esc(x.sub)}</small><b>${x.name}</b>
           <div class="meta">${IC.play}<b>Watch</b></div></div></div></button>`;
   };
+  // G-Learning cards: each game's own tutor leans on its card (user 2026-12-22) — copied from the game folders into assets/img/tutors
+  const TUTOR = { 'Toy Catch': 'tutors/monkey', 'Croco Phonics': 'tutors/croc', 'Eye Catch': 'tutors/monster', 'Magic Block': 'tutors/fox',
+    'Phonics Puzzle': 'tutors/bunny', 'Phonics Run': 'chars/tata-jump', 'Phonics Match': 'tutors/fuzz' };
   const card = (x, i = 0) => {
     if (x.cat === 'letter') return letterCard(x, i);
-    const lock = !isOpen(x.w), cat = CAT[x.cat];
+    const lock = !isOpen(x.w), cat = CAT[x.cat], tut = x.cat === 'game' && TUTOR[x.name];
     return `<button class="card${lock ? ' lock' : ''}${seen(x) ? ' isdone' : ''}" data-url="${esc(x.url)}" style="z-index:${200 - i}" aria-label="${esc(x.name)}${lock ? ' (잠김)' : ''}">
       <div class="face isphoto" style="--c:${cat.c};--fs:${fsOf(x.name)}"><span class="photo"><img src="assets/thumbs/${x.thumb}" alt="" loading="lazy" draggable="false"></span>
-        <img class="peek" src="assets/img/chars/${x.peek}-jump.webp" alt="" draggable="false">
+        <img class="peek${tut ? ' tutor' : ''}" src="assets/img/${tut || `chars/${x.peek}-jump`}.webp" alt="" draggable="false">
         ${lock ? `<span class="tag">${IC.lock}${D.weeks[x.w - 1].open}</span>` : ''}${sticker(x)}
         <div class="ctext"><small>${esc(x.sub)}</small><b>${esc(x.name)}</b>
           <div class="meta">${x.cat === 'game' ? IC.game + '<b>Play</b>' : IC.play + '<b>Watch</b>'}</div></div></div></button>`;
@@ -133,19 +136,22 @@ window.WRHome = (() => {
     const gaps = sz.slice(1).map((v, i) => (sz[i] + v) / 2), tot = gaps.reduce((a, v) => a + v, 0), at = [0];
     gaps.forEach(g => at.push(at[at.length - 1] + g / tot));
     let P;
-    if (vert && land) {   // portrait A: boxes zig-zag down in two columns. A box must clear the one two places above it (same column);
-      // if the screen is too short for that, every box gets smaller (--bk) until they fit
-      const ax = W * .2, mx = W / 2; let k = 1, y = [];
-      for (let it = 0; it < 6; it++) {
+    if (vert && land) {   // portrait A: boxes zig-zag down in two columns that reach the screen's sides (user 2026-12-22: use the full
+      // width on phones). A box must clear the one two places above it (same column) — and the one just above when the two are too wide
+      // to pass side by side. The boxes get the biggest size (--bk) at which all seven still fit the screen's height
+      const side = 14; let y = [], ws = [];
+      const lay = k => {
         road.style.setProperty('--bk', k.toFixed(3));
-        const hs = items.map(artB), lb = items.map(b => b.offsetHeight - artB(b));
+        const hs = items.map(artB), lb = items.map(b => b.offsetHeight - artB(b)); ws = items.map(b => b.offsetWidth);
         const t = Math.max(H * .26, hdr + hs[0] + drop), bot = H - 24 - lb[n - 1];
-        y = [t]; for (let i = 1; i < n; i++) y[i] = Math.max(y[i - 1] + 24, i > 1 ? y[i - 2] + lb[i - 2] + hs[i] + drop + 4 : 0);
-        const over = y[n - 1] - bot;
-        if (over <= 0) { y = y.map((v, i) => v - over * i / (n - 1)); break; }   // spread the room that's left
-        k *= Math.max(.6, (bot - t) / (y[n - 1] - t));
-      }
-      P = y.map((v, i) => [mx + (i % 2 ? ax : -ax), v]);
+        y = [t]; for (let i = 1; i < n; i++) y[i] = Math.max(y[i - 1] + (ws[i - 1] + ws[i] > W - 2 * side ? lb[i - 1] + hs[i] + drop + 4 : 24),
+          i > 1 ? y[i - 2] + lb[i - 2] + hs[i] + drop + 4 : 0);
+        return bot - y[n - 1];   // room left (< 0: doesn't fit)
+      };
+      let k = 1, room = lay(k);
+      while (room < 0 && k > .42) { k -= .04; room = lay(k); }
+      y = y.map((v, i) => v + room * i / (n - 1));   // spread the room that's left
+      P = y.map((v, i) => [i % 2 ? W - side - ws[i] / 2 : side + ws[i] / 2, v]);   // left boxes against the left side, right ones against the right
     } else if (vert) {   // portrait: the path winds down the screen, left / right
       road.style.removeProperty('--bk');
       const t = Math.max(H * (land ? .3 : .1), hdr + above), b = H * .88, ax = W * .2, mx = W / 2;
@@ -231,19 +237,8 @@ window.WRHome = (() => {
   // the menu's content just runs on in order; a locked item still shows its opening date
   function boardHTML() {
     // Letter Song: one row of letter-character cards like Chant / G-Learning (user 2026-12-22 — was the A–Z block board)
-    if (selCat === 'abc') {
-      const list = ALL.filter(x => x.cat === 'abc'), x = list[tvIdx];
-      return `<div class="tvb"><div class="tv" style="--c:var(--k-blue)"><i class="ant a1"></i><i class="ant a2"></i>
-          <div class="tv-body"><div class="tv-scr" id="tvScr"><img src="assets/thumbs/${x.thumb}" alt=""><span class="tv-noise"></span>
-            <button class="tv-play" data-url="${esc(x.url)}" aria-label="Play ${esc(x.name)}">${IC.play}</button><span class="tv-ch">CH ${tvIdx + 1}</span></div>
-            <div class="tv-side"><i class="knob"></i><i class="knob sm"></i><i class="grill"></i></div></div>
-          <div class="tv-cap"><small>${esc(x.sub)}</small><b>${esc(x.name)}</b></div></div>
-        <div class="chs">${list.map((y, i) => { const lock = !isOpen(y.w);
-          return `<button class="ch${i === tvIdx ? ' on' : ''}${lock ? ' lock' : ''}${seen(y) ? ' isdone' : ''}" data-i="${i}" data-url="${esc(y.url)}">
-            <span class="ch-n">CH ${i + 1}</span><span class="ch-th"><img src="assets/thumbs/${y.thumb}" alt="" loading="lazy"></span>
-            <span class="ch-t"><b>${esc(y.name)}</b><small>${lock ? IC.lock + D.weeks[y.w - 1].open : esc(y.sub)}</small></span>${sticker(y)}</button>`; }).join('')}</div></div>`;
-    }
-    // Chant · Letter Song · G-Learning: ONE plain row swiped sideways, like 주차별 — no stage / shelf frame (user 2026-12-22: "틀에 넣으니까 이상해")
+    // every menu (Chant · Alphabet Song · Letter Song · G-Learning) = ONE plain row swiped sideways, like 주차별 — no stage / shelf / TV
+    // (user 2026-12-22: "틀에 넣으니까 이상해", then "Alphabet Song도 다른 ui와 통일")
     return `<div class="rail" id="hRail" data-k="${selCat}">${ALL.filter(x => x.cat === selCat).map(card).join('')}</div>` + RNAV;
   }
 
