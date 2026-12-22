@@ -92,7 +92,7 @@ window.WRHome = (() => {
   const PEEK = {"bobo": {"ar": 1.2383, "eyeBottom": 86.45, "eyes": [{"x": 37.73, "y": 57.94, "w": 19.24, "h": 28.51, "pw": 53.9, "ph": 55.7, "px": 72.1, "py": 50.8}, {"x": 71.69, "y": 56.54, "w": 17.36, "h": 28.51, "pw": 55.4, "ph": 54.9, "px": 32.1, "py": 52.9}]}, "tata": {"ar": 1.352, "eyeBottom": 86.0, "eyes": [{"x": 26.04, "y": 59.2, "w": 18.05, "h": 26.8, "pw": 54.1, "ph": 59.7, "px": 73.0, "py": 55.2}, {"x": 60.06, "y": 58.8, "w": 17.16, "h": 26.0, "pw": 55.2, "ph": 58.5, "px": 27.6, "py": 58.5}]}, "nunu": {"ar": 1.1667, "eyeBottom": 93.14, "eyes": [{"x": 23.32, "y": 67.65, "w": 19.12, "h": 22.79, "pw": 50.5, "ph": 57.0, "px": 65.9, "py": 60.8}, {"x": 60.92, "y": 70.1, "w": 19.53, "h": 23.04, "pw": 49.5, "ph": 57.4, "px": 31.2, "py": 59.6}]}};
   const peekHTML = (f, j, n) => { const P = PEEK[f], hw = [46, 38, 31][n - 1], cx = [[50], [33, 67], [26, 50, 74]][n - 1][j];
     const top = 42.05 - P.eyeBottom / 100 * hw / P.ar + .6;   // cqw of the box: its front wall starts at 42.05cqw (34% of the 380×470 frame)
-    return `<span class="pk" style="left:${cx - hw / 2}cqw;top:${top.toFixed(2)}cqw;width:${hw}cqw;--d:${(j * -1.4).toFixed(1)}s"><img src="assets/img/peek/${f}.webp" alt="" draggable="false">${P.eyes.map(e =>
+    return `<span class="pk" style="left:${cx - hw / 2}cqw;top:${top.toFixed(2)}cqw;width:${hw}cqw;--d:${(j * -1.4).toFixed(1)}s;--pd:${(j * 1.05).toFixed(2)}s"><img src="assets/img/peek/${f}.webp?v=2" alt="" draggable="false">${P.eyes.map(e =>
       `<i class="pk-eye" style="left:${e.x}%;top:${e.y}%;width:${e.w}%;height:${e.h}%"><b style="top:${e.py}%;width:${e.pw}%;height:${e.ph}%;--lo:${(e.pw / 2 + 3).toFixed(1)}%;--hi:${(100 - e.pw / 2 - 3).toFixed(1)}%"></b></i>`).join('')}</span>`; };
   const CLOUD = '<svg viewBox="0 0 120 70"><path d="M30 64C14 64 4 54 6 42s14-18 24-15c2-14 14-24 29-22 13 2 21 11 23 22 4-6 12-8 19-6 11 3 16 13 13 24-2 11-12 19-24 19z"/></svg>';
   const FLAG = '<svg viewBox="0 0 30 44"><path d="M5 42V4" stroke-width="3"/><path d="M6 5h18l-5 7 5 7H6z" class="fl"/></svg>';
@@ -109,13 +109,13 @@ window.WRHome = (() => {
     const open = isOpen(w.n), un = open && unboxed(w.n), c = BOXC[w.n - 1];
     const st = FRIENDS.filter(f => w.items.some(x => seen(x) && x.peek === f));   // the friends who stamped something this week peek out
     return `<button class="gb ${!open ? 'lock' : un ? 'open' : 'shut'}${w.n === selWeek ? ' sel' : ''}${w.n === cur ? ' now' : ''}${weekDone(w) ? ' full' : ''}" data-w="${w.n}" style="--c:${WEEKC[w.n - 1]}" aria-label="Week ${w.n}">
-      ${open && !un ? '<span class="new">NEW</span>' : ''}
+      ${open && !un ? `<span class="new pin"><svg viewBox="0 0 64 80" aria-hidden="true"><path d="M32 3C16.5 3 4 15.3 4 30.6 4 50.5 32 77 32 77s28-26.5 28-46.4C60 15.3 47.5 3 32 3z"/></svg><b>NEW</b></span>` : ''}
       <span class="gb-art"><span class="gb-glow"></span>
-        <img class="gb-back" src="assets/img/box/back-${c}.webp?v=5" alt="" draggable="false">
+        <img class="gb-back" src="assets/img/box/back-${c}.webp?v=6" alt="" draggable="false">
         <span class="gb-in">${un ? st.map((f, j) => peekHTML(f, j, st.length)).join('') : ''}</span>
-        <img class="gb-front" src="assets/img/box/front-${c}.webp?v=5" alt="" draggable="false">
+        <img class="gb-front" src="assets/img/box/front-${c}.webp?v=6" alt="" draggable="false">
         ${!open ? `<i class="gb-lock">${IC.lock}</i>` : weekDone(w) ? `<i class="gb-star">${IC.star}</i>` : ''}
-        <img class="gb-lid" src="assets/img/box/lid-${c}.webp?v=5" alt="" draggable="false"></span>
+        <img class="gb-lid" src="assets/img/box/lid-${c}.webp?v=6" alt="" draggable="false"></span>
       <span class="gb-lb"><b><span class="ww">Week </span>${w.n}</b><small>${open ? w.letters.map(l => l[0]).join(' ') : w.open}</small></span></button>`; }).join('');
 
   // B · the road: 7 stops on a winding path, the three friends stand on the picked week and hop to the next one
@@ -138,7 +138,9 @@ window.WRHome = (() => {
     const W = road.clientWidth, H = road.clientHeight, vert = H > W * 1.15, hdr = $('.htop').getBoundingClientRect().bottom - road.getBoundingClientRect().top;
     const items = [...road.querySelectorAll('[data-w]')], drop = phone ? 8 : 14;
     const artB = b => { const a = b.querySelector('.gb-art'); return a.offsetTop + a.offsetHeight; };   // a box's height above its point
-    const above = land ? Math.max(...items.map(artB)) + drop : (phone ? 56 : 76);   // room a week needs above its point (a box / the friends)
+    // room a box needs above its point: the box + the NEW pin floating over this week's box (when the pin sits above it)
+    const need = b => { const p = b.querySelector('.new.pin'); return artB(b) + (p && getComputedStyle(p).bottom !== 'auto' ? Math.max(0, p.offsetHeight - 16 - p.offsetTop * 0) - 6 : 0); };
+    const above = land ? Math.max(...items.map(need)) + drop : (phone ? 56 : 76);   // room a week needs above its point (a box / the friends)
     // spacing follows the sizes: this week's box is twice as big (user 2026-12-22), so its neighbours step aside instead of overlapping it
     const sz = items.map(b => land ? (vert ? b.offsetHeight : b.offsetWidth) : 1);
     const gaps = sz.slice(1).map((v, i) => (sz[i] + v) / 2), tot = gaps.reduce((a, v) => a + v, 0), at = [0];
@@ -150,7 +152,7 @@ window.WRHome = (() => {
       const side = 14; let y = [], ws = [];
       const lay = k => {
         road.style.setProperty('--bk', k.toFixed(3));
-        const hs = items.map(artB), lb = items.map(b => b.offsetHeight - artB(b)); ws = items.map(b => b.offsetWidth);
+        const hs = items.map(need), lb = items.map(b => b.offsetHeight - artB(b)); ws = items.map(b => b.offsetWidth);
         const t = Math.max(H * .26, hdr + hs[0] + drop), bot = H - 24 - lb[n - 1];
         y = [t]; for (let i = 1; i < n; i++) y[i] = Math.max(y[i - 1] + (ws[i - 1] + ws[i] > W - 2 * side ? lb[i - 1] + hs[i] + drop + 4 : 24),
           i > 1 ? y[i - 2] + lb[i - 2] + hs[i] + drop + 4 : 0);
