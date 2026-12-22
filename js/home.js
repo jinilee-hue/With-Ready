@@ -74,6 +74,7 @@ window.WRHome = (() => {
   const weekDone = w => w.items.every(seen);
   // A's gift boxes are pictures now (Figma AI 131:6, cut into back · front · lid, one per week colour — tools in ~/.cache/agent-scratch/with-ready/box)
   // 2026-12-22: sheet upscaled ×4 (Real-ESRGAN) so the boxes stay sharp next to the 4× Alphabet Land picture. Frame is still 380∶470.
+  // Ribbon bounce (week colour on the white bow) pulled back to gray so the boxes sit quieter on Alphabet Land.
   const BOXC = ['blue', 'pink', 'orange', 'purple', 'teal', 'coral', 'green'];   // = WEEKC
   // friends peeking out of an opened box (user 2026-12-22): their own heads, eyes just over the front wall, pupils rolling left / right.
   // PEEK = each head's picture ratio, where its eyes end (% of its height) and the eye / pupil boxes (made by peek/make_peek.py)
@@ -99,11 +100,11 @@ window.WRHome = (() => {
     return `<button class="gb ${!open ? 'lock' : un ? 'open' : 'shut'}${w.n === selWeek ? ' sel' : ''}${w.n === cur ? ' now' : ''}${weekDone(w) ? ' full' : ''}" data-w="${w.n}" style="--c:${WEEKC[w.n - 1]}" aria-label="Week ${w.n}">
       ${open && !un ? '<span class="new">NEW</span>' : ''}
       <span class="gb-art"><span class="gb-glow"></span>
-        <img class="gb-back" src="assets/img/box/back-${c}.webp?v=4" alt="" draggable="false">
+        <img class="gb-back" src="assets/img/box/back-${c}.webp?v=5" alt="" draggable="false">
         <span class="gb-in">${un ? st.map((f, j) => peekHTML(f, j, st.length)).join('') : ''}</span>
-        <img class="gb-front" src="assets/img/box/front-${c}.webp?v=4" alt="" draggable="false">
+        <img class="gb-front" src="assets/img/box/front-${c}.webp?v=5" alt="" draggable="false">
         ${!open ? `<i class="gb-lock">${IC.lock}</i>` : weekDone(w) ? `<i class="gb-star">${IC.star}</i>` : ''}
-        <img class="gb-lid" src="assets/img/box/lid-${c}.webp?v=4" alt="" draggable="false"></span>
+        <img class="gb-lid" src="assets/img/box/lid-${c}.webp?v=5" alt="" draggable="false"></span>
       <span class="gb-lb"><b><span class="ww">Week </span>${w.n}</b><small>${open ? w.letters.map(l => l[0]).join(' ') : w.open}</small></span></button>`; }).join('');
 
   // B · the road: 7 stops on a winding path, the three friends stand on the picked week and hop to the next one
@@ -262,7 +263,7 @@ window.WRHome = (() => {
     } else {
       root.classList.remove('mapmode');
       pick.className = 'pick menu';
-      pick.innerHTML = CATS.map(c => `<button class="ct${c.k === selCat ? ' sel' : ''}" data-cat="${c.k}" aria-label="${c.name}" title="${c.name}"><i>${c.ic}</i></button>`).join('');   // icons only — the names under them were taken off (user 2026-12-22); the menu's title shows under the row
+      pick.innerHTML = CATS.map(c => `<button class="ct${c.k === selCat ? ' sel' : ''}" data-cat="${c.k}"><i>${c.ic}</i><b>${c.name}</b></button>`).join('');   // icon + its name under it (names back, user 2026-12-22)
       secs.className = 'secs m-' + selCat;
       secs.innerHTML = `<div class="whead"><h2>${CAT[selCat].name}</h2></div>` + boardHTML();   // title in navy like the 메뉴별 switch (user 2026-12-22), not the menu colour
     }
@@ -451,7 +452,7 @@ window.WRHome = (() => {
   }
   function fit({ phone: p, size }) {
     phone = p; if (!root) return;
-    size($('#hBrand'), p ? 34 : 40);
+    size($('#hBrand'), p ? 30 : 40);   // "With Phonics Ready" is long: a smaller lock-up on phones so the header fits
     fitTV();
     if (view === 'week' && MAP && !listOpen && $('#road')) layoutMap();
   }

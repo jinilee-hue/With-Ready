@@ -20,7 +20,8 @@
 /* the picker: 7 week tiles, or 4 menu tiles — sticks under the header while the sections scroll */
 .pick { position: sticky; top: 0; z-index: 2; display: grid; gap: 12px; padding: 8px 0 18px; background: linear-gradient(var(--canvas) 86%, transparent); }
 .pick.week { grid-template-columns: repeat(7, 1fr); }
-.pick.menu { display: flex; justify-content: center; gap: 32px; }
+.pick.menu { display: flex; justify-content: center; gap: 32px; padding-bottom: 0; }   /* names under the icons: less room below, so the cards start where they did */
+.secs[class*=" m-"] > .whead { margin-top: -2px; }
 .wk { position: relative; height: 112px; border-radius: 22px; background: var(--chip); display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; padding: 8px 6px 14px; color: var(--ink); transition: transform .15s, background .25s, color .25s, box-shadow .25s; }
 .wk small { font-size: 11px; font-weight: 700; letter-spacing: .16em; color: var(--soft); }
@@ -48,6 +49,8 @@
 .ct i svg { width: 42px; height: 42px; stroke-width: 1.9; }   /* big icons (user 2026-12-22) */
 .ct:hover i { color: var(--ink); box-shadow: inset 0 0 0 1.5px #b9bfce; transform: translateY(-2px); }
 .ct.sel i { color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink); }
+.ct b { font-size: 15px; font-weight: 700; line-height: 1.2; white-space: nowrap; }   /* the menu's name under its icon (back, user 2026-12-22) */
+.ct.sel b { color: var(--ink); }
 
 /* section heads and the card grid */
 .whead { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin: 6px 0 4px; }
@@ -377,7 +380,7 @@
   .whead.wnavs, .wgroup { gap: 6px; } .whead.wnavs { margin: 2px 0 69px; } .wn { width: 56px; height: 56px; border-radius: 18px; } .wn svg { width: 26px; height: 26px; }
   .wtitle { min-width: 0; margin: 0 2px; } .wtitle h2 { font-size: 24px; } .wsub { font-size: 12px; }
   .pick.menu { gap: 10px; }
-  .ct { min-width: 0; gap: 6px; } .ct i { width: 68px; height: 68px; border-radius: 21px; } .ct i svg { width: 34px; height: 34px; }
+  .ct { min-width: 0; gap: 6px; } .ct i { width: 68px; height: 68px; border-radius: 21px; } .ct i svg { width: 34px; height: 34px; } .ct b { font-size: 12px; }
   .whead h2 { font-size: 26px; }
   .wls i { min-width: 36px; height: 30px; font-size: 16px; }
   .rail { gap: 26px; margin: -36px -14px -20px; padding: 52px 14px 56px; scroll-padding-inline: 14px; }
@@ -402,7 +405,7 @@
   .wk > b { font-size: 22px; } .wk .wl { font-size: 12px; }
   .gb-art { width: min(100%, 84px); } .land { --gbw: 92px; --gbn: 176px; }
   .road { height: 160px; } .rd-f { height: 58px; } .map .rd-f { height: 66px; }
-  .ct { gap: 5px; } .ct i { width: 58px; height: 58px; border-radius: 18px; } .ct i svg { width: 30px; height: 30px; }
+  .ct { gap: 5px; } .ct i { width: 58px; height: 58px; border-radius: 18px; } .ct i svg { width: 30px; height: 30px; } .ct b { font-size: 12px; }
   .whead h2 { font-size: 26px; }
   .rail { gap: 28px; margin: -28px -20px -20px; padding: 42px 20px 50px; scroll-padding-inline: 20px; }
   .rail .card, .secs.wt .rail .card { width: 210px; }

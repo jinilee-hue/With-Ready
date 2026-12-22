@@ -163,6 +163,7 @@ svg.fill { fill: currentColor; stroke: none; }
   .sp-load { width: 220px; }
   .primary { min-width: 220px; height: 56px; font-size: 18px; }
   .lcard { padding: 28px 22px 20px; border-radius: 28px; }
+  .lhead wr-brand { --s: 48px; --w: 25px; }   /* "With Phonics Ready" is longer: a smaller lock-up so it fits a 360px phone */
   .lg-fr img { bottom: 1.5%; height: 15%; } .lg-fr .bobo { left: 4%; height: 15%; } .lg-fr .nunu { right: 4%; height: 15%; }
   .lg-fr .tata { right: 30%; bottom: 1%; height: 12%; }   /* under the card, all three in view */
 }

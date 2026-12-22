@@ -1,6 +1,6 @@
-/* With Ready — brand (symbol + wordmark). Copied 2026-12-22 from With Family js/wf-brand.js (itself from Phonics Friends js/brand.js);
+/* Phonics Ready (folder With-Ready) — brand (symbol + wordmark). Copied 2026-12-22 from With Family js/wf-brand.js (itself from Phonics Friends js/brand.js);
    only the wordmark and the element name differ.
-   Symbol = an app tile the three friends (Bobo, Tata, Nunu) take turns jumping out of; wordmark "With Ready".
+   Symbol = an app tile the three friends (Bobo, Tata, Nunu) take turns jumping out of; wordmark "Phonics Ready".
    Web component with Shadow DOM, so no page CSS can reach inside it.
      <wr-brand kind="lock|sym|word" size="64" tone="light|dark|pop" word="30"></wr-brand>
      or any element with data-brand / data-size / data-tone / data-word → WRBrand.render() puts a <wr-brand> inside it.
@@ -68,7 +68,7 @@ window.WRBrand = (() => {
       ${FR.map((f, i) => `<i class="bg f${i}" style="--i:${i};--a:${f.a};--b:${f.b};--d:${f.d}"></i>`).join('')}
       ${px >= 56 ? LETTERS.map(([l, x, dl]) => `<i class="l" style="--x:${x};--dl:${dl}">${l}</i>`).join('') : ''}</span>
       <span class="chs">${FR.map(img).join('')}</span></span>`;
-  const wordHTML = () => `<span class="word">With <em>Ready</em></span>`;
+  const wordHTML = () => `<span class="word">Phonics <em>Ready</em></span>`;   // name: Phonics Ready (user 2026-12-22 — "With Phonics Ready" was too long)
 
   class WRBrand extends HTMLElement {
     static get observedAttributes() { return ['kind', 'size', 'tone', 'word']; }
@@ -80,7 +80,7 @@ window.WRBrand = (() => {
       const host = `:host { --s: ${px}px; --w: ${kind === 'word' ? px + 'px' : wp ? wp + 'px' : 'calc(var(--s) * .5)'}; }`;
       const body = kind === 'sym' ? symHTML(px) : kind === 'word' ? wordHTML() : `<span class="lock">${symHTML(px)}${wordHTML()}</span>`;
       root.innerHTML = `<style>${host}${CSS}</style>${body}`;
-      this.setAttribute('role', 'img'); this.setAttribute('aria-label', 'With Ready');
+      this.setAttribute('role', 'img'); this.setAttribute('aria-label', 'Phonics Ready');
     }
   }
   if (!customElements.get('wr-brand')) customElements.define('wr-brand', WRBrand);
