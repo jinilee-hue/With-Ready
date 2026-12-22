@@ -27,7 +27,10 @@ window.WRHome = (() => {
 
   // which weeks are open: up to this week (before 1/11 the first week is open as a preview; after the 7th all stay open)
   const since = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(D.start + 'T00:00:00')) / 864e5);
-  const cur = Math.min(D.weeks.length, Math.max(1, +q.get('week') || (since < 0 ? 1 : Math.floor(since / 7) + 1)));
+  // DEMO_WEEK: for demos the app behaves as if it were this week (user 2026-12-22: "실제 지금 3주차까지 시연하게 열어줘").
+  // Set it to 0 to go back to the real dates. ?week=N still wins.
+  const DEMO_WEEK = 3;
+  const cur = Math.min(D.weeks.length, Math.max(1, +q.get('week') || DEMO_WEEK || (since < 0 ? 1 : Math.floor(since / 7) + 1)));
   const isOpen = n => n <= cur;
   const done = () => get(DONE, {});
   const seen = x => !!done()[x.url];
