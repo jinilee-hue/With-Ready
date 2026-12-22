@@ -149,9 +149,13 @@
 /* this week's box: a big NEW map pin floating over the bow, pointing at it (user 2026-12-22) */
 .land .gb .new.pin { top: auto; right: auto; left: 50%; bottom: calc(100% - 16px); translate: -50% 0; width: calc(92px * var(--bk, 1)); height: auto; aspect-ratio: 64 / 80;
   padding: 0; border-radius: 0; background: none; box-shadow: none; display: block; z-index: 8; pointer-events: none; animation: pinbob 1.5s ease-in-out infinite; }
-.new.pin svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: var(--k-pink); stroke: #fff; stroke-width: 4;
-  filter: drop-shadow(0 8px 10px rgba(160, 30, 80, .35)); }
-.new.pin b { position: absolute; left: 0; right: 0; top: 27%; text-align: center; color: #fff; font-size: calc(19px * var(--bk, 1)); font-weight: 800; letter-spacing: .06em; line-height: 1; }
+.new.pin svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; stroke: none;   /* no white rim (user 2026-12-22); the global icon stroke would draw one */
+  filter: drop-shadow(0 5px 6px rgba(150, 25, 75, .28)); }
+.new.pin text { fill: color-mix(in srgb, var(--k-pink), #000 14%); font-family: var(--font); font-size: 13px; letter-spacing: .03em; }
+/* its shadow stays on the lid while the pin bobs: same timing, opposite move */
+.new.pin .pin-sh { position: absolute; left: 50%; bottom: -2.5%; width: 44%; height: 9%; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(120, 20, 60, .38), rgba(120, 20, 60, 0)); animation: pinsh 1.5s ease-in-out infinite; }
+@keyframes pinsh { 0%, 100% { transform: translateY(0) scale(1); opacity: 1; } 50% { transform: translateY(10px) scale(.68); opacity: .55; } }
 @keyframes pinbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 .land .gb.now { z-index: 3; width: calc(var(--gbn) * var(--bk, 1)); }   /* this week's box is the big one — 2× (user 2026-12-22) */
 .land .gb-lb { padding: 4px 10px 5px; border-radius: 12px; background: rgba(255, 255, 255, .9); box-shadow: 0 4px 10px -6px rgba(40, 30, 20, .35); }
@@ -174,8 +178,9 @@
 /* a friend peeking out: the head picture, the eye boxes clip the pupil that rolls left and right (both eyes together) */
 .pk { position: absolute; animation: peekup 4.6s ease-in-out infinite; animation-delay: var(--pd, 0s); }
 /* one after another, each friend pops its head up a little over the rim and sinks back (user 2026-12-22: not only the eyes) */
-@keyframes peekup { 0%, 100% { transform: translateY(0); } 9% { transform: translateY(-13cqw) scaleY(1.03); } 14% { transform: translateY(-11cqw); }
-  24% { transform: translateY(-12cqw); } 33% { transform: translateY(1cqw) scaleY(.98); } 38% { transform: translateY(0); } }
+/* the rise is a share of the head (cut at the neck), so the whole face and smile come up while the cut edge stays behind the front wall */
+@keyframes peekup { 0%, 100% { transform: translateY(0); } 9% { transform: translateY(-22%) scaleY(1.02); } 14% { transform: translateY(-19%); }
+  24% { transform: translateY(-20.5%); } 33% { transform: translateY(1.5%) scaleY(.99); } 38% { transform: translateY(0); } }
 .pk > img { display: block; width: 100%; height: auto; filter: drop-shadow(0 -.6cqw 1cqw rgba(0, 0, 0, .12)); }
 .pk-eye { position: absolute; border-radius: 50%; overflow: hidden; }
 .pk-eye b { position: absolute; left: 50%; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 64% 30%, #fff 0 15%, transparent 16%), #23160f;
@@ -399,7 +404,7 @@
     .cheer .ch-in { padding: 0 30px 24px; } .ch-fr img { height: 110px; } .ch-fr { margin-top: -70px; }
 }
 @media (max-height: 520px) {                 /* phones landscape */
-  .land .gb .new.pin { bottom: auto; top: 16%; left: auto; right: -4%; translate: none; width: 52px; } .new.pin b { font-size: 11px; }   /* too short above the box: the pin sits on its lid corner */
+  .land .gb .new.pin { bottom: auto; top: 16%; left: auto; right: -4%; translate: none; width: 52px; }   /* too short above the box: the pin sits on its lid corner */
   .secs[class*=" m-"] > .whead { display: none; }   /* too short for a title row: the picked icon's name says it */
   .rail .card, .secs.wt .rail .card { width: clamp(130px, calc((100vh - 184px) / 1.06), 230px) !important; }
   .tvb { margin-top: 18px; }
@@ -421,5 +426,5 @@
   .cheer .ch-in { padding: 0 30px 18px; } .ch-fr img { height: 100px; } .ch-fr { margin-top: -60px; } .cheer .ch-in > b { font-size: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card .peek, .player, .gb.shut .gb-art, .new.pin, .ch-fr img, .seen-b.stamp, .stamping, .pk-eye b, .pk { animation: none !important; }
+  .card .peek, .player, .gb.shut .gb-art, .new.pin, .ch-fr img, .seen-b.stamp, .stamping, .pk-eye b, .pk, .pin-sh { animation: none !important; }
 }

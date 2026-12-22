@@ -89,10 +89,10 @@ window.WRHome = (() => {
   const BOXC = ['blue', 'pink', 'orange', 'purple', 'teal', 'coral', 'green'];   // = WEEKC
   // friends peeking out of an opened box (user 2026-12-22): their own heads, eyes just over the front wall, pupils rolling left / right.
   // PEEK = each head's picture ratio, where its eyes end (% of its height) and the eye / pupil boxes (made by peek/make_peek.py)
-  const PEEK = {"bobo": {"ar": 1.2383, "eyeBottom": 86.45, "eyes": [{"x": 37.73, "y": 57.94, "w": 19.24, "h": 28.51, "pw": 53.9, "ph": 55.7, "px": 72.1, "py": 50.8}, {"x": 71.69, "y": 56.54, "w": 17.36, "h": 28.51, "pw": 55.4, "ph": 54.9, "px": 32.1, "py": 52.9}]}, "tata": {"ar": 1.352, "eyeBottom": 86.0, "eyes": [{"x": 26.04, "y": 59.2, "w": 18.05, "h": 26.8, "pw": 54.1, "ph": 59.7, "px": 73.0, "py": 55.2}, {"x": 60.06, "y": 58.8, "w": 17.16, "h": 26.0, "pw": 55.2, "ph": 58.5, "px": 27.6, "py": 58.5}]}, "nunu": {"ar": 1.1667, "eyeBottom": 93.14, "eyes": [{"x": 23.32, "y": 67.65, "w": 19.12, "h": 22.79, "pw": 50.5, "ph": 57.0, "px": 65.9, "py": 60.8}, {"x": 60.92, "y": 70.1, "w": 19.53, "h": 23.04, "pw": 49.5, "ph": 57.4, "px": 31.2, "py": 59.6}]}};
+  const PEEK = {"bobo": {"ar": 0.9672, "eyeBottom": 67.53, "eyes": [{"x": 37.73, "y": 45.26, "w": 19.24, "h": 22.27, "pw": 53.9, "ph": 55.7, "px": 72.1, "py": 50.8}, {"x": 71.69, "y": 44.16, "w": 17.36, "h": 22.27, "pw": 55.4, "ph": 54.9, "px": 32.1, "py": 52.9}]}, "tata": {"ar": 1.0242, "eyeBottom": 65.15, "eyes": [{"x": 26.04, "y": 44.85, "w": 18.05, "h": 20.3, "pw": 54.1, "ph": 59.7, "px": 73.0, "py": 55.2}, {"x": 60.06, "y": 44.55, "w": 17.16, "h": 19.7, "pw": 55.2, "ph": 58.5, "px": 27.6, "py": 58.5}]}, "nunu": {"ar": 1.0492, "eyeBottom": 71.98, "eyes": [{"x": 34.12, "y": 52.27, "w": 16.43, "h": 17.61, "pw": 50.5, "ph": 57.0, "px": 65.9, "py": 60.8}, {"x": 66.42, "y": 54.17, "w": 16.78, "h": 17.81, "pw": 49.5, "ph": 57.4, "px": 31.2, "py": 59.6}]}};
   const peekHTML = (f, j, n) => { const P = PEEK[f], hw = [46, 38, 31][n - 1], cx = [[50], [33, 67], [26, 50, 74]][n - 1][j];
     const top = 42.05 - P.eyeBottom / 100 * hw / P.ar + .6;   // cqw of the box: its front wall starts at 42.05cqw (34% of the 380×470 frame)
-    return `<span class="pk" style="left:${cx - hw / 2}cqw;top:${top.toFixed(2)}cqw;width:${hw}cqw;--d:${(j * -1.4).toFixed(1)}s;--pd:${(j * 1.05).toFixed(2)}s"><img src="assets/img/peek/${f}.webp?v=2" alt="" draggable="false">${P.eyes.map(e =>
+    return `<span class="pk" style="left:${cx - hw / 2}cqw;top:${top.toFixed(2)}cqw;width:${hw}cqw;--d:${(j * -1.4).toFixed(1)}s;--pd:${(j * 1.05).toFixed(2)}s"><img src="assets/img/peek/${f}.webp?v=3" alt="" draggable="false">${P.eyes.map(e =>
       `<i class="pk-eye" style="left:${e.x}%;top:${e.y}%;width:${e.w}%;height:${e.h}%"><b style="top:${e.py}%;width:${e.pw}%;height:${e.ph}%;--lo:${(e.pw / 2 + 3).toFixed(1)}%;--hi:${(100 - e.pw / 2 - 3).toFixed(1)}%"></b></i>`).join('')}</span>`; };
   const CLOUD = '<svg viewBox="0 0 120 70"><path d="M30 64C14 64 4 54 6 42s14-18 24-15c2-14 14-24 29-22 13 2 21 11 23 22 4-6 12-8 19-6 11 3 16 13 13 24-2 11-12 19-24 19z"/></svg>';
   const FLAG = '<svg viewBox="0 0 30 44"><path d="M5 42V4" stroke-width="3"/><path d="M6 5h18l-5 7 5 7H6z" class="fl"/></svg>';
@@ -105,11 +105,23 @@ window.WRHome = (() => {
       <i class="bar"><i style="width:${pct(w)}%"></i></i></button>`; }).join('');
 
   // A · gift boxes: this week's box is tied and wiggles until it is opened; opened boxes collect the friends' stickers
+  // this week's box: a soft, puffy map pin (lit from the top left like the boxes and friends) with a white button reading NEW, and its shadow on the lid
+  const PIN = `<span class="new pin" aria-label="NEW"><i class="pin-sh"></i><svg viewBox="0 0 64 80" aria-hidden="true"><defs>
+      <radialGradient id="pinBody" cx="30%" cy="20%" r="90%"><stop offset="0" style="stop-color:color-mix(in srgb, var(--k-pink), #fff 55%)"/><stop offset=".34" style="stop-color:var(--k-pink)"/><stop offset=".78" style="stop-color:color-mix(in srgb, var(--k-pink), #000 20%)"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--k-pink), #000 36%)"/></radialGradient>
+      <linearGradient id="pinDisc" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#fff"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--k-pink), #fff 80%)"/></linearGradient>
+      <filter id="pinSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4"/></filter></defs>
+    <path d="M32 3C16.5 3 4 15.3 4 30.6 4 50.5 32 77 32 77s28-26.5 28-46.4C60 15.3 47.5 3 32 3z" fill="url(#pinBody)"/>
+    <ellipse cx="19" cy="15.5" rx="10.5" ry="5.5" transform="rotate(-38 19 15.5)" fill="#fff" opacity=".75" filter="url(#pinSoft)"/>
+    <path d="M51 44c-3 8-9 16-15 23" fill="none" style="stroke:color-mix(in srgb, var(--k-pink), #fff 40%)" stroke-width="2.6" stroke-linecap="round" opacity=".55" filter="url(#pinSoft)"/>
+    <circle cx="32" cy="32.6" r="19.6" style="fill:color-mix(in srgb, var(--k-pink), #000 45%)" opacity=".3" filter="url(#pinSoft)"/>
+    <circle cx="32" cy="30.4" r="19.4" fill="url(#pinDisc)"/>
+    <ellipse cx="25.5" cy="20" rx="7" ry="3.2" transform="rotate(-24 25.5 20)" fill="#fff" opacity=".9" filter="url(#pinSoft)"/>
+    <text x="32" y="35.3" text-anchor="middle">NEW</text></svg></span>`;
   const boxesHTML = () => D.weeks.map(w => {
     const open = isOpen(w.n), un = open && unboxed(w.n), c = BOXC[w.n - 1];
     const st = FRIENDS.filter(f => w.items.some(x => seen(x) && x.peek === f));   // the friends who stamped something this week peek out
     return `<button class="gb ${!open ? 'lock' : un ? 'open' : 'shut'}${w.n === selWeek ? ' sel' : ''}${w.n === cur ? ' now' : ''}${weekDone(w) ? ' full' : ''}" data-w="${w.n}" style="--c:${WEEKC[w.n - 1]}" aria-label="Week ${w.n}">
-      ${open && !un ? `<span class="new pin"><svg viewBox="0 0 64 80" aria-hidden="true"><path d="M32 3C16.5 3 4 15.3 4 30.6 4 50.5 32 77 32 77s28-26.5 28-46.4C60 15.3 47.5 3 32 3z"/></svg><b>NEW</b></span>` : ''}
+      ${open && !un ? `${PIN}` : ''}
       <span class="gb-art"><span class="gb-glow"></span>
         <img class="gb-back" src="assets/img/box/back-${c}.webp?v=6" alt="" draggable="false">
         <span class="gb-in">${un ? st.map((f, j) => peekHTML(f, j, st.length)).join('') : ''}</span>
