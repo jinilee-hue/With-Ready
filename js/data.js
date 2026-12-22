@@ -97,27 +97,6 @@ window.WR_DATA = {
      "sub": "POLY Game",
      "url": "https://jinilee-hue.github.io/Toy-Catch/",
      "thumb": "996aded9a9d1.webp"
-    },
-    {
-     "cat": "game",
-     "name": "ABC Train",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/bred/cont_03/",
-     "thumb": "a5488ee56d60.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Sort Baskets",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/antony/02/",
-     "thumb": "07632e36f733.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Magic Sand",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/antony/04/",
-     "thumb": "ce583b504062.webp"
     }
    ]
   },
@@ -209,27 +188,6 @@ window.WR_DATA = {
      "sub": "POLY Game",
      "url": "https://jinilee-hue.github.io/Croco-Phonics/?lesson=2",
      "thumb": "6f92ab943476.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Puzzle Bridge",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/antony/05/",
-     "thumb": "bbe8a0518342.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Stamp&Color",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/bred/cont_06/",
-     "thumb": "cc6b71ac2b33.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Star Pocket",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/antony/06/",
-     "thumb": "00a92111e907.webp"
     }
    ]
   },
@@ -321,27 +279,6 @@ window.WR_DATA = {
      "sub": "POLY Game",
      "url": "https://jinilee-hue.github.io/Eye-Catch/?lesson=3",
      "thumb": "555f48dac0a0.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Balloon Pop!",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/antony/08/",
-     "thumb": "37610667c8c9.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Moon Adventure",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/bred/cont_13/",
-     "thumb": "aeb91850d45c.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Peepo’s Toy Workshop",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/bred/cont_07/",
-     "thumb": "4f2297a17226.webp"
     }
    ]
   },
@@ -433,27 +370,6 @@ window.WR_DATA = {
      "sub": "POLY Game",
      "url": "https://jinilee-hue.github.io/Magic-Block/?lesson=4",
      "thumb": "631091c06975.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Phonics Downhill",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/bred/cont_02/",
-     "thumb": "d8269c84b27b.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Rhythm Party",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/antony/07/",
-     "thumb": "120cd4e996ba.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Sound Catcher 3D",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/antony/12/",
-     "thumb": "bd6a68625b06.webp"
     }
    ]
   },
@@ -538,27 +454,6 @@ window.WR_DATA = {
      "sub": "POLY Game",
      "url": "https://jinilee-hue.github.io/Phonics-Puzzle/?lesson=5",
      "thumb": "48c8c971cc0b.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Sparkle Rocket!",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/bred/cont_09/",
-     "thumb": "51e8accfde9c.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Speaking Quiz Show",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/bred/cont_08/",
-     "thumb": "1db6e749f174.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Heart Words",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/antony/09/",
-     "thumb": "e3f3c4abe8a9.webp"
     }
    ]
   },
@@ -635,27 +530,6 @@ window.WR_DATA = {
      "sub": "POLY Game",
      "url": "https://jinilee-hue.github.io/Phonics-Run/?lesson=6",
      "thumb": "0d2d3648bfef.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Story Hut",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/antony/10/",
-     "thumb": "d123eeb7e126.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Listen Post 3D",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/antony/11/",
-     "thumb": "c1826b676402.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Word Blocks",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/bred/cont_10/",
-     "thumb": "60fc57742119.webp"
     }
    ]
   },
@@ -725,20 +599,6 @@ window.WR_DATA = {
      "sub": "POLY Game",
      "url": "https://jinilee-hue.github.io/Phonics-Match/?tutor=3d",
      "thumb": "e66610fa2b2b.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Dancing Robot",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/bred/cont_11/",
-     "thumb": "dc05c2d4f497.webp"
-    },
-    {
-     "cat": "game",
-     "name": "Art Exhibition",
-     "sub": "G-Learning",
-     "url": "https://file.koreapolyschool.com/Contents/LCMSContents/temp/glearning/bred/cont_12/",
-     "thumb": "039b9b5a468f.webp"
     }
    ]
   }

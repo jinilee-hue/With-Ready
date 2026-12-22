@@ -44,9 +44,23 @@ window.WRHome = (() => {
 
   // ---------------------------------------------------------------- pieces
   const sticker = (x, cls = '') => `<span class="stk ${x.peek}${cls}"><img src="assets/img/stickers/${x.peek}.webp" alt="" draggable="false"></span>`;
-  const card = x => {
+  // i = place in its row: earlier cards sit on top, so the friend leaning out of a card's right edge isn't covered by the next card
+  // (user 2026-12-22: the hands were cut)
+  // Letter Song cards (user 2026-12-22, 1안): the letter itself as a character (Figma AI 132:2–132:11, cut by letters/cut_letters.py into
+  // assets/img/letters/a…z.webp) on the card instead of a video still
+  const letterCard = (x, i) => {
+    const lock = !isOpen(x.w), l = x.name[1];
+    return `<button class="card${lock ? ' lock' : ''}${seen(x) ? ' isdone' : ''}" data-url="${esc(x.url)}" style="z-index:${200 - i}" aria-label="Letter Song ${x.name} ${esc(x.sub)}${lock ? ' (잠김)' : ''}">
+      <div class="face isletter" style="--c:var(--k-purple)">
+        <img class="lt-char" src="assets/img/letters/${l}.webp" alt="" draggable="false">
+        ${lock ? `<span class="tag">${IC.lock}${D.weeks[x.w - 1].open}</span>` : ''}${sticker(x)}
+        <div class="ctext"><small>${esc(x.sub)}</small><b>${x.name}</b>
+          <div class="meta">${IC.play}<b>Watch</b></div></div></div></button>`;
+  };
+  const card = (x, i = 0) => {
+    if (x.cat === 'letter') return letterCard(x, i);
     const lock = !isOpen(x.w), cat = CAT[x.cat];
-    return `<button class="card${lock ? ' lock' : ''}${seen(x) ? ' isdone' : ''}" data-url="${esc(x.url)}" aria-label="${esc(x.name)}${lock ? ' (잠김)' : ''}">
+    return `<button class="card${lock ? ' lock' : ''}${seen(x) ? ' isdone' : ''}" data-url="${esc(x.url)}" style="z-index:${200 - i}" aria-label="${esc(x.name)}${lock ? ' (잠김)' : ''}">
       <div class="face isphoto" style="--c:${cat.c};--fs:${fsOf(x.name)}"><span class="photo"><img src="assets/thumbs/${x.thumb}" alt="" loading="lazy" draggable="false"></span>
         <img class="peek" src="assets/img/chars/${x.peek}-jump.webp" alt="" draggable="false">
         ${lock ? `<span class="tag">${IC.lock}${D.weeks[x.w - 1].open}</span>` : ''}${sticker(x)}
@@ -57,7 +71,15 @@ window.WRHome = (() => {
   const when = w => isOpen(w.n) ? IC.cal + w.label : IC.lock + w.open + ' 오픈';
   const pct = w => Math.round(w.items.filter(seen).length / w.items.length * 100);
   const weekDone = w => w.items.every(seen);
-  const BOW = '<svg viewBox="0 0 64 40"><path d="M32 22C20 4 3 5 6 18c2 10 16 9 26 4z"/><path d="M32 22C44 4 61 5 58 18c-2 10-16 9-26 4z"/><path d="M28 24l-9 15 7-2 4 4 2-15zM36 24l9 15-7-2-4 4-2-15z" opacity=".85"/><circle cx="32" cy="22" r="6.5"/></svg>';
+  // A's gift boxes are pictures now (Figma AI 131:6, cut into back · front · lid, one per week colour — tools in ~/.cache/agent-scratch/with-ready/box)
+  const BOXC = ['blue', 'pink', 'orange', 'purple', 'teal', 'coral', 'green'];   // = WEEKC
+  // friends peeking out of an opened box (user 2026-12-22): their own heads, eyes just over the front wall, pupils rolling left / right.
+  // PEEK = each head's picture ratio, where its eyes end (% of its height) and the eye / pupil boxes (made by peek/make_peek.py)
+  const PEEK = {"bobo": {"ar": 1.2383, "eyeBottom": 86.45, "eyes": [{"x": 37.73, "y": 57.94, "w": 19.24, "h": 28.51, "pw": 53.9, "ph": 55.7, "px": 72.1, "py": 50.8}, {"x": 71.69, "y": 56.54, "w": 17.36, "h": 28.51, "pw": 55.4, "ph": 54.9, "px": 32.1, "py": 52.9}]}, "tata": {"ar": 1.352, "eyeBottom": 86.0, "eyes": [{"x": 26.04, "y": 59.2, "w": 18.05, "h": 26.8, "pw": 54.1, "ph": 59.7, "px": 73.0, "py": 55.2}, {"x": 60.06, "y": 58.8, "w": 17.16, "h": 26.0, "pw": 55.2, "ph": 58.5, "px": 27.6, "py": 58.5}]}, "nunu": {"ar": 1.1667, "eyeBottom": 93.14, "eyes": [{"x": 23.32, "y": 67.65, "w": 19.12, "h": 22.79, "pw": 50.5, "ph": 57.0, "px": 65.9, "py": 60.8}, {"x": 60.92, "y": 70.1, "w": 19.53, "h": 23.04, "pw": 49.5, "ph": 57.4, "px": 31.2, "py": 59.6}]}};
+  const peekHTML = (f, j, n) => { const P = PEEK[f], hw = [46, 38, 31][n - 1], cx = [[50], [33, 67], [26, 50, 74]][n - 1][j];
+    const top = 42.05 - P.eyeBottom / 100 * hw / P.ar + .6;   // cqw of the box: its front wall starts at 42.05cqw (34% of the 380×470 frame)
+    return `<span class="pk" style="left:${cx - hw / 2}cqw;top:${top.toFixed(2)}cqw;width:${hw}cqw;--d:${(j * -1.4).toFixed(1)}s"><img src="assets/img/peek/${f}.webp" alt="" draggable="false">${P.eyes.map(e =>
+      `<i class="pk-eye" style="left:${e.x}%;top:${e.y}%;width:${e.w}%;height:${e.h}%"><b style="top:${e.py}%;width:${e.pw}%;height:${e.ph}%;--lo:${(e.pw / 2 + 3).toFixed(1)}%;--hi:${(100 - e.pw / 2 - 3).toFixed(1)}%"></b></i>`).join('')}</span>`; };
   const CLOUD = '<svg viewBox="0 0 120 70"><path d="M30 64C14 64 4 54 6 42s14-18 24-15c2-14 14-24 29-22 13 2 21 11 23 22 4-6 12-8 19-6 11 3 16 13 13 24-2 11-12 19-24 19z"/></svg>';
   const FLAG = '<svg viewBox="0 0 30 44"><path d="M5 42V4" stroke-width="3"/><path d="M6 5h18l-5 7 5 7H6z" class="fl"/></svg>';
 
@@ -70,13 +92,16 @@ window.WRHome = (() => {
 
   // A · gift boxes: this week's box is tied and wiggles until it is opened; opened boxes collect the friends' stickers
   const boxesHTML = () => D.weeks.map(w => {
-    const open = isOpen(w.n), un = open && unboxed(w.n), st = w.items.filter(seen).map(x => x.peek).slice(-3);
-    return `<button class="gb ${!open ? 'lock' : un ? 'open' : 'shut'}${w.n === selWeek ? ' sel' : ''}${weekDone(w) ? ' full' : ''}" data-w="${w.n}" style="--c:${WEEKC[w.n - 1]}" aria-label="Week ${w.n}">
+    const open = isOpen(w.n), un = open && unboxed(w.n), c = BOXC[w.n - 1];
+    const st = FRIENDS.filter(f => w.items.some(x => seen(x) && x.peek === f));   // the friends who stamped something this week peek out
+    return `<button class="gb ${!open ? 'lock' : un ? 'open' : 'shut'}${w.n === selWeek ? ' sel' : ''}${w.n === cur ? ' now' : ''}${weekDone(w) ? ' full' : ''}" data-w="${w.n}" style="--c:${WEEKC[w.n - 1]}" aria-label="Week ${w.n}">
       ${open && !un ? '<span class="new">NEW</span>' : ''}
       <span class="gb-art"><span class="gb-glow"></span>
-        <span class="gb-in">${st.map((f, i) => `<span class="stk ${f}" style="--j:${i}"><img src="assets/img/stickers/${f}.webp" alt=""></span>`).join('')}</span>
-        <span class="gb-body"><i class="rib"></i>${!open ? `<i class="gb-lock">${IC.lock}</i>` : weekDone(w) ? `<i class="gb-star">${IC.star}</i>` : ''}</span>
-        <span class="gb-lid"><i class="rib"></i></span><span class="gb-bow">${BOW}</span></span>
+        <img class="gb-back" src="assets/img/box/back-${c}.webp" alt="" draggable="false">
+        <span class="gb-in">${un ? st.map((f, j) => peekHTML(f, j, st.length)).join('') : ''}</span>
+        <img class="gb-front" src="assets/img/box/front-${c}.webp" alt="" draggable="false">
+        ${!open ? `<i class="gb-lock">${IC.lock}</i>` : weekDone(w) ? `<i class="gb-star">${IC.star}</i>` : ''}
+        <img class="gb-lid" src="assets/img/box/lid-${c}.webp" alt="" draggable="false"></span>
       <span class="gb-lb"><b><span class="ww">Week </span>${w.n}</b><small>${open ? w.letters.map(l => l[0]).join(' ') : w.open}</small></span></button>`; }).join('');
 
   // B · the road: 7 stops on a winding path, the three friends stand on the picked week and hop to the next one
@@ -97,15 +122,37 @@ window.WRHome = (() => {
     const land = WK === 'box', n = D.weeks.length;
     // the map is the whole screen (user 2026-12-22: "풀 화면으로 배경"), the header lies on it: keep the weeks below the header
     const W = road.clientWidth, H = road.clientHeight, vert = H > W * 1.15, hdr = $('.htop').getBoundingClientRect().bottom - road.getBoundingClientRect().top;
-    const above = land ? (phone ? 96 : 140) : (phone ? 56 : 76);   // room a week needs above its point (a box / the friends)
+    const items = [...road.querySelectorAll('[data-w]')], drop = phone ? 8 : 14;
+    const artB = b => { const a = b.querySelector('.gb-art'); return a.offsetTop + a.offsetHeight; };   // a box's height above its point
+    const above = land ? Math.max(...items.map(artB)) + drop : (phone ? 56 : 76);   // room a week needs above its point (a box / the friends)
+    // spacing follows the sizes: this week's box is twice as big (user 2026-12-22), so its neighbours step aside instead of overlapping it
+    const sz = items.map(b => land ? (vert ? b.offsetHeight : b.offsetWidth) : 1);
+    const gaps = sz.slice(1).map((v, i) => (sz[i] + v) / 2), tot = gaps.reduce((a, v) => a + v, 0), at = [0];
+    gaps.forEach(g => at.push(at[at.length - 1] + g / tot));
     let P;
-    if (vert) {   // portrait: the path winds down the screen, left / right
+    if (vert && land) {   // portrait A: boxes zig-zag down in two columns. A box must clear the one two places above it (same column);
+      // if the screen is too short for that, every box gets smaller (--bk) until they fit
+      const ax = W * .2, mx = W / 2; let k = 1, y = [];
+      for (let it = 0; it < 6; it++) {
+        road.style.setProperty('--bk', k.toFixed(3));
+        const hs = items.map(artB), lb = items.map(b => b.offsetHeight - artB(b));
+        const t = Math.max(H * .26, hdr + hs[0] + drop), bot = H - 24 - lb[n - 1];
+        y = [t]; for (let i = 1; i < n; i++) y[i] = Math.max(y[i - 1] + 24, i > 1 ? y[i - 2] + lb[i - 2] + hs[i] + drop + 4 : 0);
+        const over = y[n - 1] - bot;
+        if (over <= 0) { y = y.map((v, i) => v - over * i / (n - 1)); break; }   // spread the room that's left
+        k *= Math.max(.6, (bot - t) / (y[n - 1] - t));
+      }
+      P = y.map((v, i) => [mx + (i % 2 ? ax : -ax), v]);
+    } else if (vert) {   // portrait: the path winds down the screen, left / right
+      road.style.removeProperty('--bk');
       const t = Math.max(H * (land ? .3 : .1), hdr + above), b = H * .88, ax = W * .2, mx = W / 2;
-      P = D.weeks.map((w, i) => [mx + (i % 2 ? ax : -ax), t + i * (b - t) / (n - 1)]);
-    } else {      // landscape: across the open lawn, gently up and down, under the sky (user 2026-12-22: a big wave made the road stand up like
+      P = D.weeks.map((w, i) => [mx + (i % 2 ? ax : -ax), t + at[i] * (b - t)]);
+    } else {
+      road.style.removeProperty('--bk');      // landscape: across the open lawn, gently up and down, under the sky (user 2026-12-22: a big wave made the road stand up like
                   // a graph, and it ran over the grass, trees and letters at the edges)
-      const pad = Math.max(70, W * .12), amp = H * .07, mid = Math.min(H - amp - 60, Math.max(H * (land ? .7 : .66), hdr + above + amp));
-      P = D.weeks.map((w, i) => [pad + i * (W - 2 * pad) / (n - 1), mid + (i % 2 ? -amp : amp)]);
+      const base = Math.max(70, W * .12), padL = Math.max(base, sz[0] / 2 + 12), padR = Math.max(base, sz[n - 1] / 2 + 12);
+      const amp = H * .07, mid = Math.min(H - amp - 60, Math.max(H * (land ? .7 : .66), hdr + above + amp));
+      P = D.weeks.map((w, i) => [padL + at[i] * (W - padL - padR), mid + (i % 2 ? -amp : amp)]);
     }
     const pts = P;   // the path starts at week 1 and ends at week 7 — it no longer runs off over the pictures at the edges
     let d = `M${pts[0][0]},${pts[0][1]}`;
@@ -120,8 +167,7 @@ window.WRHome = (() => {
     road.querySelectorAll('[data-w]').forEach((b, i) => {
       b.style.left = P[i][0] + 'px';
       if (!land) { b.style.top = P[i][1] + 'px'; return; }
-      const art = b.querySelector('.gb-art');   // A: the box stands at the far edge of the path, like a house by the road
-      b.style.top = (P[i][1] - art.offsetTop - art.offsetHeight - (phone ? 8 : 14)) + 'px';
+      b.style.top = (P[i][1] - artB(b) - drop) + 'px';   // A: the box stands at the far edge of the path, like a house by the road
     });
     RD = { path, stops, gap: phone ? 26 : 44, lift: phone ? 9 : 16, hop: phone ? 16 : 28 };
     placeFriends(stops[selWeek - 1], 0, 1);
@@ -150,11 +196,20 @@ window.WRHome = (() => {
   // a week's content: ONE row, swiped sideways — no menu sections (user 2026-12-22). Arrows for a mouse. On a map look it is a screen
   // of its own, with 전체 주차 back to the map.
   function weekSecsHTML() {
-    const w = D.weeks[selWeek - 1];
-    return `<div class="whead">${MAP ? `<button class="rback" id="hBack">${IC.prev}<span>전체 주차</span></button>` : ''}<h2>Week ${w.n}</h2>${letters(w)}<span class="wdate">${when(w)}</span>${RNAV}</div>
-      <div class="rail" id="hRail" data-k="w${w.n}">${w.items.map(card).join('')}</div>`;
+    const w = D.weeks[selWeek - 1], rail = `<div class="rail" id="hRail" data-k="w${w.n}">${w.items.map(card).join('')}</div>` + RNAV;
+    if (!MAP) return `<div class="whead"><h2>Week ${w.n}</h2>${letters(w)}<span class="wdate">${when(w)}</span></div>` + rail;
+    // a map look's week screen (user 2026-12-22): [전체 = the map] [◀] Week n / letters · dates [▶] in the middle, the same tiles as the
+    // 메뉴별 icons; the next week shows a lock until it opens
+    const nx = D.weeks[w.n], nxLock = nx && !isOpen(nx.n);
+    return `<div class="whead wnavs">
+        <button class="wn" id="wnAll" aria-label="전체 주차" title="전체 주차">${IC.map}</button>
+        <div class="wgroup"><button class="wn" id="wnPrev" aria-label="이전 주" title="이전 주"${w.n > 1 ? '' : ' disabled'}>${IC.chevL}</button>
+        <div class="wtitle"><h2>Week ${w.n}</h2><span class="wsub">${w.letters.map(l => l[0]).join(' ')} · ${w.label}</span></div>
+        <button class="wn${nxLock ? ' lock' : ''}" id="wnNext" aria-label="다음 주" title="${nxLock ? nx.open + ' 오픈' : '다음 주'}"${nx ? '' : ' disabled'}>${IC.chevR}${nxLock ? `<i class="wn-lock">${IC.lock}</i>` : ''}</button></div>
+      </div>` + rail;
   }
-  const RNAV = `<span class="rnav"><button class="rn" data-d="-1" aria-label="이전">${IC.prev}</button><button class="rn" data-d="1" aria-label="다음">${IC.next}</button></span>`;
+  // the row's ← → (for a mouse) sit under the cards, in the middle — on every row (user 2026-12-22)
+  const RNAV = `<div class="rnav"><button class="rn" data-d="-1" aria-label="이전">${IC.prev}</button><button class="rn" data-d="1" aria-label="다음">${IC.next}</button></div>`;
   function railNav() {
     const r = $('#hRail'); if (!r) return;
     const nav = $$('.rn'), upd = () => { const max = r.scrollWidth - r.clientWidth - 2; nav.forEach(b => b.disabled = +b.dataset.d < 0 ? r.scrollLeft <= 2 : r.scrollLeft >= max); };
@@ -172,9 +227,7 @@ window.WRHome = (() => {
   // ---------------------------------------------------------------- 메뉴별: a board per menu — no week labels here (user 2026-12-22),
   // the menu's content just runs on in order; a locked item still shows its opening date
   function boardHTML() {
-    if (selCat === 'letter') return `<div class="lboard">${ALL.filter(x => x.cat === 'letter').map(x => { const lock = !isOpen(x.w);
-      return `<button class="lb${lock ? ' lock' : ''}${seen(x) ? ' isdone' : ''}" data-url="${esc(x.url)}" style="--c:${WEEKC[x.w - 1]}" aria-label="${x.name} ${esc(x.sub)}">
-        <b>${x.name}</b><small>${lock ? IC.lock + D.weeks[x.w - 1].open : esc(x.sub)}</small>${sticker(x)}</button>`; }).join('')}</div>`;
+    // Letter Song: one row of letter-character cards like Chant / G-Learning (user 2026-12-22 — was the A–Z block board)
     if (selCat === 'abc') {
       const list = ALL.filter(x => x.cat === 'abc'), x = list[tvIdx];
       return `<div class="tvb"><div class="tv" style="--c:var(--k-blue)"><i class="ant a1"></i><i class="ant a2"></i>
@@ -187,8 +240,8 @@ window.WRHome = (() => {
             <span class="ch-n">CH ${i + 1}</span><span class="ch-th"><img src="assets/thumbs/${y.thumb}" alt="" loading="lazy"></span>
             <span class="ch-t"><b>${esc(y.name)}</b><small>${lock ? IC.lock + D.weeks[y.w - 1].open : esc(y.sub)}</small></span>${sticker(y)}</button>`; }).join('')}</div></div>`;
     }
-    // Chant · G-Learning: ONE plain row swiped sideways, like 주차별 — no stage / shelf frame (user 2026-12-22: "틀에 넣으니까 이상해")
-    return `<div class="rail" id="hRail" data-k="${selCat}">${ALL.filter(x => x.cat === selCat).map(card).join('')}</div>`;
+    // Chant · Letter Song · G-Learning: ONE plain row swiped sideways, like 주차별 — no stage / shelf frame (user 2026-12-22: "틀에 넣으니까 이상해")
+    return `<div class="rail" id="hRail" data-k="${selCat}">${ALL.filter(x => x.cat === selCat).map(card).join('')}</div>` + RNAV;
   }
 
   // ---------------------------------------------------------------- draw
@@ -196,22 +249,24 @@ window.WRHome = (() => {
     $$('.seg [data-view]').forEach(b => { const on = b.dataset.view === view; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     const pick = $('#hPick'), secs = $('#hSecs');
     const r0 = $('#hRail'), keep = r0 && r0.dataset.k === (view === 'week' ? 'w' + selWeek : selCat) ? r0.scrollLeft : 0;   // same row redrawn (player closed): stay where you were
+    const c0 = $('#hSecs .chs'), chKeep = c0 ? c0.scrollTop : 0;   // the channel list keeps its place when a channel is tuned
     if (view === 'week') {
       const map = MAP && !listOpen; root.classList.toggle('mapmode', map);
       pick.className = 'pick week wk-' + WK + (MAP ? (map ? ' map' : ' list') : '');
       pick.innerHTML = map ? mapHTML() : MAP ? '' : tilesHTML();
-      secs.className = 'secs';
+      secs.className = MAP ? 'secs wl' : 'secs wt';   // wl = a map look's week screen (bigger cards: no tiles above), wt = under the week tiles
       secs.innerHTML = map ? '' : weekSecsHTML();
       if (map) layoutMap();
     } else {
       root.classList.remove('mapmode');
       pick.className = 'pick menu';
-      pick.innerHTML = CATS.map(c => { const n = ALL.filter(x => x.cat === c.k).length;
-        return `<button class="ct${c.k === selCat ? ' sel' : ''}" data-cat="${c.k}" style="--c:${c.c}"><i>${c.ic}</i><b>${c.name}</b><span>${n}</span></button>`; }).join('');
+      pick.innerHTML = CATS.map(c => `<button class="ct${c.k === selCat ? ' sel' : ''}" data-cat="${c.k}" aria-label="${c.name}" title="${c.name}"><i>${c.ic}</i></button>`).join('');   // icons only — the names under them were taken off (user 2026-12-22); the menu's title shows under the row
       secs.className = 'secs m-' + selCat;
-      secs.innerHTML = `<div class="whead"><h2 style="--c:${CAT[selCat].c}">${CAT[selCat].name}</h2>${selCat === 'chant' || selCat === 'game' ? RNAV : ''}</div>` + boardHTML();
+      secs.innerHTML = `<div class="whead"><h2>${CAT[selCat].name}</h2></div>` + boardHTML();   // title in navy like the 메뉴별 switch (user 2026-12-22), not the menu colour
     }
     if (keep && $('#hRail')) $('#hRail').scrollLeft = keep;
+    if (chKeep && $('#hSecs .chs')) $('#hSecs .chs').scrollTop = chKeep;
+    fitTV();
     railNav();
     bind();
     if (fly) flyOut(fly);
@@ -221,7 +276,11 @@ window.WRHome = (() => {
   function bind() {
     $$('#hPick [data-w]').forEach(b => b.onclick = () => pickWeek(+b.dataset.w, b));
     $$('#hPick [data-cat]').forEach(b => b.onclick = () => { selCat = b.dataset.cat; draw(); top(); });
-    const back = $('#hBack'); if (back) back.onclick = toMap;
+    const all = $('#wnAll'); if (all) {
+      all.onclick = toMap;
+      $('#wnPrev').onclick = () => goWeek(selWeek - 1);
+      $('#wnNext').onclick = e => { const b = e.currentTarget; if (b.classList.contains('lock')) shake(b); else goWeek(selWeek + 1); };
+    }
     $$('#hSecs .card, #hSecs .lb, #hSecs .tv-play').forEach(b => b.onclick = () => {
       if (b.classList.contains('lock')) { shake(b); return; }
       const x = ALL.find(i => i.url === b.dataset.url); if (x) play(x);
@@ -260,6 +319,11 @@ window.WRHome = (() => {
   }
   const rise = () => $$('#hSecs .card').forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 35, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
   function toMap() { listOpen = false; draw(); $('#hBody').scrollTo({ top: 0 }); }
+  function goWeek(n) {   // ◀ ▶ on a week's screen
+    if (n < 1 || n > D.weeks.length || !isOpen(n)) return;
+    if (WK === 'box' && !unboxed(n)) { const o = get(OPENED, {}); o[n] = true; put(OPENED, o); }
+    selWeek = n; draw(); rise();
+  }
   function flyOut(r) {   // FLIP: every card starts small at the box and lands in its place
     const cx = r.left + r.width / 2, cy = r.top + r.height * .4;
     $$('#hSecs .card').forEach((c, i) => {
@@ -270,7 +334,7 @@ window.WRHome = (() => {
     });
   }
   // box opening effects — all fixed on <body>, so the scrolling map never clips them
-  const centre = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, k: Math.min(1.3, r.width / 116) }; };
+  const centre = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, k: Math.min(2, r.width / 116) }; };
   const fx = (cls, x, y, html = '') => { const d = document.createElement('div'); d.className = 'fx ' + cls; d.style.left = x + 'px'; d.style.top = y + 'px'; d.innerHTML = html; document.body.appendChild(d); return d; };
   function burst(el) {   // light rays, a ring and stars
     const { x, y, k } = centre(el);
@@ -374,9 +438,19 @@ window.WRHome = (() => {
     tvIdx = Math.max(0, ALL.filter(x => x.cat === 'abc').findIndex(x => isOpen(x.w)));
   }
   function enter(name) { $('#hName').textContent = name; draw(); }
+  // Alphabet Song side by side: the page doesn't scroll there, so a TV taller than the room is made narrower until it fits
+  function fitTV() {
+    const tv = $('#hSecs .tv'), box = $('#hSecs .tvb'); if (!tv || !box) return;
+    tv.style.maxWidth = '';
+    if (getComputedStyle(box).gridTemplateColumns.split(' ').length < 2) return;   // one column (tablets, phones): the page scrolls as usual
+    const H = box.clientHeight, h = tv.offsetHeight; if (h <= H) return;
+    const fixed = 56 + tv.querySelector('.tv-cap').offsetHeight + 28;              // antennas, caption, frame — they don't shrink
+    tv.style.maxWidth = Math.max(320, tv.offsetWidth * (H - fixed) / (h - fixed)) + 'px';
+  }
   function fit({ phone: p, size }) {
     phone = p; if (!root) return;
     size($('#hBrand'), p ? 34 : 40);
+    fitTV();
     if (view === 'week' && MAP && !listOpen && $('#road')) layoutMap();
   }
   return { mount, enter, fit };

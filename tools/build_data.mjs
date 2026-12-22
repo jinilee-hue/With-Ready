@@ -3,7 +3,8 @@
 // Schedule (draft, 2026-12-22 — the user hasn't fixed which item goes in which week yet):
 //   7 weeks from Mon 2027-01-11 (Mon–Fri weeks). Each list is cut into 7 nearly equal parts in order, extras to the early weeks.
 //   Letter Song = Phonics Letter Sound Chant (A type) a→z · Alphabet Song = 'Alphabet Song' + 'Dance with ABC' songs (no Live xmas)
-//   Chant = the Star Jelly / Puzzle / Word Family / In Context chants · G-Learning = one POLY game (?lesson=week) + the G-Learning shelf
+//   Chant = the Star Jelly / Puzzle / Word Family / In Context chants · G-Learning = ONLY the user's own 7 phonics games, one a week
+//   (?lesson=week) — the Constella G-Learning shelf is out (user 2026-12-22: "내가 만든 파닉스 게임 7개 정도만")
 import { PLAN } from '../../With-Family/js/plan.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,14 +37,13 @@ const chantName = x => {
 };
 const chantOrder = x => /^Lesson 1/.test(x.label) ? 0 : /Star Jelly Stage/.test(x.label) ? 1 : /Star Jelly All/.test(x.label) ? 2 : /Puzzle/.test(x.label) ? 3 : /Word Family/.test(x.label) ? 4 : 5;
 const chants = [...C.chants].sort((a, b) => chantOrder(a) - chantOrder(b)).map(x => { const [n, s] = chantName(x); return item('chant', x, n, s); });
-// G-Learning: one POLY game a week (lesson games get ?lesson=<week>), then the G-Learning shelf
+// G-Learning: the user's 7 POLY games, one a week (lesson games get ?lesson=<week>)
 const POLY = ['Toy Catch', 'Croco Phonics', 'Eye Catch', 'Magic Block', 'Phonics Puzzle', 'Phonics Run', 'Phonics Match'];
 const polyGames = POLY.map((name, w) => { const x = C.games.find(g => g.label === name);
   const url = /\?lesson=\d+/.test(x.url) ? x.url.replace(/\?lesson=\d+/, '?lesson=' + (w + 1)) : x.url;
   return item('game', x, name, 'POLY Game', url); });
-const shelf = C.glearning.map(x => item('game', x, x.label.replace(/ · .*$/, '').replace(/ 풍선.*$/, ''), 'G-Learning'));
 
-const parts = { letter: split(letters), abc: split(abc).map((a, w) => [...a, ...split(dance)[w]]), chant: split(chants), game: split(shelf).map((g, w) => [polyGames[w], ...g]) };
+const parts = { letter: split(letters), abc: split(abc).map((a, w) => [...a, ...split(dance)[w]]), chant: split(chants), game: polyGames.map(g => [g]) };
 const day = (d, n) => { const t = new Date(d + 'T00:00:00'); t.setDate(t.getDate() + n); return t; };
 const md = t => `${t.getMonth() + 1}/${t.getDate()}`;
 const iso = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;   // local date (toISOString would shift a day in KST)
@@ -60,5 +60,9 @@ window.WR_DATA = ${JSON.stringify({ start: START, weeks }, null, 1)};
 fs.writeFileSync(path.join(HERE, 'js/data.js'), out);
 fs.mkdirSync(path.join(HERE, 'assets/thumbs'), { recursive: true });
 for (const t of thumbs) fs.copyFileSync(path.join(WF, t), path.join(HERE, t));
+const keep = new Set([...thumbs].map(t => path.basename(t)));   // drop thumbnails no item uses any more
+const gone = fs.readdirSync(path.join(HERE, 'assets/thumbs')).filter(f => !keep.has(f));
+gone.forEach(f => fs.unlinkSync(path.join(HERE, 'assets/thumbs', f)));
+if (gone.length) console.log('thumbs removed:', gone.length);
 console.log(weeks.map(w => `W${w.n} ${w.label} ${w.letters.join(' ')} · ` + ['chant', 'abc', 'letter', 'game'].map(c => c + ' ' + w.items.filter(i => i.cat === c).length).join(', ')).join('\n'));
 console.log('thumbs copied:', thumbs.size);
