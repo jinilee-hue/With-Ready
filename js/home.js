@@ -43,7 +43,8 @@ window.WRHome = (() => {
   const $ = s => root.querySelector(s) || document.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
 
   // ---------------------------------------------------------------- pieces
-  const sticker = (x, cls = '') => `<span class="stk ${x.peek}${cls}"><img src="assets/img/stickers/${x.peek}.webp" alt="" draggable="false"></span>`;
+  // what was watched / played gets a check badge (user 2026-12-22 — it was the friend's face stamped on the card)
+  const sticker = () => `<span class="seen-b" title="봤어요"><i>${IC.check}</i></span>`;   // the check only — no words (user 2026-12-22)
   // i = place in its row: earlier cards sit on top, so the friend leaning out of a card's right edge isn't covered by the next card
   // (user 2026-12-22: the hands were cut)
   // Letter Song cards (user 2026-12-22, 1안): the letter itself as a character (Figma AI 132:2–132:11, cut by letters/cut_letters.py into
@@ -398,7 +399,7 @@ window.WRHome = (() => {
   function closePlayer() { $('#player').hidden = true; $('#plF').src = 'about:blank'; draw(); }
   function stamp(url) {
     const el = $(`#hSecs [data-url="${CSS.escape(url)}"]:not(.tv-play)`); if (!el) return;
-    const st = el.querySelector('.stk'); if (!st) return;
+    const st = el.querySelector('.seen-b'); if (!st) return;
     el.classList.add('stamping'); st.classList.add('stamp');
     setTimeout(() => { el.classList.remove('stamping'); st.classList.remove('stamp'); }, 900);
     setTimeout(() => confetti(st, 8), 260);
