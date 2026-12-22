@@ -73,6 +73,7 @@ window.WRHome = (() => {
   const pct = w => Math.round(w.items.filter(seen).length / w.items.length * 100);
   const weekDone = w => w.items.every(seen);
   // A's gift boxes are pictures now (Figma AI 131:6, cut into back · front · lid, one per week colour — tools in ~/.cache/agent-scratch/with-ready/box)
+  // 2026-12-22: sheet upscaled ×4 (Real-ESRGAN) so the boxes stay sharp next to the 4× Alphabet Land picture. Frame is still 380∶470.
   const BOXC = ['blue', 'pink', 'orange', 'purple', 'teal', 'coral', 'green'];   // = WEEKC
   // friends peeking out of an opened box (user 2026-12-22): their own heads, eyes just over the front wall, pupils rolling left / right.
   // PEEK = each head's picture ratio, where its eyes end (% of its height) and the eye / pupil boxes (made by peek/make_peek.py)
@@ -98,11 +99,11 @@ window.WRHome = (() => {
     return `<button class="gb ${!open ? 'lock' : un ? 'open' : 'shut'}${w.n === selWeek ? ' sel' : ''}${w.n === cur ? ' now' : ''}${weekDone(w) ? ' full' : ''}" data-w="${w.n}" style="--c:${WEEKC[w.n - 1]}" aria-label="Week ${w.n}">
       ${open && !un ? '<span class="new">NEW</span>' : ''}
       <span class="gb-art"><span class="gb-glow"></span>
-        <img class="gb-back" src="assets/img/box/back-${c}.webp" alt="" draggable="false">
+        <img class="gb-back" src="assets/img/box/back-${c}.webp?v=4" alt="" draggable="false">
         <span class="gb-in">${un ? st.map((f, j) => peekHTML(f, j, st.length)).join('') : ''}</span>
-        <img class="gb-front" src="assets/img/box/front-${c}.webp" alt="" draggable="false">
+        <img class="gb-front" src="assets/img/box/front-${c}.webp?v=4" alt="" draggable="false">
         ${!open ? `<i class="gb-lock">${IC.lock}</i>` : weekDone(w) ? `<i class="gb-star">${IC.star}</i>` : ''}
-        <img class="gb-lid" src="assets/img/box/lid-${c}.webp" alt="" draggable="false"></span>
+        <img class="gb-lid" src="assets/img/box/lid-${c}.webp?v=4" alt="" draggable="false"></span>
       <span class="gb-lb"><b><span class="ww">Week </span>${w.n}</b><small>${open ? w.letters.map(l => l[0]).join(' ') : w.open}</small></span></button>`; }).join('');
 
   // B · the road: 7 stops on a winding path, the three friends stand on the picked week and hop to the next one
