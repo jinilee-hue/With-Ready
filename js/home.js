@@ -34,7 +34,12 @@ window.WRHome = (() => {
   const isOpen = n => n <= cur;
   const done = () => get(DONE, {});
   const seen = x => !!done()[x.url];
-  const unboxed = n => n < cur || !!get(OPENED, {})[n];
+  // which boxes were opened: in demo mode only for this visit (user 2026-12-22: "2주차까지 열어놓고 3주차 열게끔" — every reload shows
+  // week 3 still tied up, ready to be opened again); otherwise kept in wr.opened
+  const openedNow = {};
+  const opened = () => DEMO_WEEK ? openedNow : get(OPENED, {});
+  const markOpened = n => { if (DEMO_WEEK) openedNow[n] = true; else { const o = get(OPENED, {}); o[n] = true; put(OPENED, o); } };
+  const unboxed = n => n < cur || !!opened()[n];
   // ?demo on a fresh browser: the weeks before this one already (mostly) watched, so the stickers show
   if (q.has('demo') && !Object.keys(done()).length) {
     const d = {}; D.weeks.filter(w => w.n < cur).forEach(w => w.items.forEach((x, i) => { if (w.n < cur - 1 || i % 3 !== 2) d[x.url] = 1; })); put(DONE, d);
@@ -298,7 +303,7 @@ window.WRHome = (() => {
     if (WK === 'box') {
       const art = b.querySelector('.gb-art');
       const go = ims => { busy = false; const r = art.getBoundingClientRect(); selWeek = n; listOpen = true; $('#hBody').scrollTo({ top: 0 }); draw({ fly: r }); if (ims) friendsAway(ims); };
-      if (!unboxed(n)) { const o = get(OPENED, {}); o[n] = true; put(OPENED, o); }
+      if (!unboxed(n)) markOpened(n);
       if (RM.matches) { go(); return; }
       busy = true;
       if (b.classList.contains('shut')) {   // the first time (user 2026-12-22: more fun): the box shakes and gathers itself, the lid spins off,
@@ -322,7 +327,7 @@ window.WRHome = (() => {
   function toMap() { listOpen = false; draw(); $('#hBody').scrollTo({ top: 0 }); }
   function goWeek(n) {   // ◀ ▶ on a week's screen
     if (n < 1 || n > D.weeks.length || !isOpen(n)) return;
-    if (WK === 'box' && !unboxed(n)) { const o = get(OPENED, {}); o[n] = true; put(OPENED, o); }
+    if (WK === 'box' && !unboxed(n)) markOpened(n);
     selWeek = n; draw(); rise();
   }
   function flyOut(r) {   // FLIP: every card starts small at the box and lands in its place
