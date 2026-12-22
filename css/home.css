@@ -66,7 +66,8 @@
 .rn:disabled { opacity: .35; cursor: default; }
 @media (hover: none) { .rnav { display: none; } }   /* touch: just swipe */
 .rail { display: flex; gap: clamp(34px, 3vw, 42px); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
-  margin: 0 -32px -40px; padding: 22px 32px 90px; scroll-padding-inline: 32px; }   /* top: sticker + hover lift, bottom: the card glow (it fades ~80px down) */
+  margin: -42px -32px -40px; padding: 64px 32px 90px; scroll-padding-inline: 32px; }   /* top: room for what pops out over a card (letter characters, the badge) —
+     the negative margin keeps the cards where they were */   /* top: sticker + hover lift, bottom: the card glow (it fades ~80px down) */
 .rail::-webkit-scrollbar { display: none; }
 .rail { position: relative; z-index: 0; }   /* keeps the cards' own z-index (earlier card on top) inside the row — never over the player */
 .rail::after { content: ''; flex: none; width: 1px; }   /* end room for the last card's friend (the gap before it) */
@@ -99,8 +100,8 @@
 .card.lock:hover { transform: none; }
 .card.lock:hover .peek { animation: none; }
 
-/* a Letter Song card: the letter character stands on the card */
-.face .lt-char { position: absolute; left: 50%; bottom: 31%; height: 74cqw; width: auto; max-width: 92%; translate: -50% 0; object-fit: contain;
+/* a Letter Song card: the letter character stands on the card, its head popping out over the card's top edge (user 2026-12-22) */
+.face .lt-char { position: absolute; left: 50%; bottom: 31%; height: 78cqw; width: auto; max-width: 92%; translate: -50% 0; object-fit: contain;
   filter: drop-shadow(0 2cqw 2.4cqw rgba(30, 10, 60, .3)); transform-origin: 50% 100%; pointer-events: none; user-select: none; }
 .card:hover .lt-char { animation: float 1.6s ease-in-out infinite; }
 /* a check on what was watched / played (user 2026-12-22: just the check, no words); it pops in the first time (js stamp()) */
@@ -379,7 +380,7 @@
   .ct { min-width: 0; gap: 6px; } .ct i { width: 68px; height: 68px; border-radius: 21px; } .ct i svg { width: 34px; height: 34px; }
   .whead h2 { font-size: 26px; }
   .wls i { min-width: 36px; height: 30px; font-size: 16px; }
-  .rail { gap: 26px; margin: 0 -14px -20px; padding: 16px 14px 56px; scroll-padding-inline: 14px; }
+  .rail { gap: 26px; margin: -36px -14px -20px; padding: 52px 14px 56px; scroll-padding-inline: 14px; }
   .rail .card, .secs.wt .rail .card { width: 74vw; }
   .lboard { grid-template-columns: repeat(4, 1fr); gap: 16px 10px; padding: 0 2px 10px; }
   .tv-body { padding: 12px; gap: 10px; border-radius: 24px; } .tv-side { width: 34px; gap: 8px; } .knob { width: 28px; height: 28px; } .knob.sm { width: 22px; height: 22px; }
@@ -403,7 +404,7 @@
   .road { height: 160px; } .rd-f { height: 58px; } .map .rd-f { height: 66px; }
   .ct { gap: 5px; } .ct i { width: 58px; height: 58px; border-radius: 18px; } .ct i svg { width: 30px; height: 30px; }
   .whead h2 { font-size: 26px; }
-  .rail { gap: 28px; margin: 0 -20px -20px; padding: 14px 20px 50px; scroll-padding-inline: 20px; }
+  .rail { gap: 28px; margin: -28px -20px -20px; padding: 42px 20px 50px; scroll-padding-inline: 20px; }
   .rail .card, .secs.wt .rail .card { width: 210px; }
   .tv { max-width: 520px; }
   .cheer .ch-in { padding: 0 30px 18px; } .ch-fr img { height: 100px; } .ch-fr { margin-top: -60px; } .cheer .ch-in > b { font-size: 30px; }

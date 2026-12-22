@@ -149,5 +149,6 @@
   if (q.has('logout')) put(AUTH, null);
   if (q.has('demo') && !get(AUTH, null)) put(AUTH, { id: 'Guest', via: 'demo', at: Date.now() });
   const at = q.get('at');
-  if (at === 'signup') show('signup'); else if (at === 'login' || at === 'home') show(at === 'home' && !get(AUTH, null) ? 'login' : at); else splash();
+  // the title screen is off for now (user 2026-12-22): open straight on sign-in, or home when already signed in; ?at=splash still shows it
+  if (at === 'splash') splash(); else if (at === 'signup') show('signup'); else if (at === 'login') show('login'); else show(get(AUTH, null) ? 'home' : 'login');
 })();
