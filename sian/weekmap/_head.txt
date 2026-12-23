@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../../css/ready.css"><link rel="stylesheet" href="../../css/home.css"><link rel="stylesheet" href="mock.css">
+<script src="../../js/wr-brand.js"></script><script src="../../js/data.js"></script><script src="../../js/common.js"></script><script src="mock.js"></script>

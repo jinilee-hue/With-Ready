@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주차별 지도 시안</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../../css/ready.css"><link rel="stylesheet" href="../../css/home.css"><link rel="stylesheet" href="mock.css">
+<script src="../../js/wr-brand.js"></script><script src="../../js/data.js"></script><script src="../../js/common.js"></script><script src="mock.js"></script>
+<style>
+/* 주차별 지도 시안 (2026-12-23): one picture map per style (Figma AI), the 7 weeks sit on the platforms drawn in it.
+   Camera = the .world transform (translate + scale over the 1536 × 1024 picture). Intro: establishing shot → stops pop in →
+   ease in to this week → Tata drops in. Tap a week: Tata hops stop by stop with the camera following, then the camera dives
+   into the stop and the week's list rises. Locked weeks shake and say when they open. */
+.fs.mk { background: var(--ink); }
+.mk .htop { position: absolute; left: 0; right: 0; top: 0; z-index: 20; }
+.mk .htop::before { content: ''; position: absolute; inset: 0 0 -30px; z-index: -1; pointer-events: none;
+  background: linear-gradient(rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)); }
+.cam { position: absolute; inset: 0; overflow: hidden; z-index: 1; }
+.par { position: absolute; inset: 0; transition: transform 1.2s cubic-bezier(.2, .8, .2, 1); }
+.world { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; will-change: transform;
+  transition: transform var(--camT, 1.2s) var(--camE, cubic-bezier(.65, .05, .25, 1)), opacity .8s ease, filter .8s ease; }
+.world.off { opacity: 0; filter: blur(10px) saturate(1.2); }
+.wimg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
+/* a week = a coin floating over the platform drawn in the picture, its shadow on the platform and a name chip under it */
+.stop { position: absolute; width: 0; height: 0; z-index: 3; }
+.stop .sh { position: absolute; left: -34px; top: -12px; width: 68px; height: 22px; border-radius: 50%; background: radial-gradient(closest-side, rgba(30, 30, 60, .35), rgba(30, 30, 60, 0));
+  animation: shbob 2.6s ease-in-out infinite; animation-delay: var(--bd); }
+.stop .coin { position: absolute; left: -40px; top: -104px; width: 80px; height: 80px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--c), #fff 48%), var(--c) 58%, color-mix(in srgb, var(--c), #000 12%));
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .08), 0 9px 0 color-mix(in srgb, var(--c), #000 30%), 0 18px 18px -6px rgba(30, 30, 60, .35);
+  animation: bob 2.6s ease-in-out infinite; animation-delay: var(--bd); transition: scale .25s cubic-bezier(.3, 1.6, .5, 1); }
+.stop .coin:hover { scale: 1.08; }
+.stop .coin b { font: 800 40px/1 var(--font); color: #fff; text-shadow: 0 2px 0 color-mix(in srgb, var(--c), #000 25%); }
+.stop.lock .coin { --c: #e4e8f0; } .stop.lock .coin b { color: #a9b0c1; text-shadow: none; }
+.stop .badge { position: absolute; right: -8px; top: -8px; width: 32px; height: 32px; }
+.stop.done .badge { color: var(--gold); } .stop.done .badge svg { fill: currentColor; stroke: none; width: 66%; height: 66%; }
+.stop.lock .badge { color: var(--soft); }
+.stop .nm { position: absolute; left: 0; top: 26px; translate: -50% 0; display: grid; justify-items: center; gap: 2px; padding: 6px 13px 7px; border-radius: 14px; white-space: nowrap;
+  background: rgba(255, 255, 255, .94); box-shadow: 0 8px 16px -8px rgba(30, 30, 60, .45); }
+.stop .nm b { font: 800 17px/1 var(--font); color: var(--ink); } .stop .nm span { font: 700 12px/1 var(--font); letter-spacing: .16em; color: var(--soft); }
+.stop.now .nm { background: var(--ink); } .stop.now .nm b { color: #fff; } .stop.now .nm span { color: color-mix(in srgb, var(--c), #fff 35%); }
+.stop.lock .nm b { color: var(--soft); }
+.stop.now .coin { width: 96px; height: 96px; left: -48px; top: -122px; } .stop.now .coin b { font-size: 48px; }
+.stop.now .coin::before { content: none; }
+.stop .pinw { position: absolute; left: -38px; top: -232px; width: 76px; z-index: 2; }
+/* themed marker (coin, balloon, snowy sign, lollipop, cookie, star, wrapped candy): the number sits on its blank face in the week's colour */
+.stop .obj { position: absolute; cursor: pointer; animation: bob 2.6s ease-in-out infinite; animation-delay: var(--bd); transition: scale .25s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 100%; }
+.stop .obj:hover { scale: 1.07; }
+.stop .obj img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 12px 10px rgba(30, 30, 60, .28)); }
+.stop .obj b { position: absolute; translate: -50% -50%; font-family: var(--font); font-weight: 800; line-height: 1; color: var(--c); letter-spacing: -.02em;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, .9), 0 3px 6px rgba(30, 30, 60, .15); }
+.stop .obj .badge { position: absolute; width: 34px; height: 34px; }
+.stop.lock .obj img { filter: grayscale(.92) brightness(1.08) contrast(.9) drop-shadow(0 12px 10px rgba(30, 30, 60, .2)); }
+.stop.lock .obj b { color: #a9b0c1; }
+.stop .glow { position: absolute; left: 0; translate: -50% -50%; border-radius: 50%; border: 5px solid #fff; animation: ring 1.8s ease-out infinite; pointer-events: none; z-index: 1; }
+.stop.now .obj { z-index: 1; }
+.stop.now { z-index: 4; }   /* this week's marker stays over the next week's name chip */
+/* the flat map keeps a flat badge: one colour, white rim, a hard drop instead of gloss */
+.flatmk .stop .coin { background: var(--c); box-shadow: 0 0 0 6px #fff, 0 9px 0 6px rgba(30, 60, 40, .16); }
+.flatmk .stop .coin b { text-shadow: none; }
+.flatmk .stop.lock .coin { --c: #dfe5ea; }
+.flatmk .stop .sh { display: none; }
+.stop .pinw .new.pin { position: relative; display: block; width: 76px; }
+.sp { position: absolute; width: 16px; height: 16px; color: #fff; animation: tw 1.6s ease-in-out infinite; animation-delay: var(--d); pointer-events: none; }
+.sp svg { width: 100%; height: 100%; fill: currentColor; stroke: none; filter: drop-shadow(0 0 4px rgba(255, 220, 120, .9)); }
+@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+@keyframes shbob { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: .82; opacity: .7; } }
+@keyframes ring { from { transform: scale(.86); opacity: .95; } to { transform: scale(1.32); opacity: 0; } }
+@keyframes tw { 0%, 100% { transform: scale(.3) rotate(0); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+/* intro: stops pop in one after another */
+.world.pre .stop { opacity: 0; scale: .2; }
+.stop { transition: opacity .35s ease, scale .55s cubic-bezier(.3, 1.7, .5, 1); transition-delay: var(--sd, 0s); }
+.stop.shake .coin { animation: shake .5s ease; }
+@keyframes shake { 0%, 100% { translate: 0 0; } 20% { translate: -9px 0; } 40% { translate: 8px 0; } 60% { translate: -6px 0; } 80% { translate: 4px 0; } }
+.toast { position: absolute; left: 0; top: -158px; translate: -50% 0; z-index: 6; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 99px;
+  background: var(--ink); color: #fff; font: 700 15px/1 var(--ko); white-space: nowrap; animation: toast 1.8s ease forwards; pointer-events: none; }
+.toast svg { width: 17px; height: 17px; }
+@keyframes toast { 0% { opacity: 0; transform: translateY(8px) scale(.9); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
+/* Tata */
+.hero { position: absolute; z-index: 5; width: 0; height: 0; pointer-events: none; }
+.hero .hb { position: absolute; left: -62px; bottom: 0; width: 124px; transform-origin: 50% 100%; }
+.hero img { display: block; width: 100%; filter: drop-shadow(0 12px 10px rgba(30, 30, 60, .28)); animation: breathe 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.hero.flip img { scale: -1 1; }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, .975); } }
+.hero.hide { opacity: 0; }
+/* bottom controls */
+.hud { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 12; display: flex; justify-content: center; align-items: center; gap: 10px; pointer-events: none; transition: opacity .4s, translate .5s cubic-bezier(.2, .8, .2, 1); }
+.hud > * { pointer-events: auto; }
+.hud.away { opacity: 0; translate: 0 30px; pointer-events: none; }
+.hbtn { height: 48px; padding: 0 18px 0 14px; border-radius: 99px; display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .92); color: var(--ink);
+  font: 700 15px/1 var(--ko); box-shadow: 0 10px 24px -12px rgba(20, 24, 40, .5); backdrop-filter: blur(6px); }
+.hbtn svg { width: 20px; height: 20px; } .hbtn.on { background: var(--ink); color: #fff; }
+.styles { display: flex; gap: 4px; padding: 5px; border-radius: 99px; background: rgba(255, 255, 255, .92); box-shadow: 0 10px 24px -12px rgba(20, 24, 40, .5); backdrop-filter: blur(6px); max-width: calc(100vw - 220px); overflow-x: auto; scrollbar-width: none; }
+.styles button { height: 38px; padding: 0 14px; border-radius: 99px; font: 700 14px/1 var(--ko); color: var(--ink2); white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; }
+.styles button i { width: 22px; height: 22px; border-radius: 50%; background: var(--img) center / cover; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .8); }
+.styles button.on { background: var(--ink); color: #fff; }
+.styles .sep { width: 1px; margin: 8px 4px; background: var(--line); }
+/* the week's list: rises from the bottom while the camera dives into the stop */
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 64%; z-index: 15; border-radius: 34px 34px 0 0; background: var(--canvas);
+  box-shadow: 0 -24px 60px -20px rgba(20, 24, 40, .45); transform: translateY(105%); transition: transform .7s cubic-bezier(.2, .9, .25, 1); display: flex; flex-direction: column; }
+.sheet.up { transform: none; }
+.sh-top { display: flex; align-items: center; gap: 18px; padding: 26px 32px 6px; }
+.sh-wk { font: 800 40px/1 var(--font); letter-spacing: -.03em; color: var(--c); }
+.sh-dt { font: 600 16px/1.3 var(--ko); color: var(--ink2); }
+.sh-lts { display: flex; height: 64px; margin-left: 6px; } .sh-lts .lt { height: 100%; } .sh-lts .lt + .lt { margin-left: -8px; }
+.sh-x { margin-left: auto; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink); }
+.sh-x svg { width: 26px; height: 26px; }
+.sh-rail { flex: 1; display: flex; gap: 18px; overflow-x: auto; padding: 18px 32px 28px; scrollbar-width: none; align-items: stretch; }
+.ci { flex: none; width: 210px; display: flex; flex-direction: column; border-radius: 24px; background: #fff; box-shadow: 0 14px 30px -18px rgba(30, 40, 80, .45), 0 0 0 1px var(--line);
+  overflow: hidden; opacity: 0; transform: translateY(26px) scale(.96); transition: opacity .45s ease, transform .6s cubic-bezier(.2, .9, .3, 1.15); transition-delay: var(--d); }
+.sheet.up .ci { opacity: 1; transform: none; }
+.ci .th { position: relative; aspect-ratio: 4 / 3; background: color-mix(in srgb, var(--cc), #fff 80%); }
+.ci .th img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ci .th .play { position: absolute; right: 10px; bottom: 10px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .95); color: var(--ink); box-shadow: 0 6px 12px -6px rgba(0, 0, 0, .4); }
+.ci .th .play svg { width: 18px; height: 18px; }
+.ci .tx { padding: 12px 14px 14px; display: grid; gap: 6px; }
+.ci .tag { display: inline-flex; align-items: center; gap: 5px; font: 700 12px/1 var(--ko); color: var(--cc); }
+.ci .tag svg { width: 15px; height: 15px; }
+.ci b { font: 800 16px/1.2 var(--font); color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .world, .par, .sheet, .ci, .stop { transition-duration: .01s !important; } .coin, .sh, .hero img, .sp, .new.pin { animation: none !important; } }
+</style></head>
+<body><div class="fs mk" id="fs"><div id="top"></div>
+  <div class="cam" id="cam"><div class="par" id="par"><div class="world off pre" id="world"><img class="wimg" id="wimg" alt="" draggable="false"></div></div></div>
+  <div class="hud" id="hud"></div>
+  <section class="sheet" id="sheet" aria-hidden="true"></section></div>
+<script>
+const { weeks, IC, head, letter, img, PIN } = MK;
+document.getElementById('top').innerHTML = head;
+// the platforms in each picture (% of 1536 × 1024), week 1 → 7, read off a grid overlay
+const MAPS = [
+  { k: 'island', mk: 'coin', name: '보물섬', g: 2, s: [[34.7, 73.6], [42.4, 62.3], [27.9, 55], [32, 42.6], [43.2, 31], [68.5, 39.2], [73.8, 27.3]] },
+  { k: 'skyisle', mk: 'balloon', name: '하늘섬', g: 2, s: [[32.7, 80.3], [50.4, 71], [44.9, 60.4], [58.9, 53.8], [54.5, 43], [67, 35.8], [59.3, 26.2]] },
+  { k: 'winter', mk: 'snowsign', name: '겨울 마을', g: 2, s: [[16.7, 85.5], [36.5, 78], [48.8, 68], [37, 54.5], [50.8, 46], [61.7, 35.8], [72.6, 28.6]] },
+  { k: 'rainbow', mk: 'lollipop', name: '캔디 랜드', g: 3, s: [[49.9, 92], [46.5, 80], [55.9, 65], [43, 53.6], [56.5, 43], [45.3, 33.3], [50.8, 24.3]] },
+  { k: 'dessert', mk: 'cookie', name: '디저트 마을', g: 3, s: [[15.6, 87.5], [30, 78.2], [40, 65.2], [50.9, 53.7], [65.2, 42.7], [75, 32], [86.7, 22.4]] },
+  { k: 'skyroad', mk: 'star', name: '무지개 하늘길', g: 3, s: [[16.6, 87.3], [35.2, 76.3], [48.3, 68.1], [49.7, 56.3], [68.6, 47.2], [65.2, 34.5], [76.8, 25.1]] },
+  { k: 'candy', mk: 'wrapped', name: '보라 캔디', g: 3, s: [[51, 88], [44, 75.8], [56.7, 62.2], [46.4, 50], [56, 39], [46.8, 29.9], [52.2, 20.7]] },
+  { k: 'flat', name: '플랫', g: 1, s: [[8.5, 89.3], [22, 81.7], [27.3, 66.7], [44.5, 58.6], [61, 47.9], [72.6, 35], [90.1, 25.7]] },
+];
+// the week markers drawn to match each picture (Figma AI 134:2, cut out): size in world px, how high it floats over the platform,
+// and the blank face (centre + width, % of the cut-out) the number sits on
+const MARK = {
+  coin: { h: 104, lift: 16, ar: 328 / 332, fx: 50, fy: 49.8, fw: 63.1 }, balloon: { h: 150, lift: 24, ar: 317 / 444, fx: 48.4, fy: 35.2, fw: 54.6 },
+  snowsign: { h: 150, lift: -4, ar: 319 / 453, fx: 51, fy: 43.9, fw: 70.8 }, lollipop: { h: 152, lift: -2, ar: 313 / 450, fx: 49.8, fy: 35, fw: 59.4 },
+  cookie: { h: 106, lift: 16, ar: 370 / 369, fx: 50.1, fy: 49.8, fw: 63 }, star: { h: 110, lift: 16, ar: 388 / 371, fx: 49.4, fy: 54.6, fw: 64.2 },
+  wrapped: { h: 84, lift: 20, ar: 506 / 287, fx: 49.8, fy: 49.7, fw: 42.7 },
+};
+const CAT = { chant: ['Chant', 'var(--k-pink)', IC.chant], abc: ['Alphabet Song', 'var(--k-blue)', IC.abc], letter: ['Letter Song', 'var(--k-orange)', IC.letter], game: ['G‑Learning', 'var(--k-green)', IC.game] };
+const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms));
+const fs = $('#fs'), world = $('#world'), par = $('#par'), sheet = $('#sheet'), hud = $('#hud');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let map, P = [], at = weeks.findIndex(w => w.st === 'now'), busy = false, view = 'focus', open = -1, cam = { s: 1, x: 0, y: 0 };
+const W = 1536, H = 1024;
+
+// ---------- camera ----------
+const base = () => Math.max(fs.clientWidth / W, fs.clientHeight / H) * 1.03;   // cover, a little extra so the parallax never shows an edge
+function shot(px, py, z, fx = .5, fy = .58) {
+  const cw = fs.clientWidth, ch = fs.clientHeight, s = base() * z;
+  let x = cw * fx - px * s, y = ch * fy - py * s;
+  x = Math.min(0, Math.max(cw - W * s, x)); y = Math.min(0, Math.max(ch - H * s, y));   // never past the picture's edge
+  return { s, x, y };
+}
+const overview = () => { const cw = fs.clientWidth, ch = fs.clientHeight, s = base(); return { s, x: (cw - W * s) / 2, y: (ch - H * s) / 2 }; };
+function moveCam(c, t = 1200, ease) {
+  cam = c; world.style.setProperty('--camT', (RM ? 10 : t) + 'ms'); world.style.setProperty('--camE', ease || 'cubic-bezier(.65, .05, .25, 1)');
+  world.style.transform = `translate(${c.x}px, ${c.y}px) scale(${c.s})`;
+}
+const focusOn = (i, t, z = 1.38, ease) => moveCam(shot(P[i][0], P[i][1] - 40, z), t, ease);
+addEventListener('resize', () => { if (open >= 0) moveCam(shot(P[open][0], P[open][1] - 75, 1.7, .5, .25), 10); else if (view === 'all') moveCam(overview(), 10); else focusOn(at, 10); });
+// a little depth: the whole map leans away from the pointer
+fs.addEventListener('pointermove', e => { if (RM) return; const r = fs.getBoundingClientRect(), dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5;
+  par.style.transform = `translate(${-dx * 14}px, ${-dy * 10}px)`; });
+
+// ---------- build ----------
+const star4 = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z"/></svg>';
+function build(m) {
+  map = m; P = m.s.map(([x, y]) => [x / 100 * W, y / 100 * H]);
+  const M = m.mk ? MARK[m.mk] : null; world.classList.toggle('flatmk', !m.mk);
+  HX = M ? Math.max(92, M.h * M.ar / 2 + 46) : 92;
+  $('#wimg').src = `img/${m.k}.webp`;
+  world.querySelectorAll('.stop, .hero').forEach(e => e.remove());
+  weeks.forEach((w, i) => {
+    const el = document.createElement('div');
+    el.className = `stop ${w.st}`; el.dataset.i = i;
+    el.style.cssText = `left:${P[i][0]}px;top:${P[i][1]}px;--c:${w.c};--bd:${(i * -.37).toFixed(2)}s;--sd:${(i * 90)}ms`;
+    const badge = w.st === 'done' ? `<span class="badge">${IC.star}</span>` : w.st === 'lock' ? `<span class="badge">${IC.lock}</span>` : '';
+    const o = M ? geo(M, w.st === 'now') : { top: w.st === 'now' ? 122 : 104, cy: w.st === 'now' ? 74 : 64, r: w.st === 'now' ? 48 : 40 };   // top of the marker, its face centre, face radius (px above the anchor)
+    const marker = M ? `<button class="obj" aria-label="Week ${w.n}" style="left:${-o.w / 2}px;bottom:${M.lift}px;width:${o.w}px;height:${o.h}px">
+        <img src="img/mk-${map.mk}.webp" alt="" draggable="false"><b style="left:${M.fx}%;top:${M.fy}%;font-size:${o.fs}px">${w.n}</b>
+        ${badge.replace('class="badge"', `class="badge" style="left:${o.bx}px;top:${o.by}px"`)}</button>`
+      : `<button class="coin" aria-label="Week ${w.n}"><b>${w.n}</b>${badge}</button>`;
+    el.innerHTML = `<i class="sh"></i>
+      ${w.st === 'now' ? `<i class="glow" style="top:${-o.cy}px;width:${o.r * 2 + 30}px;height:${o.r * 2 + 30}px"></i>
+        <span class="pinw" style="left:${-(o.w || o.r * 2) / 2 - 40}px;top:${-o.top - 34}px;width:62px">${PIN.replace('class="new pin"', 'class="new pin" style="position:relative;display:block;width:62px"')}</span>
+        <i class="sp" style="left:${-o.r - 34}px;top:${-o.cy - 20}px;--d:.1s">${star4}</i><i class="sp" style="left:${o.r + 14}px;top:${-o.cy - o.r}px;--d:.7s">${star4}</i><i class="sp" style="left:${o.r + 18}px;top:${-o.cy + o.r - 10}px;--d:1.2s;width:11px;height:11px">${star4}</i>` : ''}
+      ${marker}
+      <span class="nm"><b>Week ${w.n}</b><span>${w.st === 'lock' ? w.open : w.L.join(' ').toUpperCase()}</span></span>`;
+    el.dataset.top = o.top;
+    el.querySelector('.coin, .obj').onclick = () => tap(i);
+    world.appendChild(el);
+  });
+  const hero = document.createElement('div'); hero.className = 'hero hide'; hero.id = 'hero';
+  hero.innerHTML = `<div class="hb"><img src="${img('chars/tata-jump.webp')}" alt="" draggable="false"></div>`;
+  world.appendChild(hero); placeHero(at);
+}
+let HX = 92; const HY = 8;   // Tata stands on the platform, to the right of the marker
+// marker geometry (this week's is 22% bigger): size, face centre and radius above the anchor, badge spot on the face's top right
+function geo(M, now) {
+  const h = M.h * (now ? 1.22 : 1), w = h * M.ar, r = M.fw / 100 * w / 2, top = M.lift + h, cy = top - M.fy / 100 * h;
+  return { h, w, r, top, cy, fs: Math.round(r * 1.05), bx: M.fx / 100 * w + r * .72 - 17, by: M.fy / 100 * h - r * .72 - 17 };
+}
+function placeHero(i) { const h = $('#hero'); h.style.left = P[i][0] + HX + 'px'; h.style.top = P[i][1] + HY + 'px'; }
+
+// ---------- intro: establishing shot → stops pop in → ease in to this week → Tata drops in ----------
+async function intro() {
+  busy = true; open = -1; view = 'focus';
+  const o = overview(); moveCam({ s: o.s * 1.12, x: o.x - fs.clientWidth * .06, y: o.y - fs.clientHeight * .05 }, 10);
+  world.classList.add('off', 'pre'); await sleep(60);
+  await new Promise(r => $('#wimg').complete ? r() : ($('#wimg').onload = r));
+  world.classList.remove('off'); moveCam(overview(), 1500, 'cubic-bezier(.2, .8, .2, 1)'); await sleep(RM ? 0 : 700);
+  world.classList.remove('pre'); await sleep(RM ? 0 : 1100);
+  focusOn(at, 1500); await sleep(RM ? 0 : 1100);
+  const h = $('#hero'); h.classList.remove('hide');
+  if (!RM) await h.querySelector('.hb').animate([{ transform: 'translateY(-260px) scale(.9, 1.1)', opacity: 0 }, { transform: 'translateY(0) scale(1.12, .86)', opacity: 1, offset: .62 },
+    { transform: 'translateY(-26px) scale(.97, 1.04)', offset: .8 }, { transform: 'translateY(0) scale(1, 1)' }], { duration: 900, easing: 'cubic-bezier(.4, 0, .6, 1)' }).finished;
+  busy = false; syncHud();
+}
+
+// ---------- Tata hops stop by stop, the camera follows ----------
+async function hopTo(j) {
+  const h = $('#hero'), hb = h.querySelector('.hb');
+  while (at !== j) {
+    const n = at + Math.sign(j - at), dx = P[n][0] - P[at][0], dy = P[n][1] - P[at][1];
+    h.classList.toggle('flip', dx < 0);
+    focusOn(n, 560, 1.38, 'cubic-bezier(.45, 0, .35, 1)');
+    if (!RM) await hb.animate([{ transform: 'translate(0, 0) scale(1.08, .9)' }, { transform: `translate(${dx * .5}px, ${dy * .5 - 110}px) scale(.94, 1.08)`, offset: .45 },
+      { transform: `translate(${dx}px, ${dy}px) scale(1.12, .86)`, offset: .85 }, { transform: `translate(${dx}px, ${dy}px) scale(1, 1)` }], { duration: 560, easing: 'cubic-bezier(.35, 0, .45, 1)' }).finished;
+    at = n; placeHero(at);
+  }
+  h.classList.remove('flip');
+}
+
+// ---------- tap a week ----------
+async function tap(i) {
+  if (busy) return;
+  const w = weeks[i], el = world.querySelector(`.stop[data-i="${i}"]`);
+  if (w.st === 'lock') {   // glide over to it, then it shakes and says when it opens
+    busy = true; view = 'focus'; syncHud(); focusOn(i, 800, 1.38, 'cubic-bezier(.45, 0, .25, 1)'); await sleep(RM ? 0 : 650); busy = false;
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    el.querySelector('.toast')?.remove(); el.insertAdjacentHTML('beforeend', `<span class="toast" style="top:${-el.dataset.top - 54}px">${IC.lock}${w.open}에 열려요</span>`); return;
+  }
+  busy = true; view = 'focus'; syncHud();
+  await hopTo(i);
+  await dive(i); busy = false;
+}
+// the camera dives into the stop while the week's list rises
+async function dive(i) {
+  open = i; const w = weeks[i];
+  hud.classList.add('away');
+  moveCam(shot(P[i][0], P[i][1] - 75, 1.7, .5, .25), 950, 'cubic-bezier(.7, 0, .2, 1)');
+  sheet.style.setProperty('--c', w.c);
+  sheet.innerHTML = `<div class="sh-top"><div><div class="sh-wk">Week ${w.n}</div><div class="sh-dt">${w.label}</div></div><div class="sh-lts">${w.L.map(letter).join('')}</div>
+      <button class="sh-x" id="shX" aria-label="지도로">${IC.close}</button></div>
+    <div class="sh-rail">${w.items.map((x, k) => { const c = CAT[x.cat];
+      return `<div class="ci" style="--cc:${c[1]};--d:${(k * 45 + 250)}ms"><div class="th"><img src="../../assets/thumbs/${x.thumb}" alt="" loading="lazy"><span class="play">${IC.play}</span></div>
+        <div class="tx"><span class="tag">${c[2]}${c[0]}</span><b>${x.name}</b></div></div>`; }).join('')}</div>`;
+  $('#shX').onclick = close;
+  await sleep(RM ? 0 : 380); sheet.classList.add('up'); sheet.setAttribute('aria-hidden', 'false');
+  await sleep(RM ? 0 : 700);
+}
+async function close() {
+  if (busy && open < 0) return;
+  sheet.classList.remove('up'); sheet.setAttribute('aria-hidden', 'true'); open = -1;
+  await sleep(RM ? 0 : 160); focusOn(at, 1000, 1.38, 'cubic-bezier(.3, .7, .2, 1)'); hud.classList.remove('away'); syncHud();
+}
+
+// ---------- bottom controls: whole map ↔ this week, and the picture styles ----------
+function syncHud() {
+  hud.innerHTML = `<button class="hbtn ${view === 'all' ? 'on' : ''}" id="hAll">${IC.map}${view === 'all' ? '이번 주로' : '전체 지도'}</button>
+    <div class="styles">${MAPS.map((m, k) => `${k && m.g !== MAPS[k - 1].g ? '<span class="sep"></span>' : ''}<button data-m="${m.k}" class="${m === map ? 'on' : ''}"><i style="--img:url(img/${m.k}.webp)"></i>${m.name}</button>`).join('')}</div>`;
+  $('#hAll').onclick = () => { if (busy) return; view = view === 'all' ? 'focus' : 'all'; view === 'all' ? moveCam(overview(), 1200) : focusOn(at, 1200); syncHud(); };
+  hud.querySelectorAll('[data-m]').forEach(b => b.onclick = () => swap(b.dataset.m));
+  hud.querySelector('.styles .on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+async function swap(k) {
+  if (busy || k === map.k) return;
+  busy = true; const o = overview();
+  world.classList.add('off'); moveCam({ s: o.s * 1.08, x: o.x - fs.clientWidth * .04, y: o.y - fs.clientHeight * .03 }, 700, 'cubic-bezier(.5, 0, .75, 0)');
+  await sleep(RM ? 0 : 650);
+  history.replaceState(null, '', '?m=' + k); at = weeks.findIndex(w => w.st === 'now');
+  build(MAPS.find(m => m.k === k)); syncHud(); await intro();
+}
+build(MAPS.find(m => m.k === new URLSearchParams(location.search).get('m')) || MAPS[0]); syncHud(); intro();
+</script></body></html>

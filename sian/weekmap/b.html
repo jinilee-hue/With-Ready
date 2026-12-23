@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../../css/ready.css"><link rel="stylesheet" href="../../css/home.css"><link rel="stylesheet" href="mock.css">
+<script src="../../js/wr-brand.js"></script><script src="../../js/data.js"></script><script src="../../js/common.js"></script><script src="mock.js"></script>
+<title>시안 B · 언덕길 + 이번 주 카드</title>
+<style>
+/* B — hill trail with coins + a lesson card (ref: Learning Map island with Start, purple coin path, Unit blobs + Start):
+   the 7 weeks are 3D coins climbing to the 입학 flag; this week's card on the right says what is in it and starts it */
+.rd path { fill: none; stroke-linecap: round; }
+.coin { translate: -50% -50%; width: calc(96px * var(--s)); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; z-index: 2;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--c), #fff 45%), var(--c) 58%, color-mix(in srgb, var(--c), #000 12%));
+  box-shadow: inset 0 calc(-4px * var(--s)) 0 rgba(0, 0, 0, .08), 0 calc(10px * var(--s)) 0 color-mix(in srgb, var(--c), #000 30%), 0 calc(20px * var(--s)) calc(18px * var(--s)) -4px rgba(40, 40, 70, .35); }
+.coin b { font: 800 calc(42px * var(--s)) / 1 var(--font); color: #fff; text-shadow: 0 2px 0 color-mix(in srgb, var(--c), #000 25%); }
+.coin.lock b { color: #a9b0c1; text-shadow: none; }
+.coin .badge { position: absolute; right: -6%; top: -6%; width: 38%; height: 38%; }
+.coin.done .badge { color: var(--gold); } .coin.done .badge svg { fill: currentColor; stroke: none; width: 66%; height: 66%; }
+.coin.lock .badge { color: var(--soft); }
+.coin.now { z-index: 3; } .coin.now::before { content: ''; position: absolute; inset: -14%; border-radius: 50%; border: 5px solid #fff; opacity: .9; animation: ring 1.6s ease-out infinite; }
+@keyframes ring { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.25); opacity: 0; } }
+.rider { z-index: 2; translate: -50% -100%; height: 150px; filter: drop-shadow(0 10px 8px rgba(40, 40, 70, .22)); }
+.goal { translate: -50% -100%; z-index: 1; display: grid; justify-items: center; }
+.goal svg { width: 62px; height: 76px; overflow: visible; stroke: none; }
+.goal .chip { margin-top: -2px; background: var(--acc); color: #fff; height: 26px; font-size: 13px; }
+/* this week's card */
+.lesson { left: 772px; top: 122px; width: 430px; height: 600px; border-radius: 34px; background: rgba(255, 255, 255, .94); backdrop-filter: blur(8px);
+  box-shadow: 0 30px 60px -24px rgba(30, 40, 80, .4); padding: 30px 32px; display: flex; flex-direction: column; z-index: 4; }
+.ls-top { display: flex; align-items: center; gap: 8px; }
+.ls-now { height: 30px; padding: 0 14px; border-radius: 99px; background: var(--k-pink); color: #fff; font: 800 14px/30px var(--ko); }
+.ls-wk { margin: 14px 0 2px; font: 800 52px/1 var(--font); letter-spacing: -.03em; color: var(--c); }
+.ls-dt { font: 600 17px/1.3 var(--ko); color: var(--ink2); }
+.ls-lts { position: relative; height: 150px; margin: 18px 0 10px; display: flex; justify-content: center; align-items: flex-end; }
+.ls-lts::before { content: ''; position: absolute; left: 8%; right: 8%; bottom: -6px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--c), #fff 78%); }
+.ls-lts .lt { position: relative; height: 118px; } .ls-lts .lt + .lt { margin-left: -14px; }
+.ls-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.ls-cats span { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px; border-radius: 16px; background: var(--chip); font: 700 14px/1 var(--ko); color: var(--ink); }
+.ls-cats svg { width: 22px; height: 22px; color: var(--ink2); } .ls-cats em { margin-left: auto; font: 800 16px/1 var(--font); font-style: normal; color: var(--c); }
+.ls-prog { margin-top: auto; display: grid; gap: 8px; } .ls-prog p { margin: 0; display: flex; justify-content: space-between; font: 700 14px/1 var(--ko); color: var(--ink2); }
+.ls-bar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; } .ls-bar i { height: 10px; border-radius: 5px; background: var(--line); }
+.ls-bar i.done { background: var(--bc); } .ls-bar i.now { background: repeating-linear-gradient(-45deg, var(--bc) 0 5px, color-mix(in srgb, var(--bc), #fff 55%) 5px 10px); }
+.ls-go { margin-top: 18px; height: 64px; border-radius: 99px; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--ink); color: #fff;
+  font: 800 19px/1 var(--ko); box-shadow: 0 14px 24px -12px rgba(20, 24, 40, .7); }
+.ls-go svg { width: 24px; height: 24px; }
+</style></head>
+<body><div class="fs mk" style="--pic: url(../../assets/img/bg/road-2s.webp)"><div id="top"></div><div class="stage" id="st"></div></div>
+<script>
+const { weeks, IC, head, letter, img, fit, smooth } = MK;
+document.getElementById('top').innerHTML = head;
+// the trail climbs from the front left to the 입학 flag on the far hill; coins shrink with distance
+const C = { 1: [150, 690, 1], 2: [395, 664, .94], 3: [258, 566, 1.25], 4: [470, 496, .76], 5: [318, 446, .66], 6: [478, 402, .58], 7: [352, 366, .52] }, G = [520, 340];
+const trail = smooth([[60, 760], C[1], C[2], C[3], C[4], C[5], C[6], C[7], G].map(p => [p[0], p[1]]));
+const w3 = weeks.find(w => w.st === 'now'), N = { chant: ['Chant', IC.chant], abc: ['Alphabet Song', IC.abc], letter: ['Letter Song', IC.letter], game: ['G-Learning', IC.game] };
+document.getElementById('st').innerHTML = `<svg class="rd" viewBox="0 0 1248 768" style="left:0;top:0">
+    <path d="${trail}" stroke="rgba(255,255,255,.55)" stroke-width="34"/><path d="${trail}" stroke="#fff" stroke-width="9" stroke-dasharray="1 20"/></svg>
+  <div class="goal" style="left:${G[0]}px;top:${G[1]}px"><svg viewBox="0 0 62 76"><rect x="12" y="4" width="5" height="72" rx="2.5" fill="#c79a68"/><path d="M17 7c12-6 20 6 38 0v28c-18 6-26-6-38 0z" fill="var(--acc)"/>
+    <path d="M36 14l2.3 4.7 5.2.7-3.8 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1-3.8-3.6 5.2-.7z" fill="#fff"/></svg><span class="chip">입학!</span></div>
+  ${weeks.map(w => { const [x, y, s] = C[w.n];
+    return `<div class="coin ${w.st}" style="left:${x}px;top:${y}px;--s:${s};--c:${w.st === 'lock' ? 'var(--line)' : w.c}"><b>${w.n}</b>
+      ${w.st === 'done' ? `<span class="badge">${IC.star}</span>` : w.st === 'lock' ? `<span class="badge">${IC.lock}</span>` : ''}</div>`; }).join('')}
+  <img class="rider" src="${img('chars/tata-jump.webp')}" style="left:${C[3][0] + 92}px;top:${C[3][1] + 40}px" alt="">
+  <section class="lesson" style="--c:${w3.c}">
+    <div class="ls-top"><span class="ls-now">이번 주</span><span class="chip" style="box-shadow:none;background:var(--chip)">${w3.items.length}개</span></div>
+    <div class="ls-wk">Week ${w3.n}</div><div class="ls-dt">1월 25일 – 1월 29일</div>
+    <div class="ls-lts">${w3.L.map(letter).join('')}</div>
+    <div class="ls-cats">${Object.entries(w3.cnt).map(([k, n]) => `<span>${N[k][1]}${N[k][0]}<em>${n}</em></span>`).join('')}</div>
+    <div class="ls-prog"><p><span>입학까지</span><span>2 / 7주</span></p><div class="ls-bar">${weeks.map(w => `<i class="${w.st}" style="--bc:${w.c}"></i>`).join('')}</div></div>
+    <button class="ls-go">${IC.play}시작하기</button></section>`;
+fit();
+</script></body></html>

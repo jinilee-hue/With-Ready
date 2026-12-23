@@ -1,2 +1,7 @@
 .DS_Store
 node_modules/
+# 시안 원본 PNG·안 쓰는 그림 (webp만 배포)
+sian/**/*.png
+sian/weekmap/img/forest.webp
+sian/weekmap/img/board.webp
+sian/weekmap/img/archi.webp

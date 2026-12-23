@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../../css/ready.css"><link rel="stylesheet" href="../../css/home.css"><link rel="stylesheet" href="mock.css">
+<script src="../../js/wr-brand.js"></script><script src="../../js/data.js"></script><script src="../../js/common.js"></script><script src="mock.js"></script>
+<title>시안 C · 주차 스테이지 카드</title>
+<style>
+/* C — stage cards (ref: kakao kids "Trip to …" stage cards, card-style course pickers): one tall card per week with its letter friends,
+   a small 1 → 7 track on top shows where we are; swipe or the arrows under the row */
+.track { left: 50%; top: 118px; translate: -50% 0; display: flex; align-items: center; z-index: 2; padding: 10px 18px; border-radius: 99px; background: rgba(255, 255, 255, .8); box-shadow: 0 10px 24px -14px var(--shade2); }
+.track i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 800 15px/1 var(--font); font-style: normal; color: #fff; background: var(--c); }
+.track i.lock { background: var(--line); color: var(--soft); } .track i.now { width: 44px; height: 44px; font-size: 19px; box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--c); }
+.track s { width: 38px; height: 4px; border-radius: 2px; background: var(--line); } .track s.done { background: var(--ink2); opacity: .35; }
+.track .flag { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--acc); color: #fff; }
+.track .flag svg { width: 18px; height: 18px; fill: currentColor; stroke: none; }
+.card2 { bottom: 104px; width: 214px; height: 372px; translate: -50% 0; border-radius: 30px; background: #fff; overflow: visible; z-index: 2;
+  box-shadow: 0 24px 40px -22px rgba(30, 40, 80, .5); display: flex; flex-direction: column; }
+.card2 .pic { position: relative; height: 236px; border-radius: 30px 30px 0 0; overflow: hidden;
+  background: radial-gradient(120% 70% at 50% 100%, color-mix(in srgb, var(--c), #fff 30%), color-mix(in srgb, var(--c), #fff 72%)); }
+.card2 .pic::after { content: ''; position: absolute; left: -10%; right: -10%; bottom: -36px; height: 80px; border-radius: 50%; background: color-mix(in srgb, var(--c), #fff 82%); }
+.card2 .lts { position: absolute; inset: 0; z-index: 1; }
+.card2 .lts .lt { position: absolute; height: 46%; }
+.card2 .info { flex: 1; padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 4px; }
+.card2 .info b { font: 800 26px/1 var(--font); letter-spacing: -.02em; color: var(--c); }
+.card2 .info span { font: 600 14px/1.2 var(--ko); color: var(--ink2); }
+.card2 .bar { margin-top: auto; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; } .card2 .bar i { display: block; height: 100%; background: var(--c); }
+.card2 .badge { position: absolute; right: 14px; top: 14px; width: 40px; height: 40px; z-index: 3; color: var(--c); }
+.card2.lock .pic { background: linear-gradient(#f4f6fa, #e3e7ee); } .card2.lock .pic::after { background: #eef1f6; }
+.card2.lock .lts { filter: grayscale(1) brightness(1.25) opacity(.4) blur(1.5px); }
+.card2.lock .info b { color: var(--soft); } .card2.lock .badge { left: 50%; top: 100px; translate: -50% 0; width: 64px; height: 64px; color: var(--soft); }
+.card2.now { width: 260px; height: 452px; z-index: 3; box-shadow: 0 0 0 6px #fff, 0 30px 50px -20px color-mix(in srgb, var(--c), #000 40%); }
+.card2.now .pic { height: 290px; }
+.card2 .rib { position: absolute; left: 16px; top: 16px; z-index: 3; height: 32px; padding: 0 14px; border-radius: 99px; background: var(--k-pink); color: #fff; font: 800 14px/32px var(--ko); box-shadow: 0 8px 14px -8px rgba(160, 30, 80, .6); }
+.card2 .go { margin-top: 10px; height: 52px; border-radius: 99px; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--ink); color: #fff; font: 800 17px/1 var(--ko); }
+.card2 .go svg { width: 20px; height: 20px; }
+.peeker { z-index: 1; height: 168px; translate: -50% 0; filter: drop-shadow(0 8px 8px rgba(40, 40, 70, .2)); }
+.rnav2 { bottom: 22px; }
+</style></head>
+<body><div class="fs mk" style="--pic: url(../../assets/img/bg/road-1s.webp)"><div id="top"></div><div class="stage" id="st"></div></div>
+<script>
+const { weeks, IC, head, letter, img, fit } = MK;
+document.getElementById('top').innerHTML = head;
+// two letters at the back, two in front (three-letter weeks: one in front)
+const SPOT = [[22, 14], [54, 12], [8, 46], [46, 48]], SPOT3 = [[14, 16], [50, 14], [30, 48]];
+const X = { 1: 150, 2: 386, 3: 638, 4: 890, 5: 1126, 6: 1362, 7: 1598 };
+const flag = '<svg viewBox="0 0 24 24"><path d="M6 3h2v18H6zM8 4c4-2 7 2 11 0v9c-4 2-7-2-11 0z"/></svg>';
+document.getElementById('st').innerHTML = `
+  <div class="track">${weeks.map((w, i) => `${i ? `<s class="${w.n <= 3 ? 'done' : ''}"></s>` : ''}<i class="${w.st}" style="--c:${w.c}">${w.n}</i>`).join('')}<s></s><span class="flag">${flag}</span></div>
+  ${weeks.map(w => { const sp = w.L.length === 3 ? SPOT3 : SPOT;
+    return `<div class="card2 ${w.st}" style="left:${X[w.n]}px;--c:${w.c}">
+      ${w.st === 'now' ? '<span class="rib">이번 주</span>' : ''}
+      <div class="pic"><div class="lts">${w.L.map((l, i) => letter(l).replace('class="lt"', `class="lt" style="left:${sp[i][0]}%;top:${sp[i][1] + 4}%;z-index:${i < 2 ? 1 : 2}"`)).join('')}</div></div>
+      ${w.st === 'done' ? `<span class="badge">${IC.check}</span>` : w.st === 'lock' ? `<span class="badge">${IC.lock}</span>` : ''}
+      <div class="info"><b>Week ${w.n}</b><span>${w.st === 'lock' ? w.open + '에 열려요' : w.label}</span>
+        ${w.st === 'now' ? `<button class="go">${IC.play}시작하기</button>` : `<div class="bar"><i style="width:${w.st === 'done' ? 100 : 0}%"></i></div>`}</div></div>`; }).join('')}
+  <div class="rnav2"><button class="rn" aria-label="이전">${IC.chevL}</button><button class="rn" aria-label="다음">${IC.chevR}</button></div>`;
+fit();
+</script></body></html>
