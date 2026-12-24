@@ -26,7 +26,7 @@
   --kakao: #fee500; --kakao-ink: #191600; --naver: #03c75a; --apple: #0b0b0f;
   --font: 'Outfit', 'Pretendard', system-ui, sans-serif; --ko: 'Pretendard', 'Outfit', system-ui, sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --pf-ink: var(--ink); --pf-acc: var(--acc); --pf-font: var(--font); --pf-weight: 800; --pf-ls: -.025em;   /* wordmark (js/wr-brand.js) */
+  --pf-ink: var(--ink); --pf-acc: var(--acc); --pf-font: 'Fredoka', var(--font); --pf-weight: 700; --pf-ls: -.01em;   /* wordmark (js/wr-brand.js) — the round face of the winter village (user 2026-12-24) */
 }
 :root[data-bg="2"] { --bg-road: url('../assets/img/bg/road-2s.webp?v=6'); }
 :root[data-bg="school"] { --bg-login: url('../assets/img/bg/login-s.webp?v=6'); }   /* the school-yard sign-in picture (before the winter village) */   /* login (school yard) and A (Alphabet Hill) are decided (user 2026-12-22) */
