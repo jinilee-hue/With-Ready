@@ -374,14 +374,20 @@
 .ws-obj img { display: block; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 12px 10px rgba(30, 40, 70, .28)); -webkit-user-drag: none; }
 .ws-obj > b { position: absolute; translate: -50% -50%; scale: 1.1; font-family: 'Fredoka', var(--font); font-weight: 700; line-height: 1;
   /* carved into the wood (user 2026-12-24: "숫자와 판이 동일 컬러"): the board's own brown, darker, with a light lower lip and a shaded upper edge */
-  color: #a06a38; text-shadow: 0 2px 0 rgba(255, 244, 222, .9), 0 -1px 0 rgba(96, 52, 18, .45), 0 0 1px rgba(96, 52, 18, .3); }
+  color: color-mix(in srgb, var(--c), #2a1a10 34%); text-shadow: 0 2px 0 rgba(255, 255, 255, .85), 0 -1px 0 rgba(40, 30, 40, .35), 0 0 1px rgba(40, 30, 40, .25); }
+/* each open week's sign is painted in its week colour (user 2026-12-24: "다 나무색이잖아, 좀 다르게"): the colour laid over the wood with a
+   colour blend, masked to the sign — the wood grain, the shading and the white snow stay; the carved number is the same colour, deeper */
+.ws-tint { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--c); mix-blend-mode: color; opacity: .78;
+  -webkit-mask: url('../assets/img/winter/sign-paint.webp?v=1') center / 100% 100% no-repeat; mask: url('../assets/img/winter/sign-paint.webp?v=1') center / 100% 100% no-repeat; }
+.ws.lock .ws-tint { display: none; }
+.ws-obj > b, .ws-wk, .ws-badge { z-index: 1; }
 .ws-badge { position: absolute; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--soft); box-shadow: 0 6px 12px -4px var(--shade2); }
 .ws-badge svg { width: 58%; height: 58%; stroke-width: 3; }
 .ws-badge.done { color: var(--gold); } .ws-badge.done svg { fill: currentColor; stroke: none; width: 66%; height: 66%; }
 .ws.lock .ws-obj img { filter: grayscale(.92) brightness(1.08) contrast(.9) drop-shadow(0 12px 10px rgba(30, 40, 70, .2)); }
 .ws.lock .ws-obj > b { color: #8e949e; text-shadow: 0 2px 0 rgba(255, 255, 255, .85), 0 -1px 0 rgba(60, 66, 78, .4), 0 0 1px rgba(60, 66, 78, .3); }   /* the grey board: carved grey */
 .ws-wk { position: absolute; translate: -50% -50%; font-style: normal; font-family: 'Fredoka', var(--font); font-weight: 700; line-height: 1; letter-spacing: .14em;
-  padding-left: .14em; color: #a06a38; text-shadow: 0 1px 0 rgba(255, 244, 222, .9), 0 -1px 0 rgba(96, 52, 18, .35); }   /* small WEEK over the number, carved like it */
+  padding-left: .14em; color: color-mix(in srgb, var(--c), #2a1a10 34%); text-shadow: 0 1px 0 rgba(255, 255, 255, .85), 0 -1px 0 rgba(40, 30, 40, .3); }   /* small WEEK over the number, carved like it */
 .ws.lock .ws-wk { color: #8e949e; text-shadow: 0 1px 0 rgba(255, 255, 255, .85), 0 -1px 0 rgba(60, 66, 78, .35); }
 .ws-glow { position: absolute; left: 0; translate: -50% -50%; border-radius: 50%; border: 5px solid #fff; animation: wring 1.8s ease-out infinite; pointer-events: none; }
 .ws-sp { position: absolute; width: 16px; height: 16px; color: #fff; animation: wtw 1.6s ease-in-out infinite; animation-delay: var(--d); pointer-events: none; }
@@ -480,20 +486,25 @@
 .home.winter .pick { background: none; }
 .home.winter :is(.seg, .hchip) { background: rgba(255, 255, 255, .86); box-shadow: 0 8px 20px -14px rgba(30, 70, 130, .5); backdrop-filter: blur(8px); }
 .home.winter .seg button.on { background: var(--ink); }
-/* winter buttons (user 2026-12-24): the 주차별 / 메뉴별 switch and the map's 전체 지도 are slabs of ice jelly — translucent, a frosted rim,
-   a shine (Figma AI 138:2, the user's pick of four) — drawn 9-slice so the rounded ends keep their shape at any width. The picked tab /
-   the active button is the deeper blue jelly; the labels in a round Korean face (Jua). */
-.home.winter .seg { padding: 0; gap: 10px; background: none; box-shadow: none; backdrop-filter: none; }
-.home.winter .seg button, .w-all { position: relative; border: 0 solid transparent; background: none; box-shadow: none;
-  border-image: url('../assets/img/winter/jelly-off.webp?v=2') 70 82 fill / 21px 25px stretch;
-  font-family: 'Jua', var(--ko); font-weight: 400; font-size: 18px; letter-spacing: .01em; color: #23598f; text-shadow: 0 1px 0 rgba(255, 255, 255, .7);
-  filter: drop-shadow(0 6px 8px rgba(30, 80, 150, .28)); transition: translate .15s, filter .2s; }
-.home.winter .seg button { height: 48px; padding: 0 24px 0 20px; }
-.home.winter .seg button svg, .w-all svg { stroke-width: 2.4; }
-.home.winter .seg button.on, .w-all.on { border-image-source: url('../assets/img/winter/jelly-on.webp?v=2'); background: none; box-shadow: none; color: #fff; text-shadow: 0 1px 2px rgba(15, 60, 140, .45); }
-.home.winter .seg button:hover:not(.on), .w-all:hover { translate: 0 -2px; filter: drop-shadow(0 9px 10px rgba(30, 80, 150, .32)); }
-.home.winter .seg button:active, .w-all:active { translate: 0 2px; }
-.w-all { height: 54px; padding: 0 28px 0 24px; border-image-source: url('../assets/img/winter/jelly-wide.webp?v=2'); border-image-slice: 64 76 fill; border-image-width: 24px 28px; }
+/* winter buttons (user 2026-12-24), ice jelly (Figma AI 138:2, the user's pick of four), 9-slice so rounded ends keep their shape:
+   - 주차별 / 메뉴별 = ONE jelly frame with a switch: a deeper-blue jelly knob slides under the picked side ("한개 틀에서 스위치 방식")
+   - the map's 전체 지도 / 이번 주로 = a round jelly with the icon only */
+.home.winter .seg { position: relative; padding: 7px; gap: 0; background: none; box-shadow: none; backdrop-filter: none; border: 0 solid transparent;
+  border-image: url('../assets/img/winter/jelly-wide.webp?v=3') 72 80 fill / 37px 42px stretch; filter: drop-shadow(0 8px 10px rgba(30, 80, 150, .28)); }
+.home.winter .seg::before { content: ''; position: absolute; z-index: 0; top: 7px; bottom: 7px; left: 7px; width: calc((100% - 14px) / 2); border: 0 solid transparent;
+  border-image: url('../assets/img/winter/jelly-on.webp?v=2') 70 82 fill / 30px 34px stretch; transition: translate .45s cubic-bezier(.3, 1.35, .5, 1); }
+.home.winter .seg:has([data-view="menu"].on)::before { translate: 100% 0; }
+.home.winter .seg button { position: relative; z-index: 1; height: 60px; min-width: 168px; justify-content: center; padding: 0 26px 0 22px; gap: 10px; background: none; box-shadow: none;
+  font-family: 'Jua', var(--ko); font-weight: 400; font-size: 24px; letter-spacing: .01em; color: #2a5f96; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); transition: color .3s; }
+.home.winter .seg button svg { width: 26px; height: 26px; stroke-width: 2.4; }
+.home.winter .seg button.on { background: none; box-shadow: none; color: #fff; text-shadow: 0 1px 2px rgba(15, 60, 140, .45); }
+.home.winter .seg button:hover:not(.on) { color: #17487c; }
+.w-all { position: relative; width: 76px; height: 76px; padding: 0; justify-content: center; background: none; box-shadow: none; color: #23598f; border: 0 solid transparent;
+  border-image: url('../assets/img/winter/jelly-off.webp?v=2') 70 82 fill / 38px 38px stretch; filter: drop-shadow(0 8px 10px rgba(30, 80, 150, .3)); transition: translate .15s, filter .2s; }
+.w-all svg { width: 32px; height: 32px; stroke-width: 2.4; }
+.w-all.on { background: none; border-image-source: url('../assets/img/winter/jelly-on.webp?v=2'); color: #fff; }
+.w-all:hover { translate: 0 -2px; filter: drop-shadow(0 10px 12px rgba(30, 80, 150, .34)); } .w-all:active { translate: 0 2px; }
+.w-hud { justify-content: flex-end; left: auto; right: 30px; bottom: 28px; }   /* the round map button sits in the bottom-right corner (user 2026-12-24) */
 
 .home.winter :is(.ct i, .wn) { box-shadow: inset 0 0 0 1.5px #dbe7f3, 0 10px 22px -16px rgba(30, 70, 130, .55); }
 .home.winter .ct.sel i { box-shadow: inset 0 0 0 2.5px var(--ink), 0 10px 22px -16px rgba(30, 70, 130, .55); }
@@ -513,6 +524,10 @@
   .tv { position: relative; top: 0; max-width: 640px; width: 100%; justify-self: center; }
 }
 @media (max-width: 600px) {                  /* phones portrait */
+  .home.winter .seg button { height: 50px; min-width: 0; flex: 1; font-size: 20px; padding: 0 14px; } .home.winter .seg button svg { width: 22px; height: 22px; }
+  .home.winter .seg { border-image-width: 32px 36px; } .home.winter .seg::before { border-image-width: 25px 28px; }
+  .w-all { width: 64px; height: 64px; border-image-width: 32px; } .w-all svg { width: 28px; height: 28px; }
+  .w-hud { right: 18px; bottom: 20px; }
   .ms-row { --mh: 30vw; flex-wrap: wrap; justify-content: center; width: 92%; row-gap: 18px; bottom: 6%; } .mo-nm { height: 34px; } .mo-nm b { font-size: 14px; } .mf { display: none; }   /* no room beside the 2 × 2 menus */
   .mscene.open .ms-row { --mh: 62px; flex-wrap: nowrap; gap: 26px; width: auto; } .mscene.open .mo-nm { display: none; }
   .mscene.open .mo.on::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px #fff; }
@@ -562,6 +577,10 @@
     .cheer .ch-in { padding: 0 30px 24px; } .ch-fr img { height: 110px; } .ch-fr { margin-top: -70px; }
 }
 @media (max-height: 520px) {                 /* phones landscape */
+  .home.winter .seg button { height: 42px; min-width: 118px; font-size: 18px; padding: 0 14px; } .home.winter .seg button svg { width: 20px; height: 20px; }
+  .home.winter .seg { border-image-width: 28px 32px; } .home.winter .seg::before { border-image-width: 21px 24px; }
+  .w-all { width: 54px; height: 54px; border-image-width: 27px; } .w-all svg { width: 24px; height: 24px; }
+  .w-hud { right: 16px; bottom: 14px; }
   .ms-row { --mh: 30vh; bottom: 8%; } .mscene.open .ms-row { opacity: 0; pointer-events: none; }   /* no room above the sheet: the menus wait under it */ .mf { display: none; }
   .land .gb .new.pin { bottom: auto; top: 16%; left: auto; right: -4%; translate: none; width: 52px; }   /* too short above the box: the pin sits on its lid corner */
   .secs[class*=" m-"] > .whead { display: none; }   /* too short for a title row: the picked icon's name says it */

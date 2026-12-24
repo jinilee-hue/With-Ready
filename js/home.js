@@ -160,6 +160,7 @@ window.WRHome = (() => {
   let sheet = null;   // the open sheet: { kind: 'week', n } or { kind: 'menu', k }
   const wGeo = now => { const M = WM.mk, h = M.h * (now ? 1.22 : 1), w = h * M.ar, r = M.fw / 100 * w / 2, top = M.lift + h, cy = top - M.fy / 100 * h;
     return { h, w, r, top, cy, fs: Math.round(r * 1.05), bx: M.fx / 100 * w + r * .96 - 17, by: M.fy / 100 * h - r * .9 - 17 }; };   // badge on the rim, clear of WEEK
+  const HERE = WR.svg('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>');   // back to this week
   const STAR4 = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z"/></svg>';
   function winterHTML() {
     const stops = D.weeks.map((w, i) => {
@@ -174,7 +175,7 @@ window.WRHome = (() => {
         ${now ? `<i class="ws-glow" style="top:${-o.cy}px;width:${o.r * 2 + 30}px;height:${o.r * 2 + 30}px"></i>${tag}
           <i class="ws-sp" style="left:${-o.r - 34}px;top:${-o.cy - 20}px;--d:.1s">${STAR4}</i><i class="ws-sp" style="left:${o.r + 14}px;top:${-o.cy - o.r}px;--d:.7s">${STAR4}</i>` : ''}
         <button class="ws-obj" data-w="${w.n}" aria-label="Week ${w.n} ${open ? w.letters.map(l => l[0]).join(' ') : w.open + ' (잠김)'}" style="left:${-o.w / 2}px;bottom:${M.lift}px;width:${o.w}px;height:${o.h}px">
-          <img src="${WM.sign}" alt="" draggable="false">
+          <img src="${WM.sign}" alt="" draggable="false"><i class="ws-tint"></i>
           <i class="ws-wk" style="left:${M.fx}%;top:calc(${M.fy}% - ${(o.r * .5).toFixed(1)}px);font-size:${(o.r * .27).toFixed(1)}px">WEEK</i>
           <b style="left:${M.fx}%;top:calc(${M.fy}% + ${(o.r * .14).toFixed(1)}px);font-size:${o.fs}px">${w.n}</b>
           ${badge ? `<span class="ws-badge${open ? ' done' : ''}" style="left:${o.bx}px;top:${o.by}px">${badge}</span>` : ''}</button></div>`;   // no name chip under the sign (user 2026-12-24): a small WEEK over the number
@@ -209,7 +210,8 @@ window.WRHome = (() => {
     return wShot(WM.s[i][0], WM.s[i][1] - 45, z, .5, Math.max(.16, (hdr + strip / 2) / e.clientHeight), Math.max(0, sh - 40)); };
   function wHud() {
     const b = $('#wAll'); if (!b) return; const away = wView !== 'focus';   // the whole map, or wherever it was dragged to
-    b.classList.toggle('on', away); b.innerHTML = `${IC.map}<span>${away ? '이번 주로' : '전체 지도'}</span>`;
+    const t = away ? '이번 주로' : '전체 지도'; b.classList.toggle('on', away); b.setAttribute('aria-label', t); b.title = t;
+    b.innerHTML = away ? HERE : IC.map;   // a round button with the icon only (user 2026-12-24)
   }
   async function wStart() {
     const world = wWorld(), hero = $('#wHero'), img = world.querySelector('.w-img'), map = wEl();
