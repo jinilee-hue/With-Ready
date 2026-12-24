@@ -1,13 +1,14 @@
 // With Ready — home. 7 weeks from Mon 2027-01-11, seen 주차별 (by week) or 메뉴별 (by menu); chants, Alphabet Songs, Letter Songs
 // and G-Learning games only — no worksheets, no parent pages (user 2026-12-22).
-//   주차별 = box (decided 2026-12-22); ?wk=road · ?wk=tiles keep the other looks for comparing. box and road are a MAP first that fills
+//   주차별 = winter (user 2026-12-24: "겨울마을로 일단 기존에 Phonics Ready에 적용") — the picture map from sian/weekmap/map.html with its
+//   camera; the gift boxes (decided 2026-12-22) stay as ?wk=box, ?wk=road · ?wk=tiles keep the other looks for comparing. box and road are a MAP first that fills
 //   the screen (user 2026-12-22): box = 7 gift boxes standing like houses along a path in Alphabet Land, road = 7 stops the friends
 //   hop along. Tapping one opens that week's screen (back: 전체 주차). Compare pages: weeks.html, bg.html.
 //   A week's content is ONE sideways-swiped row, not split by menu (user 2026-12-22).
 //   메뉴별: Chant and G-Learning = one plain row · Alphabet Song = a TV with channels · Letter Song = A–Z blocks. No week labels.
 //   Seen it: the friend on a card stamps its face on it when the player closes; a finished week gets a short cheer.
 // Storage (this browser only): wr.view (week|menu), wr.done {url: time}, wr.opened {week: true} (unboxed), wr.cheer {week: true}.
-// Test links: ?week=N (be in week N) · ?wk=tiles|box|road · ?view=week|menu · ?demo (Guest + some weeks already watched)
+// Test links: ?week=N (be in week N) · ?wk=winter|box|road|tiles · ?view=week|menu · ?demo (Guest + some weeks already watched)
 window.WRHome = (() => {
   const { get, put, esc, IC, fsOf, shake, WEEKC } = WR;
   const D = window.WR_DATA, VIEW = 'wr.view', DONE = 'wr.done', OPENED = 'wr.opened', CHEERED = 'wr.cheer';
@@ -22,8 +23,9 @@ window.WRHome = (() => {
   D.weeks.forEach(w => w.items.forEach((x, i) => { x.w = w.n; x.peek = FRIENDS[(CATS.findIndex(c => c.k === x.cat) + i) % 3]; }));
   const ALL = D.weeks.flatMap(w => w.items);
   const q = new URLSearchParams(location.search);
-  const WK = ['tiles', 'box', 'road'].includes(q.get('wk')) ? q.get('wk') : 'box';   // 주차별 = A gift boxes (user 2026-12-22); ?wk=road|tiles keep the others
-  const MAP = WK === 'box' || WK === 'road';   // a map first, then the week's own screen
+  const WK = ['tiles', 'box', 'road', 'winter'].includes(q.get('wk')) ? q.get('wk') : 'winter';   // 주차별 = the winter village (user 2026-12-24); ?wk=box|road|tiles keep the others
+  const MAP = WK !== 'tiles';   // a map first, then the week's own screen
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // which weeks are open: up to this week (before 1/11 the first week is open as a preview; after the 7th all stay open)
   const since = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(D.start + 'T00:00:00')) / 864e5);
@@ -138,9 +140,169 @@ window.WRHome = (() => {
         ${n && !weekDone(w) ? `<span class="rs-st"><img src="assets/img/stickers/${w.items.filter(seen).at(-1).peek}.webp" alt="">${n}</span>` : ''}
         ${open ? '' : `<span class="rs-cloud">${CLOUD}<em>${IC.lock}${w.open}</em></span>`}</button>`; }).join('');
   // the map for A and B: a picture (Alphabet Land / the meadow), a winding path drawn on it, the 7 weeks along the path
-  const mapHTML = () => `<div class="road${WK === 'box' ? ' land' : ''}" id="road"><div class="rd-bg"><svg class="rd-svg" aria-hidden="true"><path class="rd-way"/><path class="rd-dash"/></svg></div>
+  const mapHTML = () => WK === 'winter' ? winterHTML() : `<div class="road${WK === 'box' ? ' land' : ''}" id="road"><div class="rd-bg"><svg class="rd-svg" aria-hidden="true"><path class="rd-way"/><path class="rd-dash"/></svg></div>
     ${WK === 'box' ? boxesHTML() : stopsHTML()}
     ${WK === 'road' ? `<div class="rd-fr" aria-hidden="true">${FRIENDS.map((f, k) => `<img class="rd-f" data-k="${k}" src="assets/img/chars/${f}-jump.webp" alt="">`).join('')}</div>` : ''}</div>`;
+
+  // ---------------------------------------------------------------- 주차별 · 겨울 마을 (user 2026-12-24, from sian/weekmap/map.html)
+  // One picture (Figma AI, 1536 × 1024) the camera moves over: the 7 weeks are snowy signs on the wooden platforms drawn in it, Tata stands
+  // at the week you're on. First visit: the whole map → the signs pop in → the camera eases to this week → Tata drops in. Tap a week: Tata
+  // hops sign by sign with the camera following, the camera dives into the sign, then the week's own screen; 전체 주차 pulls back out of it.
+  // A locked week: the camera glides over, the sign shakes and says when it opens. Drag (or trackpad-scroll) to look around.
+  const WM = { W: 1536, H: 1024, img: 'assets/img/winter/map.webp?v=1', sign: 'assets/img/winter/sign.webp?v=1', tag: 'assets/img/winter/new.webp?v=1',
+    s: [[16.7, 85.5], [36.5, 78], [48.8, 68], [37, 54.5], [50.8, 46], [61.7, 35.8], [72.6, 28.6]].map(([x, y]) => [x / 100 * 1536, y / 100 * 1024]),   // the platforms
+    mk: { h: 150, lift: -4, ar: 319 / 453, fx: 51, fy: 43.9, fw: 70.8 },   // the sign: height in map px, its blank face (% of the cut-out)
+    nw: { ar: 348 / 274, fx: 49.9, fy: 47.4 } };                          // the NEW tag (snow on top, icicles under): its blank face
+  const WHX = Math.max(92, WM.mk.h * WM.mk.ar / 2 + 46), WHY = 8;   // Tata stands on the platform, right of the sign
+  let wAt = cur - 1, wCam = { s: 1, x: 0, y: 0 }, wView = 'focus', wSeen = false, wDrag = null, wDragged = false;
+  const wGeo = now => { const M = WM.mk, h = M.h * (now ? 1.22 : 1), w = h * M.ar, r = M.fw / 100 * w / 2, top = M.lift + h, cy = top - M.fy / 100 * h;
+    return { h, w, r, top, cy, fs: Math.round(r * 1.05), bx: M.fx / 100 * w + r * .72 - 17, by: M.fy / 100 * h - r * .72 - 17 }; };
+  const STAR4 = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z"/></svg>';
+  function winterHTML() {
+    const stops = D.weeks.map((w, i) => {
+      const open = isOpen(w.n), now = w.n === cur, o = wGeo(now), M = WM.mk, [px, py] = WM.s[i];
+      const badge = !open ? IC.lock : weekDone(w) ? IC.star : '';
+      // NEW: this week's tag until it has been opened; its tail touches the sign's upper-left rim
+      const bw = 116, bh = bw / WM.nw.ar, tx = -o.w * .34, ty = -o.top + o.h * .14;
+      const tag = now && !opened()[w.n] ? `<span class="ws-new" aria-label="NEW" style="left:${tx - bw * .88}px;top:${ty - bh * .96}px;width:${bw}px;height:${bh}px">
+          <img src="${WM.tag}" alt="" draggable="false"><b style="left:${WM.nw.fx}%;top:${WM.nw.fy}%">NEW</b></span>` : '';
+      return `<div class="ws${open ? '' : ' lock'}${now ? ' now' : ''}" data-i="${i}" data-top="${o.top}" style="left:${px}px;top:${py}px;--c:${WEEKC[i]};--bd:${(i * -.37).toFixed(2)}s;--sd:${i * 90}ms">
+        <i class="ws-sh"></i>
+        ${now ? `<i class="ws-glow" style="top:${-o.cy}px;width:${o.r * 2 + 30}px;height:${o.r * 2 + 30}px"></i>${tag}
+          <i class="ws-sp" style="left:${-o.r - 34}px;top:${-o.cy - 20}px;--d:.1s">${STAR4}</i><i class="ws-sp" style="left:${o.r + 14}px;top:${-o.cy - o.r}px;--d:.7s">${STAR4}</i>` : ''}
+        <button class="ws-obj" data-w="${w.n}" aria-label="Week ${w.n}${open ? '' : ' (잠김)'}" style="left:${-o.w / 2}px;bottom:${M.lift}px;width:${o.w}px;height:${o.h}px">
+          <img src="${WM.sign}" alt="" draggable="false"><b style="left:${M.fx}%;top:${M.fy}%;font-size:${o.fs}px">${w.n}</b>
+          ${badge ? `<span class="ws-badge${open ? ' done' : ''}" style="left:${o.bx}px;top:${o.by}px">${badge}</span>` : ''}</button>
+        <span class="ws-nm"><b>Week ${w.n}</b><span>${open ? w.letters.map(l => l[0]).join(' ') : w.open}</span></span></div>`;
+    }).join('');
+    const [hx, hy] = WM.s[wAt];
+    return `<div class="wmap" id="wmap"><div class="w-par" id="wPar"><div class="w-world off pre" id="wWorld"><img class="w-img" src="${WM.img}" alt="" draggable="false">${stops}
+        <div class="w-hero hide" id="wHero" style="left:${hx + WHX}px;top:${hy + WHY}px"><div class="hb"><img src="assets/img/chars/tata-jump.webp" alt="" draggable="false"></div></div></div></div>
+      <i class="snowfall" aria-hidden="true"></i>
+      <div class="w-hud" id="wHud"><button class="w-all" id="wAll"></button></div></div>`;
+  }
+  // camera = the world's transform (translate + scale over the picture); it never shows past the picture's edge (8px kept for the lean)
+  const wEl = () => $('#wmap'), wWorld = () => $('#wWorld');
+  const wBase = () => { const e = wEl(); return Math.max(e.clientWidth / WM.W, e.clientHeight / WM.H) * 1.03; };   // cover, + room for the lean
+  // how close the camera comes: this week's sign ≈ a quarter of the screen's height (desktop 1.38×), never past a third of a phone's width
+  const wZ = () => { const e = wEl(), b = wBase(); return Math.max(1, Math.min(1.38, Math.min(.26 * e.clientHeight, .3 * e.clientWidth) / (WM.mk.h * b))); };
+  function wClamp(c, m = 8) {
+    const e = wEl(), fit = (v, min) => min + 2 * m > 0 ? min / 2 : Math.min(-m, Math.max(min + m, v));
+    return { s: c.s, x: fit(c.x, e.clientWidth - WM.W * c.s), y: fit(c.y, e.clientHeight - WM.H * c.s) };
+  }
+  const wShot = (px, py, z, fx = .5, fy = .58) => { const e = wEl(), s = wBase() * z; return wClamp({ s, x: e.clientWidth * fx - px * s, y: e.clientHeight * fy - py * s }); };
+  const wOver = () => { const e = wEl(), s = wBase(); return { s, x: (e.clientWidth - WM.W * s) / 2, y: (e.clientHeight - WM.H * s) / 2 }; };
+  function wMove(c, t = 1200, ease) {
+    wCam = c; const w = wWorld(); if (!w) return;
+    w.style.setProperty('--camT', (RM.matches ? 10 : t) + 'ms'); w.style.setProperty('--camE', ease || 'cubic-bezier(.65, .05, .25, 1)');
+    w.style.transform = `translate(${c.x}px, ${c.y}px) scale(${c.s})`;
+  }
+  const wFocus = (i, t, ease) => wMove(wShot(WM.s[i][0], WM.s[i][1] - 40, wZ()), t, ease);
+  const wDive = i => wShot(WM.s[i][0], WM.s[i][1] - 60, wZ() * 1.3, .5, .5);
+  function wHud() {
+    const b = $('#wAll'); if (!b) return; const away = wView !== 'focus';   // the whole map, or wherever it was dragged to
+    b.classList.toggle('on', away); b.innerHTML = `${IC.map}<span>${away ? '이번 주로' : '전체 지도'}</span>`;
+  }
+  async function wStart() {
+    const world = wWorld(), hero = $('#wHero'), img = world.querySelector('.w-img'), map = wEl();
+    wBindPan(map); wHud();
+    $('#wAll').onclick = () => { if (busy) return; wView = wView === 'focus' ? 'all' : 'focus'; wView === 'all' ? wMove(wOver(), 1200) : wFocus(wAt, 1200); wHud(); };
+    busy = true;
+    await new Promise(r => img.complete ? r() : (img.onload = img.onerror = r));
+    if (!wSeen) {   // the first time: establishing shot → the signs pop in → ease in to this week → Tata drops in
+      const o = wOver(); wMove({ s: o.s * 1.12, x: o.x - map.clientWidth * .06, y: o.y - map.clientHeight * .05 }, 10);
+      await sleep(60); world.classList.remove('off'); wMove(o, 1500, 'cubic-bezier(.2, .8, .2, 1)'); await sleep(RM.matches ? 0 : 700);
+      world.classList.remove('pre'); await sleep(RM.matches ? 0 : 1100);
+      wFocus(wAt, 1500); await sleep(RM.matches ? 0 : 1100);
+      hero.classList.remove('hide');
+      if (!RM.matches) await hero.querySelector('.hb').animate([{ transform: 'translateY(-260px) scale(.9, 1.1)', opacity: 0 }, { transform: 'translateY(0) scale(1.12, .86)', opacity: 1, offset: .62 },
+        { transform: 'translateY(-26px) scale(.97, 1.04)', offset: .8 }, { transform: 'translateY(0) scale(1, 1)' }], { duration: 900, easing: 'cubic-bezier(.4, 0, .6, 1)' }).finished;
+      wSeen = true;
+    } else {        // back from a week's screen: the camera pulls out of the sign it dove into
+      wMove(wDive(wAt), 10); world.classList.remove('pre'); hero.classList.remove('hide'); await sleep(60);
+      world.classList.remove('off'); wFocus(wAt, 1100, 'cubic-bezier(.3, .7, .2, 1)'); await sleep(RM.matches ? 0 : 700);
+    }
+    wView = 'focus'; wHud(); busy = false;
+  }
+  async function wHop(j) {   // Tata hops sign by sign (squash and stretch, an arc each), the camera follows
+    const h = $('#wHero'), hb = h.querySelector('.hb');
+    while (wAt !== j) {
+      const n = wAt + Math.sign(j - wAt), dx = WM.s[n][0] - WM.s[wAt][0], dy = WM.s[n][1] - WM.s[wAt][1];
+      h.classList.toggle('flip', dx < 0);
+      wFocus(n, 560, 'cubic-bezier(.45, 0, .35, 1)');
+      if (!RM.matches) await hb.animate([{ transform: 'translate(0, 0) scale(1.08, .9)' }, { transform: `translate(${dx * .5}px, ${dy * .5 - 110}px) scale(.94, 1.08)`, offset: .45 },
+        { transform: `translate(${dx}px, ${dy}px) scale(1.12, .86)`, offset: .85 }, { transform: `translate(${dx}px, ${dy}px) scale(1, 1)` }], { duration: 560, easing: 'cubic-bezier(.35, 0, .45, 1)' }).finished;
+      wAt = n; h.style.left = WM.s[n][0] + WHX + 'px'; h.style.top = WM.s[n][1] + WHY + 'px';
+    }
+    h.classList.remove('flip');
+  }
+  async function wTap(n, b) {
+    if (busy) return;
+    const i = n - 1, el = b.closest('.ws');
+    if (!isOpen(n)) {   // glide over, then it shakes and says when it opens
+      busy = true; wView = 'focus'; wHud(); wFocus(i, 800, 'cubic-bezier(.45, 0, .25, 1)'); await sleep(RM.matches ? 0 : 650); busy = false;
+      el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+      el.querySelector('.ws-toast')?.remove();
+      el.insertAdjacentHTML('beforeend', `<span class="ws-toast" style="top:${-el.dataset.top - 54}px">${IC.lock}${D.weeks[i].open}에 열려요</span>`);
+      return;
+    }
+    busy = true; wView = 'focus'; wHud();
+    await wHop(i);
+    if (!unboxed(n)) markOpened(n);   // opened: this week's NEW tag goes
+    wEl().classList.add('diving');    // the bottom button steps away, the camera dives into the sign and the picture melts into the week's screen
+    wMove(wDive(i), 900, 'cubic-bezier(.7, 0, .2, 1)'); await sleep(RM.matches ? 0 : 560);
+    wWorld().classList.add('off'); await sleep(RM.matches ? 0 : 300);
+    busy = false; selWeek = n; listOpen = true; $('#hBody').scrollTo({ top: 0 }); draw(); rise();
+  }
+  // look around: drag the map (mouse or finger) or scroll it (trackpad / wheel); past the edge it follows at a third and springs back
+  function wBindPan(map) {
+    map.addEventListener('pointerdown', e => {
+      wDragged = false;
+      if (busy || e.button > 0) return;
+      wDrag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, on: false, hist: [] };
+    });
+    map.addEventListener('pointermove', e => {   // a little depth: the map leans away from the pointer
+      if (RM.matches || wDrag?.on) return; const r = map.getBoundingClientRect(), dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5;
+      $('#wPar').style.transform = `translate(${-dx * 14}px, ${-dy * 10}px)`;
+    });
+    map.addEventListener('click', e => { if (wDragged) { e.stopPropagation(); e.preventDefault(); wDragged = false; } }, true);   // a drag that starts on a sign doesn't open it
+    map.addEventListener('wheel', e => {
+      e.preventDefault();
+      if (busy || e.ctrlKey) return;   // ctrlKey = trackpad pinch: keep the page from zooming
+      const u = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? map.clientHeight : 1;
+      let dx = e.deltaX * u, dy = e.deltaY * u; if (e.shiftKey && !dx) { dx = dy; dy = 0; }
+      wMove(wClamp({ s: wCam.s, x: wCam.x - dx, y: wCam.y - dy }), 180, 'cubic-bezier(.2, .7, .3, 1)');
+      if (wView !== 'free') { wView = 'free'; wHud(); }
+    }, { passive: false });
+  }
+  addEventListener('pointermove', e => {
+    if (!wDrag || e.pointerId !== wDrag.id || !$('#wmap')) return;
+    const dx = e.clientX - wDrag.sx, dy = e.clientY - wDrag.sy;
+    if (!wDrag.on) {
+      if (Math.hypot(dx, dy) < 6) return;   // under 6px it is still a tap on a sign
+      const m = new DOMMatrixReadOnly(getComputedStyle(wWorld()).transform);   // take the camera where it is now, even mid-glide
+      Object.assign(wDrag, { on: true, s: m.a, cx: m.e - dx, cy: m.f - dy }); wDragged = true;
+      wEl().classList.add('dragging'); wEl().setPointerCapture?.(e.pointerId);
+    }
+    const raw = { s: wDrag.s, x: wDrag.cx + dx, y: wDrag.cy + dy }, c = wClamp(raw);
+    wMove({ s: c.s, x: c.x + (raw.x - c.x) * .32, y: c.y + (raw.y - c.y) * .32 }, 0);
+    wDrag.hist.push([e.timeStamp, e.clientX, e.clientY]); while (wDrag.hist.length > 2 && e.timeStamp - wDrag.hist[0][0] > 90) wDrag.hist.shift();
+  });
+  const wEnd = e => {
+    if (!wDrag || e.pointerId !== wDrag.id) return;
+    const d = wDrag; wDrag = null; $('#wmap')?.classList.remove('dragging');
+    if (!d.on || !$('#wmap')) return;
+    // let go: it keeps sliding with the flick's speed and eases to a stop inside the picture
+    const h = d.hist, a = h[0], b = h[h.length - 1], dt = Math.max(16, (b?.[0] ?? 0) - (a?.[0] ?? 0)), fresh = b && e.timeStamp - b[0] < 80;
+    const vx = fresh ? (b[1] - a[1]) / dt : 0, vy = fresh ? (b[2] - a[2]) / dt : 0, cap = v => Math.max(-700, Math.min(700, v * 240));
+    wMove(wClamp({ s: wCam.s, x: wCam.x + cap(vx), y: wCam.y + cap(vy) }), 700, 'cubic-bezier(.16, .84, .3, 1)');
+    if (wView !== 'free') { wView = 'free'; wHud(); }
+  };
+  addEventListener('pointerup', wEnd); addEventListener('pointercancel', wEnd);
+  function wFit() {   // a new screen size: keep looking at the same thing
+    if (!$('#wmap') || busy) return;
+    if (wView === 'all') wMove(wOver(), 10); else if (wView === 'free') wMove(wClamp(wCam), 10); else wFocus(wAt, 10);
+  }
 
   let RD = null;   // map geometry: { path, stops: [length at each stop], gap / lift / hop for the friends }
   function layoutMap() {
@@ -268,6 +430,7 @@ window.WRHome = (() => {
   function draw({ fly } = {}) {
     $$('.seg [data-view]').forEach(b => { const on = b.dataset.view === view; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     const pick = $('#hPick'), secs = $('#hSecs');
+    root.classList.toggle('winter', WK === 'winter');   // the winter village look on every home screen (user 2026-12-24)
     const r0 = $('#hRail'), keep = r0 && r0.dataset.k === (view === 'week' ? 'w' + selWeek : selCat) ? r0.scrollLeft : 0;   // same row redrawn (player closed): stay where you were
     const c0 = $('#hSecs .chs'), chKeep = c0 ? c0.scrollTop : 0;   // the channel list keeps its place when a channel is tuned
     if (view === 'week') {
@@ -276,7 +439,7 @@ window.WRHome = (() => {
       pick.innerHTML = map ? mapHTML() : MAP ? '' : tilesHTML();
       secs.className = MAP ? 'secs wl' : 'secs wt';   // wl = a map look's week screen (bigger cards: no tiles above), wt = under the week tiles
       secs.innerHTML = map ? '' : weekSecsHTML();
-      if (map) layoutMap();
+      if (map) WK === 'winter' ? wStart() : layoutMap();
     } else {
       root.classList.remove('mapmode');
       pick.className = 'pick menu';
@@ -313,6 +476,7 @@ window.WRHome = (() => {
   }
   function pickWeek(n, b) {
     if (busy) return;
+    if (WK === 'winter') { wTap(n, b); return; }
     if (!isOpen(n)) { shake(b); return; }
     if (WK === 'box') {
       const art = b.querySelector('.gb-art');
@@ -338,7 +502,7 @@ window.WRHome = (() => {
     selWeek = n; draw(); top();
   }
   const rise = () => $$('#hSecs .card').forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 35, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
-  function toMap() { listOpen = false; draw(); $('#hBody').scrollTo({ top: 0 }); }
+  function toMap() { if (WK === 'winter') wAt = selWeek - 1; listOpen = false; draw(); $('#hBody').scrollTo({ top: 0 }); }
   function goWeek(n) {   // ◀ ▶ on a week's screen
     if (n < 1 || n > D.weeks.length || !isOpen(n)) return;
     if (WK === 'box' && !unboxed(n)) markOpened(n);
@@ -442,6 +606,7 @@ window.WRHome = (() => {
         <div class="seg" role="tablist" aria-label="보기 방식">
           <button role="tab" data-view="week">${IC.cal}<span>주차별</span></button><button role="tab" data-view="menu">${IC.menu}<span>메뉴별</span></button></div>
         <div class="hwho"><span class="hchip">${IC.user}<span id="hName"></span></span><button class="hout" id="hOut" aria-label="로그아웃" title="로그아웃">${IC.out}</button></div></header>
+      <i class="snowfall home-snow" aria-hidden="true"></i>
       <div class="hbody" id="hBody"><nav class="pick" id="hPick"></nav><div class="secs" id="hSecs"></div></div>`;
     // the player and the cheer live on <body>: inside the screen they would be clipped by its rounded, animated canvas
     const layer = document.createElement('div'); layer.className = 'wr-layer';
@@ -472,6 +637,7 @@ window.WRHome = (() => {
     size($('#hBrand'), p ? 30 : 40);   // "With Phonics Ready" is long: a smaller lock-up on phones so the header fits
     fitTV();
     if (view === 'week' && MAP && !listOpen && $('#road')) layoutMap();
+    if (view === 'week' && WK === 'winter' && !listOpen) wFit();
   }
   return { mount, enter, fit };
 })();

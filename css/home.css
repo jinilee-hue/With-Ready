@@ -351,6 +351,88 @@
 .ch-stars svg:nth-child(2) { animation-delay: .15s; } .ch-stars svg:nth-child(3) { animation-delay: .3s; }
 @keyframes dpop { 0% { transform: scale(0); } 60% { transform: scale(1.3); } 100% { transform: none; } }
 
+/* ================================================================ 주차별 · 겨울 마을 (user 2026-12-24 — from sian/weekmap/map.html)
+   The map fills the canvas under the header; the camera is the world's transform (js wMove). Week signs, their number in the rounded
+   face of the NEW tag (Fredoka) with a white outline, white name chips under them (this week's in navy), Tata on this week's platform. */
+.home.mapmode .pick.wk-winter + .secs { display: none; }
+.home.mapmode.winter .htop::before { content: ''; position: absolute; inset: 0 0 -34px; z-index: -1; pointer-events: none;
+  background: linear-gradient(rgba(255, 255, 255, .6), rgba(255, 255, 255, 0)); }   /* the header stays readable over the picture */
+.wmap { position: absolute; inset: 0; overflow: hidden; background: #e4f1fb; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.wmap.dragging, .wmap.dragging * { cursor: grabbing !important; }
+.w-par { position: absolute; inset: 0; transition: transform 1.2s cubic-bezier(.2, .8, .2, 1); }
+.w-world { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; will-change: transform;
+  transition: transform var(--camT, 1.2s) var(--camE, cubic-bezier(.65, .05, .25, 1)), opacity .7s ease, filter .7s ease; }
+.w-world.off { opacity: 0; filter: blur(10px) saturate(1.2); }
+.w-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; -webkit-user-drag: none; }
+.ws { position: absolute; width: 0; height: 0; z-index: 3; transition: opacity .35s ease, scale .55s cubic-bezier(.3, 1.7, .5, 1); transition-delay: var(--sd, 0s); }
+.w-world.pre .ws { opacity: 0; scale: .2; }
+.ws.now { z-index: 4; }   /* this week's sign stays over the next week's name chip */
+.ws-sh { position: absolute; left: -34px; top: -12px; width: 68px; height: 22px; border-radius: 50%; background: radial-gradient(closest-side, rgba(30, 40, 70, .3), rgba(30, 40, 70, 0));
+  animation: wshb 2.6s ease-in-out infinite; animation-delay: var(--bd); }
+.ws-obj { position: absolute; cursor: pointer; animation: wbob 2.6s ease-in-out infinite; animation-delay: var(--bd); transition: scale .25s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 100%; }
+.ws-obj:hover { scale: 1.07; } .wmap.dragging .ws-obj { scale: 1; }
+.ws-obj img { display: block; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 12px 10px rgba(30, 40, 70, .28)); -webkit-user-drag: none; }
+.ws-obj > b { position: absolute; translate: -50% -50%; scale: 1.1; font-family: 'Fredoka', var(--font); font-weight: 700; line-height: 1; color: var(--c);
+  text-shadow: 2px 0 #fff, -2px 0 #fff, 0 2px #fff, 0 -2px #fff, 1.5px 1.5px #fff, -1.5px 1.5px #fff, 1.5px -1.5px #fff, -1.5px -1.5px #fff, 0 4px 0 rgba(140, 90, 45, .28), 0 6px 8px rgba(80, 50, 20, .18); }
+.ws-badge { position: absolute; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--soft); box-shadow: 0 6px 12px -4px var(--shade2); }
+.ws-badge svg { width: 58%; height: 58%; stroke-width: 3; }
+.ws-badge.done { color: var(--gold); } .ws-badge.done svg { fill: currentColor; stroke: none; width: 66%; height: 66%; }
+.ws.lock .ws-obj img { filter: grayscale(.92) brightness(1.08) contrast(.9) drop-shadow(0 12px 10px rgba(30, 40, 70, .2)); }
+.ws.lock .ws-obj > b { color: #a9b0c1; }
+.ws-nm { position: absolute; left: 0; top: 26px; translate: -50% 0; display: grid; justify-items: center; gap: 2px; padding: 6px 13px 7px; border-radius: 14px; white-space: nowrap;
+  background: rgba(255, 255, 255, .94); box-shadow: 0 8px 16px -8px rgba(30, 30, 60, .45); pointer-events: none; }
+.ws-nm b { font: 800 17px/1 var(--font); color: var(--ink); } .ws-nm span { font: 700 12px/1 var(--font); letter-spacing: .16em; color: var(--soft); }
+.ws.now .ws-nm { background: var(--ink); } .ws.now .ws-nm b { color: #fff; } .ws.now .ws-nm span { color: color-mix(in srgb, var(--c), #fff 35%); }
+.ws.lock .ws-nm b { color: var(--soft); }
+.ws-glow { position: absolute; left: 0; translate: -50% -50%; border-radius: 50%; border: 5px solid #fff; animation: wring 1.8s ease-out infinite; pointer-events: none; }
+.ws-sp { position: absolute; width: 16px; height: 16px; color: #fff; animation: wtw 1.6s ease-in-out infinite; animation-delay: var(--d); pointer-events: none; }
+.ws-sp svg { width: 100%; height: 100%; fill: currentColor; stroke: none; filter: drop-shadow(0 0 4px rgba(255, 220, 120, .9)); }
+/* NEW: the icy tag drawn for this map (snow on top, icicles under), its tail on the sign; the word in Fredoka, solid ice blue, white outline */
+.ws-new { position: absolute; z-index: 2; pointer-events: none; transform-origin: 88% 96%; animation: wnew 2.2s ease-in-out infinite; }
+.ws-new img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 8px 8px rgba(30, 30, 60, .25)); }
+.ws-new b { position: absolute; translate: -50% -50%; rotate: -4deg; font: 700 24px/1 'Fredoka', var(--font); letter-spacing: .02em; color: #2b74c4;
+  text-shadow: 2px 0 #fff, -2px 0 #fff, 0 2px #fff, 0 -2px #fff, 1.5px 1.5px #fff, -1.5px 1.5px #fff, 1.5px -1.5px #fff, -1.5px -1.5px #fff, 0 4px 0 #a9d2f2; }
+.ws.shake .ws-obj { animation: wshake .5s ease; }
+.ws-toast { position: absolute; left: 0; translate: -50% 0; z-index: 6; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 99px;
+  background: var(--ink); color: #fff; font: 700 15px/1 var(--ko); white-space: nowrap; animation: wtoast 1.8s ease forwards; pointer-events: none; }
+.ws-toast svg { width: 17px; height: 17px; }
+.w-hero { position: absolute; z-index: 5; width: 0; height: 0; pointer-events: none; }
+.w-hero .hb { position: absolute; left: -62px; bottom: 0; width: 124px; transform-origin: 50% 100%; }
+.w-hero img { display: block; width: 100%; filter: drop-shadow(0 12px 10px rgba(30, 40, 70, .28)); animation: wbreathe 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.w-hero.flip img { scale: -1 1; }
+.w-hero.hide { opacity: 0; }
+.w-hud { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 12; display: flex; justify-content: center; pointer-events: none; transition: opacity .4s, translate .5s cubic-bezier(.2, .8, .2, 1); }
+.w-hud > * { pointer-events: auto; }
+.wmap.diving .w-hud { opacity: 0; translate: 0 30px; }
+.w-all { height: 52px; padding: 0 22px 0 18px; border-radius: 99px; display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .92); color: var(--ink);
+  font: 700 16px/1 var(--ko); box-shadow: 0 10px 24px -12px rgba(20, 24, 40, .5); backdrop-filter: blur(6px); transition: background .25s, color .25s; }
+.w-all svg { width: 21px; height: 21px; } .w-all.on { background: var(--ink); color: #fff; }
+@keyframes wbob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+@keyframes wshb { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: .82; opacity: .7; } }
+@keyframes wring { from { transform: scale(.86); opacity: .95; } to { transform: scale(1.32); opacity: 0; } }
+@keyframes wtw { 0%, 100% { transform: scale(.3) rotate(0); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+@keyframes wnew { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(1deg); } }
+@keyframes wshake { 0%, 100% { translate: 0 0; } 20% { translate: -9px 0; } 40% { translate: 8px 0; } 60% { translate: -6px 0; } 80% { translate: 4px 0; } }
+@keyframes wtoast { 0% { opacity: 0; transform: translateY(8px) scale(.9); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
+@keyframes wbreathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, .975); } }
+
+/* the winter village behind a week's screen and 메뉴별 (user 2026-12-24): the village picture under a frosty veil, light snow falling;
+   white tiles and buttons lifted off it with a soft shadow, the titles in the rounded face */
+.home.winter:not(.mapmode) { background: linear-gradient(rgba(247, 251, 255, .8), rgba(247, 251, 255, .62) 30%, rgba(247, 251, 255, .3) 62%, rgba(247, 251, 255, .5)),
+  var(--bg-village) center 42% / cover no-repeat, var(--canvas); }
+.home.winter .pick { background: none; }
+.home.winter :is(.seg, .hchip) { background: rgba(255, 255, 255, .86); box-shadow: 0 8px 20px -14px rgba(30, 70, 130, .5); backdrop-filter: blur(8px); }
+.home.winter .seg button.on { background: var(--ink); }
+.home.winter :is(.ct i, .wn) { box-shadow: inset 0 0 0 1.5px #dbe7f3, 0 10px 22px -16px rgba(30, 70, 130, .55); }
+.home.winter .ct.sel i { box-shadow: inset 0 0 0 2.5px var(--ink), 0 10px 22px -16px rgba(30, 70, 130, .55); }
+.home.winter .rn { background: rgba(255, 255, 255, .9); box-shadow: 0 8px 18px -12px rgba(30, 70, 130, .5); }
+.home.winter .rn:hover:not(:disabled) { background: var(--ink); }
+.home.winter :is(.whead h2, .wtitle h2) { font-family: 'Fredoka', var(--font); font-weight: 700; letter-spacing: -.01em; }
+.home.winter .ct b { text-shadow: 0 1px 0 rgba(255, 255, 255, .8); }
+.home-snow { display: none; }
+.home.winter:not(.mapmode) .home-snow { display: block; }
+.home.winter:not(.mapmode) .hbody { position: relative; z-index: 2; }   /* the content over the falling snow (not on the map: it fills the canvas from behind the header) */
+
 /* ================================================================ smaller screens */
 @media (max-width: 1100px) {
   .wk { height: 96px; } .wk .wd { display: none; }
@@ -427,4 +509,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .card .peek, .player, .gb.shut .gb-art, .new.pin, .ch-fr img, .seen-b.stamp, .stamping, .pk-eye b, .pk, .pin-sh { animation: none !important; }
+  .ws-sh, .ws-obj, .ws-glow, .ws-sp, .ws-new, .w-hero img { animation: none !important; } .w-world, .w-par, .ws { transition-duration: .01s !important; }
 }

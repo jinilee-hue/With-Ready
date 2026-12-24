@@ -6,7 +6,7 @@
 (() => {
   const AUTH = 'wr.auth';
   const Q0 = new URLSearchParams(location.search);   // background sets (tokens in ready.css): ?bg=2 the other road, ?tex=clay the first clay pictures
-  if (Q0.get('bg') === '2') document.documentElement.dataset.bg = '2';
+  if (['2', 'school'].includes(Q0.get('bg'))) document.documentElement.dataset.bg = Q0.get('bg');   // ?bg=school: the sign-in picture before the winter village
   if (Q0.get('tex') === 'clay') document.documentElement.dataset.tex = 'clay';
   const { get, put, esc, IC, fsOf, shake } = WR;
 
@@ -35,6 +35,7 @@
         <small class="fine">POLY · 5세 유치부 입학 준비</small></div>
     </section>
     <section class="fs login" data-s="login">
+      <i class="snowfall" aria-hidden="true"></i>
       <div class="lg-fr" aria-hidden="true"><img class="bobo" src="assets/img/chars/bobo-point.webp" alt=""><img class="nunu" src="assets/img/chars/nunu-book.webp" alt=""><img class="tata" src="assets/img/chars/tata-stand.webp" alt=""></div>
       <form class="lcard" id="lgForm" autocomplete="off" novalidate>
         <div class="lcol">
@@ -52,6 +53,7 @@
       </form>
     </section>
     <section class="fs login" data-s="signup">
+      <i class="snowfall" aria-hidden="true"></i>
       <div class="lg-fr" aria-hidden="true"><img class="bobo" src="assets/img/chars/bobo-point.webp" alt=""><img class="nunu" src="assets/img/chars/nunu-book.webp" alt=""><img class="tata" src="assets/img/chars/tata-stand.webp" alt=""></div>
       <form class="lcard su" id="suForm" autocomplete="off" novalidate>
         <div class="lcol">

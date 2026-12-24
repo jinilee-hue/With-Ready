@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>주차별 지도 시안</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="../../css/ready.css"><link rel="stylesheet" href="../../css/home.css"><link rel="stylesheet" href="mock.css">
 <script src="../../js/wr-brand.js"></script><script src="../../js/data.js"></script><script src="../../js/common.js"></script><script src="mock.js"></script>
@@ -41,6 +42,10 @@
 .stop .nm b { font: 800 17px/1 var(--font); color: var(--ink); } .stop .nm span { font: 700 12px/1 var(--font); letter-spacing: .16em; color: var(--soft); }
 .stop.now .nm { background: var(--ink); } .stop.now .nm b { color: #fff; } .stop.now .nm span { color: color-mix(in srgb, var(--c), #fff 35%); }
 .stop.lock .nm b { color: var(--soft); }
+/* 겨울 마을 (user 2026-12-24): the week number on the sign in the same rounded face as the NEW tag (Fredoka), white-outlined like it,
+   with a soft wood-brown drop so it sits on the snowy wooden sign. The name chips under the signs stay as they were. */
+[data-th="winter"] .stop .obj b { font-family: 'Fredoka', var(--font); font-weight: 700; letter-spacing: 0; scale: 1.1;
+  text-shadow: 2px 0 #fff, -2px 0 #fff, 0 2px #fff, 0 -2px #fff, 1.5px 1.5px #fff, -1.5px 1.5px #fff, 1.5px -1.5px #fff, -1.5px -1.5px #fff, 0 4px 0 rgba(140, 90, 45, .28), 0 6px 8px rgba(80, 50, 20, .18); }
 .stop.now .coin { width: 96px; height: 96px; left: -48px; top: -122px; } .stop.now .coin b { font-size: 48px; }
 .stop.now .coin::before { content: none; }
 .stop .pinw { position: absolute; left: -38px; top: -232px; width: 76px; z-index: 2; }
@@ -62,6 +67,17 @@
 .flatmk .stop.lock .coin { --c: #dfe5ea; }
 .flatmk .stop .sh { display: none; }
 .stop .pinw .new.pin { position: relative; display: block; width: 76px; }
+/* themed NEW tag (one per picture): a speech-bubble tag whose tail points at this week's marker, the word sits on its blank face */
+.stop .nwt { position: absolute; z-index: 2; pointer-events: none; transform-origin: 88% 96%; animation: nwbob 2.2s ease-in-out infinite; }
+.stop .nwt img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 8px 8px rgba(30, 30, 60, .25)); }
+.stop .nwt.fl { transform-origin: 12% 96%; } .stop .nwt.fl img { scale: -1 1; }   /* opens to the right: the tag is mirrored, the word is not */
+/* the word: one rounded face (Fredoka) for every theme, a solid colour from the picture, a white outline and a soft drop underneath */
+.stop .nwt b { position: absolute; translate: -50% -50%; font-family: 'Fredoka', var(--font); font-weight: 700; line-height: 1; letter-spacing: .02em;
+  white-space: nowrap; color: transparent; rotate: var(--nrot, -4deg); }
+.stop .nwt b::before, .stop .nwt b::after { content: 'NEW'; position: absolute; left: 0; top: 0; }
+.stop .nwt b::before { color: #fff; -webkit-text-stroke: .16em #fff; text-shadow: 0 .09em 0 var(--nd), 0 .16em .22em rgba(30, 30, 60, .25); }
+.stop .nwt b::after { color: var(--nc); }
+@keyframes nwbob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(1deg); } }
 .sp { position: absolute; width: 16px; height: 16px; color: #fff; animation: tw 1.6s ease-in-out infinite; animation-delay: var(--d); pointer-events: none; }
 .sp svg { width: 100%; height: 100%; fill: currentColor; stroke: none; filter: drop-shadow(0 0 4px rgba(255, 220, 120, .9)); }
 @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
@@ -118,7 +134,7 @@
 .ci .tag { display: inline-flex; align-items: center; gap: 5px; font: 700 12px/1 var(--ko); color: var(--cc); }
 .ci .tag svg { width: 15px; height: 15px; }
 .ci b { font: 800 16px/1.2 var(--font); color: var(--ink); }
-@media (prefers-reduced-motion: reduce) { .world, .par, .sheet, .ci, .stop { transition-duration: .01s !important; } .coin, .sh, .hero img, .sp, .new.pin { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .world, .par, .sheet, .ci, .stop { transition-duration: .01s !important; } .coin, .sh, .hero img, .sp, .new.pin, .nwt { animation: none !important; } }
 </style></head>
 <body><div class="fs mk" id="fs"><div id="top"></div>
   <div class="cam" id="cam"><div class="par" id="par"><div class="world off pre" id="world"><img class="wimg" id="wimg" alt="" draggable="false"></div></div></div>
@@ -146,6 +162,46 @@ const MARK = {
   cookie: { h: 106, lift: 16, ar: 370 / 369, fx: 50.1, fy: 49.8, fw: 63 }, star: { h: 110, lift: 16, ar: 388 / 371, fx: 49.4, fy: 54.6, fw: 64.2 },
   wrapped: { h: 84, lift: 20, ar: 506 / 287, fx: 49.8, fy: 49.7, fw: 42.7 },
 };
+// the NEW tag drawn to match each picture (Figma AI 135:2, cut out): aspect, its blank face (centre + size, % of the cut-out),
+// and the word's colour + the soft drop under it
+const NW = {
+  island: { ar: 378 / 273, fx: 49.9, fy: 56.2, fw: 65.9, fh: 35.5, c: '#d8352a', dr: '#f2b1a7' },   // pirate red
+  skyisle: { ar: 345 / 280, fx: 49.7, fy: 54.3, fw: 82, fh: 62.1, c: '#3a86ec', dr: '#b4d4f6' },   // sky blue
+  winter: { ar: 348 / 274, fx: 49.9, fy: 47.4, fw: 77.3, fh: 38, c: '#2b74c4', dr: '#a9d2f2' },   // ice blue
+  rainbow: { ar: 357 / 277, fx: 49.9, fy: 59.6, fw: 74.5, fh: 44, c: '#e8338a', dr: '#f4aacb' },   // candy-cane pink
+  dessert: { ar: 383 / 340, fx: 50.2, fy: 64.7, fw: 76.3, fh: 32.3, c: '#e2457a', dr: '#f5b1c6' },   // strawberry icing
+  skyroad: { ar: 394 / 292, fx: 50, fy: 54.6, fw: 76.6, fh: 44.9, c: '#7c5cf0', dr: '#cbbcf8' },   // rainbow violet
+  candy: { ar: 388 / 300, fx: 50.5, fy: 55.7, fw: 75.3, fh: 43.3, c: '#7a3fe0', dr: '#c9aef6' },   // bubble-gum purple
+};
+// its tail tip touches this week's marker; of a few spots around it (upper-left first) take the one that covers the fewest
+// neighbouring stops, name chips and Tata, so the tag never seems to belong to the next week
+function newTag(o, i) {
+  const t = NW[map.k], M = MARK[map.mk];
+  if (!t || !M) return `<span class="pinw" style="left:${-(o.w || o.r * 2) / 2 - 40}px;top:${-o.top - 34}px;width:62px">${PIN.replace('class="new pin"', 'class="new pin" style="position:relative;display:block;width:62px"')}</span>`;
+  const bw = 116, bh = bw / t.ar, mw = o.w, mh = o.h;
+  // [tip x, tip y, opens to the left (-1) or, mirrored, to the right (1)] — relative to this stop's anchor
+  const spots = [[-mw * .34, -o.top + mh * .14, -1], [mw * .1, -o.top + mh * .02, -1], [-mw * .46, -o.top + mh * .5, -1], [mw * .34, -o.top + mh * .14, 1], [-mw * .1, -o.top + mh * .02, 1],
+    [mw * .4, -o.top - 20, 1], [-mw * .4, -o.top - 20, -1]];   // the last two float a little higher, over Tata's head or the far upper-left
+  const rect = ([x, y, d]) => { const l = d < 0 ? x - bw * .88 : x - bw * .12; return [l, y - bh * .96, l + bw, y + bh * .04]; };
+  const hit = [[HX - 60, HY - 148, HX + 60, HY]];   // Tata
+  P.forEach((q, j) => { if (j === i) return; const g = geo(M, false), dx = q[0] - P[i][0], dy = q[1] - P[i][1];
+    hit.push([dx - g.w / 2, dy - g.top, dx + g.w / 2, dy - M.lift], [dx - 58, dy + 22, dx + 58, dy + 78]); });
+  const over = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+  const cost = sp => { const r = rect(sp), ax = P[i][0], ay = P[i][1], out = (ax + r[0] < 0 || ax + r[2] > W || ay + r[1] < 0) ? 1e6 : 0;
+    return out + hit.reduce((n, h) => n + over(r, h), 0); };
+  let best = spots[0]; for (const sp of spots) if (cost(sp) < cost(best) - 400) best = sp;   // the first spot unless another is clearly freer
+  const [l, tp] = rect(best), fl = best[2] > 0;
+  return `<span class="nwt${fl ? ' fl' : ''}" data-spot="${spots.indexOf(best)}" aria-label="NEW" style="left:${l}px;top:${tp}px;width:${bw}px;height:${bh}px;
+      --nc:${t.c};--nd:${t.dr}">
+    <img src="img/nw-${map.k}.webp" alt="" draggable="false"><b data-fw="${t.fw / 100 * bw}" data-fh="${t.fh / 100 * bh}" style="left:${fl ? 100 - t.fx : t.fx}%;top:${t.fy}%">NEW</b></span>`;
+}
+// each face is a different width: size the word to sit inside its tag's blank face with room around it (again once the font arrives)
+function fitNew() {
+  document.querySelectorAll('.nwt b').forEach(b => { b.style.fontSize = '40px';
+    const k = Math.min(b.dataset.fw * .62 / b.offsetWidth, b.dataset.fh * .76 / b.offsetHeight);   // a little air around the word
+    b.style.fontSize = (40 * k).toFixed(1) + 'px'; });
+}
+document.fonts?.ready.then(fitNew);
 const CAT = { chant: ['Chant', 'var(--k-pink)', IC.chant], abc: ['Alphabet Song', 'var(--k-blue)', IC.abc], letter: ['Letter Song', 'var(--k-orange)', IC.letter], game: ['G‑Learning', 'var(--k-green)', IC.game] };
 const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms));
 const fs = $('#fs'), world = $('#world'), par = $('#par'), sheet = $('#sheet'), hud = $('#hud');
@@ -224,7 +280,7 @@ camEl.addEventListener('wheel', e => {
 const star4 = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z"/></svg>';
 function build(m) {
   map = m; P = m.s.map(([x, y]) => [x / 100 * W, y / 100 * H]);
-  const M = m.mk ? MARK[m.mk] : null; world.classList.toggle('flatmk', !m.mk);
+  const M = m.mk ? MARK[m.mk] : null; world.classList.toggle('flatmk', !m.mk); world.dataset.th = m.k;   // per-picture touches (labels) hang off data-th
   HX = M ? Math.max(92, M.h * M.ar / 2 + 46) : 92;
   $('#wimg').src = `img/${m.k}.webp`;
   world.querySelectorAll('.stop, .hero').forEach(e => e.remove());
@@ -240,7 +296,7 @@ function build(m) {
       : `<button class="coin" aria-label="Week ${w.n}"><b>${w.n}</b>${badge}</button>`;
     el.innerHTML = `<i class="sh"></i>
       ${w.st === 'now' ? `<i class="glow" style="top:${-o.cy}px;width:${o.r * 2 + 30}px;height:${o.r * 2 + 30}px"></i>
-        <span class="pinw" style="left:${-(o.w || o.r * 2) / 2 - 40}px;top:${-o.top - 34}px;width:62px">${PIN.replace('class="new pin"', 'class="new pin" style="position:relative;display:block;width:62px"')}</span>
+        ${newTag(o, i)}
         <i class="sp" style="left:${-o.r - 34}px;top:${-o.cy - 20}px;--d:.1s">${star4}</i><i class="sp" style="left:${o.r + 14}px;top:${-o.cy - o.r}px;--d:.7s">${star4}</i><i class="sp" style="left:${o.r + 18}px;top:${-o.cy + o.r - 10}px;--d:1.2s;width:11px;height:11px">${star4}</i>` : ''}
       ${marker}
       <span class="nm"><b>Week ${w.n}</b><span>${w.st === 'lock' ? w.open : w.L.join(' ').toUpperCase()}</span></span>`;
@@ -251,6 +307,7 @@ function build(m) {
   const hero = document.createElement('div'); hero.className = 'hero hide'; hero.id = 'hero';
   hero.innerHTML = `<div class="hb"><img src="${img('chars/tata-jump.webp')}" alt="" draggable="false"></div>`;
   world.appendChild(hero); placeHero(at);
+  fitNew(); if (NW[m.k]) document.fonts?.load("700 40px 'Fredoka'", 'NEW').then(fitNew);
 }
 let HX = 92; const HY = 8;   // Tata stands on the platform, to the right of the marker
 // marker geometry (this week's is 22% bigger): size, face centre and radius above the anchor, badge spot on the face's top right
