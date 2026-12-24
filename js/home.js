@@ -151,7 +151,7 @@ window.WRHome = (() => {
   // at the week you're on. First visit: the whole map → the signs pop in → the camera eases to this week → Tata drops in. Tap a week: Tata
   // hops sign by sign with the camera following, the camera dives into the sign, then the week's own screen; 전체 주차 pulls back out of it.
   // A locked week: the camera glides over, the sign shakes and says when it opens. Drag (or trackpad-scroll) to look around.
-  const WM = { W: 1536, H: 1024, img: 'assets/img/winter/map.webp?v=1', sign: 'assets/img/winter/sign.webp?v=1', tag: 'assets/img/winter/new.webp?v=1',
+  const WM = { W: 1536, H: 1024, img: 'assets/img/winter/map.webp?v=2', sign: 'assets/img/winter/sign.webp?v=1', tag: 'assets/img/winter/new.webp?v=2',
     s: [[16.7, 85.5], [36.5, 78], [48.8, 68], [37, 54.5], [50.8, 46], [61.7, 35.8], [72.6, 28.6]].map(([x, y]) => [x / 100 * 1536, y / 100 * 1024]),   // the platforms
     mk: { h: 150, lift: -4, ar: 319 / 453, fx: 51, fy: 43.9, fw: 70.8 },   // the sign: height in map px, its blank face (% of the cut-out)
     nw: { ar: 348 / 274, fx: 49.9, fy: 47.4 } };                          // the NEW tag (snow on top, icicles under): its blank face
@@ -205,7 +205,7 @@ window.WRHome = (() => {
   const wFocus = (i, t, ease) => wMove(wShot(WM.s[i][0], WM.s[i][1] - 40, wZ()), t, ease);
   // diving in: the sign (and its name chip) fills the strip of map left between the header and the sheet — closer, but never bigger than the strip
   const wDive = i => { const e = wEl(), sh = $('#hSecs').offsetHeight || e.clientHeight * .62, hdr = $('.htop').offsetHeight, strip = e.clientHeight - sh - hdr;
-    const z = Math.max(.8, Math.min(wZ() * 1.25, strip * .62 / (WM.mk.h * wBase())));
+    const z = Math.max(1, Math.min(wZ() * 1.25, strip * .62 / (WM.mk.h * wBase())));   // ≥ 1: the picture always spans the full width (user 2026-12-24: below 1 it was narrower than the sheet)
     return wShot(WM.s[i][0], WM.s[i][1] - 45, z, .5, Math.max(.16, (hdr + strip / 2) / e.clientHeight), Math.max(0, sh - 40)); };
   function wHud() {
     const b = $('#wAll'); if (!b) return; const away = wView !== 'focus';   // the whole map, or wherever it was dragged to
