@@ -89,6 +89,14 @@ svg.fill { fill: currentColor; stroke: none; }
 .login.on { display: block; }
 .lg-fr { position: absolute; z-index: 0; inset: 0; pointer-events: none; animation: fade .8s .15s backwards; }
 .cover-flag { position: absolute; z-index: 0; pointer-events: none; user-select: none; -webkit-user-drag: none; }   /* the sharp POLY flag over the picture */
+/* warm window / lamp light laid over the pictures (winter village, the map): a soft warm halo added with a screen blend, the windows
+   breathing slowly at their own pace, the lamps flickering a little */
+.wglow { position: absolute; z-index: 0; translate: -50% -50%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255, 214, 130, .85), rgba(255, 186, 90, .38) 48%, rgba(255, 170, 70, 0)); animation: wglow 5.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.wglow.lamp { background: radial-gradient(closest-side, rgba(255, 226, 150, .95), rgba(255, 190, 90, .42) 42%, rgba(255, 170, 70, 0)); animation: wlamp 3.1s linear infinite; animation-delay: var(--d, 0s); }
+@keyframes wglow { 0%, 100% { opacity: .28; } 50% { opacity: .78; } }
+@keyframes wlamp { 0%, 100% { opacity: .62; } 12% { opacity: .9; } 22% { opacity: .7; } 38% { opacity: 1; } 52% { opacity: .78; } 66% { opacity: .95; } 80% { opacity: .68; } }
+:root[data-bg="school"] .login .wglow { display: none; }
 :root[data-bg="school"] .login .cover-flag { display: none; }   /* z 0: the friends always stay behind the card */
 .lg-fr img { position: absolute; bottom: 5%; height: 36%; width: auto; filter: drop-shadow(0 16px 14px rgba(40, 60, 90, .28)); transform-origin: 50% 100%; }
 /* placed from the middle, next to the 460px card (user 2026-12-22: "로그인 박스쪽 가운데로" → then "양옆으로 좀더, 창·하단 풀과 겹치지
@@ -202,10 +210,10 @@ svg.fill { fill: currentColor; stroke: none; }
 }
 @media (max-width: 600px), (max-height: 520px) {   /* phones: no picture, no friends — the login card is the whole screen (user 2026-12-22) */
   .login { background: var(--canvas); }
-  .lg-fr, .login .cover-flag { display: none; }
+  .lg-fr, .login .cover-flag, .login .wglow { display: none; }
   .lcard { inset: 0; translate: none; width: auto; max-height: none; border-radius: 0; box-shadow: none; justify-content: center; align-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fan-card, .lg-fr, .lg-fr img, .hero, .fs.on, .lcard { animation: none !important; }
-  .snowfall { display: none; }
+  .snowfall { display: none; } .wglow { animation: none !important; opacity: .55; }
 }

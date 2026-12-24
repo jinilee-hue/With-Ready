@@ -154,7 +154,10 @@ window.WRHome = (() => {
   const WM = { W: 1536, H: 1024, img: 'assets/img/winter/map.webp?v=4', flag: 'assets/img/winter/flag-map.webp?v=1', sign: 'assets/img/winter/sign.webp?v=1', tag: 'assets/img/winter/new.webp?v=2',
     s: [[16.7, 85.5], [36.5, 78], [48.8, 68], [37, 54.5], [50.8, 46], [61.7, 35.8], [72.6, 28.6]].map(([x, y]) => [x / 100 * 1536, y / 100 * 1024]),   // the platforms
     mk: { h: 150, lift: -4, ar: 319 / 453, fx: 51, fy: 43.9, fw: 70.8 },   // the sign: height in map px, its blank face (% of the cut-out)
-    nw: { ar: 348 / 274, fx: 49.9, fy: 47.4 } };                          // the NEW tag (snow on top, icicles under): its blank face
+    nw: { ar: 348 / 274, fx: 49.9, fy: 47.4 },
+    // the warm lights in the picture (user 2026-12-24: "집에 불빛이 은은하게"): [x, y, size, lamp?] — windows breathe slowly, lamps flicker
+    glow: [[1123, 203, 70], [1265, 203, 76], [450, 372, 50], [375, 430, 46], [262, 549, 70], [304, 624, 56], [216, 647, 56], [147, 647, 56], [1360, 732, 60], [1317, 789, 64], [1447, 806, 54],
+      [1049, 212, 74, 1], [1255, 234, 80, 1], [570, 415, 90, 1], [80, 767, 110, 1], [1227, 776, 96, 1]] };                          // the NEW tag (snow on top, icicles under): its blank face
   const WHX = Math.max(92, WM.mk.h * WM.mk.ar / 2 + 46), WHY = 8;   // Tata stands on the platform, right of the sign
   let wAt = cur - 1, wCam = { s: 1, x: 0, y: 0 }, wView = 'focus', wSeen = false, wDrag = null, wDragged = false;
   let sheet = null;   // the open sheet: { kind: 'week', n } or { kind: 'menu', k }
@@ -180,7 +183,8 @@ window.WRHome = (() => {
           ${badge ? `<span class="ws-badge${open ? ' done' : ''}" style="left:${o.bx}px;top:${o.by}px">${badge}</span>` : ''}</button></div>`;   // no name chip under the sign (user 2026-12-24): a small WEEK over the number
     }).join('');
     const [hx, hy] = WM.s[wAt];
-    return `<div class="wmap" id="wmap"><div class="w-par" id="wPar"><div class="w-world off pre" id="wWorld"><img class="w-img" src="${WM.img}" alt="" draggable="false"><img class="w-flag" src="${WM.flag}" alt="" draggable="false">${stops}
+    return `<div class="wmap" id="wmap"><div class="w-par" id="wPar"><div class="w-world off pre" id="wWorld"><img class="w-img" src="${WM.img}" alt="" draggable="false"><img class="w-flag" src="${WM.flag}" alt="" draggable="false">
+        ${WM.glow.map(([x, y, sz, lamp], i) => `<i class="wglow${lamp ? ' lamp' : ''}" style="left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;--d:${(i * -1.1).toFixed(1)}s"></i>`).join('')}${stops}
         <div class="w-hero hide" id="wHero" style="left:${hx + WHX}px;top:${hy + WHY}px"><div class="hb"><img src="assets/img/chars/tata-jump.webp" alt="" draggable="false"></div></div></div></div>
       <i class="snowfall" aria-hidden="true"></i></div>`;   // no map button: the wheel zooms (user 2026-12-24)
   }
