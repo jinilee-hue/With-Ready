@@ -354,7 +354,6 @@
 /* ================================================================ 주차별 · 겨울 마을 (user 2026-12-24 — from sian/weekmap/map.html)
    The map fills the canvas under the header; the camera is the world's transform (js wMove). Week signs, their number in the rounded
    face of the NEW tag (Fredoka) with a white outline, white name chips under them (this week's in navy), Tata on this week's platform. */
-.home.mapmode .pick.wk-winter + .secs { display: none; }
 .home.mapmode.winter .htop::before { content: ''; position: absolute; inset: 0 0 -34px; z-index: -1; pointer-events: none;
   background: linear-gradient(rgba(255, 255, 255, .6), rgba(255, 255, 255, 0)); }   /* the header stays readable over the picture */
 .wmap { position: absolute; inset: 0; overflow: hidden; background: #e4f1fb; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -379,11 +378,9 @@
 .ws-badge.done { color: var(--gold); } .ws-badge.done svg { fill: currentColor; stroke: none; width: 66%; height: 66%; }
 .ws.lock .ws-obj img { filter: grayscale(.92) brightness(1.08) contrast(.9) drop-shadow(0 12px 10px rgba(30, 40, 70, .2)); }
 .ws.lock .ws-obj > b { color: #a9b0c1; }
-.ws-nm { position: absolute; left: 0; top: 26px; translate: -50% 0; display: grid; justify-items: center; gap: 2px; padding: 6px 13px 7px; border-radius: 14px; white-space: nowrap;
-  background: rgba(255, 255, 255, .94); box-shadow: 0 8px 16px -8px rgba(30, 30, 60, .45); pointer-events: none; }
-.ws-nm b { font: 800 17px/1 var(--font); color: var(--ink); } .ws-nm span { font: 700 12px/1 var(--font); letter-spacing: .16em; color: var(--soft); }
-.ws.now .ws-nm { background: var(--ink); } .ws.now .ws-nm b { color: #fff; } .ws.now .ws-nm span { color: color-mix(in srgb, var(--c), #fff 35%); }
-.ws.lock .ws-nm b { color: var(--soft); }
+.ws-wk { position: absolute; translate: -50% -50%; font-style: normal; font-family: 'Fredoka', var(--font); font-weight: 700; line-height: 1; letter-spacing: .14em;
+  padding-left: .14em; color: var(--c); text-shadow: 1px 0 #fff, -1px 0 #fff, 0 1px #fff, 0 -1px #fff, 0 2px 0 rgba(140, 90, 45, .22); }   /* small WEEK over the number */
+.ws.lock .ws-wk { color: #a9b0c1; }
 .ws-glow { position: absolute; left: 0; translate: -50% -50%; border-radius: 50%; border: 5px solid #fff; animation: wring 1.8s ease-out infinite; pointer-events: none; }
 .ws-sp { position: absolute; width: 16px; height: 16px; color: #fff; animation: wtw 1.6s ease-in-out infinite; animation-delay: var(--d); pointer-events: none; }
 .ws-sp svg { width: 100%; height: 100%; fill: currentColor; stroke: none; filter: drop-shadow(0 0 4px rgba(255, 220, 120, .9)); }
@@ -416,6 +413,49 @@
 @keyframes wtoast { 0% { opacity: 0; transform: translateY(8px) scale(.9); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
 @keyframes wbreathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, .975); } }
 
+/* the sheet (winter): a week's or a menu's content rising from the bottom over the scene (user 2026-12-24: "누르면 밑에 팝업이 올라오는
+   형태", both views). A size container: the cards are as big as its height allows, with room above them for the friend leaning out. */
+.home.winter .secs.wsheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; height: clamp(330px, 62%, 640px); display: flex; flex-direction: column;
+  border-radius: 34px 34px 0 0; background: var(--canvas); box-shadow: 0 -24px 60px -20px rgba(20, 40, 80, .45); container-type: size;
+  transform: translateY(105%); transition: transform .7s cubic-bezier(.2, .9, .25, 1); }
+.home.winter .secs.wsheet.up { transform: none; }
+.sh-grab { position: absolute; left: 50%; top: 9px; translate: -50% 0; width: 46px; height: 5px; border-radius: 99px; background: var(--line); }
+.sh-top { display: flex; align-items: center; gap: 14px; padding: 22px 26px 0 32px; flex: none; }
+.sh-tt { display: flex; align-items: baseline; gap: 14px; min-width: 0; margin-right: auto; }
+.sh-tt h2 { margin: 0; font: 700 36px/1 'Fredoka', var(--font); letter-spacing: -.01em; color: var(--c); white-space: nowrap; }
+.sh-sub { font: 600 16px/1.2 var(--ko); color: var(--ink2); white-space: nowrap; letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; }
+.wsheet .rnav { margin: 0; gap: 10px; } .wsheet .rn { width: 50px; height: 50px; } .wsheet .rn svg { width: 24px; height: 24px; }
+.sh-x { flex: none; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink); transition: background .2s, color .2s; }
+.sh-x:hover { background: var(--ink); color: #fff; } .sh-x svg { width: 24px; height: 24px; }
+.wsheet .rail { flex: 1; min-height: 0; margin: 0; padding: 46px 32px 22px; align-items: flex-start; }
+.wsheet .rail .card, .wsheet.secs .rail .card { width: clamp(150px, calc((100cqh - 150px) / 1.055), min(380px, 74vw)); }   /* header ~80 + room above / below the cards */
+/* 메뉴별 (winter): the menus as snowy 3D things standing on the village's snowfield; while a sheet is up they ride above it as small tabs */
+.mscene { position: absolute; inset: 0; overflow: hidden; background: #e4f1fb; }
+.ms-bg { position: absolute; inset: -2%; background: var(--bg-village) center 40% / cover no-repeat; transition: transform 1s cubic-bezier(.3, .7, .2, 1), filter .8s; }
+.mscene.open .ms-bg { transform: scale(1.06) translateY(-2%); filter: saturate(1.05) brightness(.97); }
+@property --mh { syntax: '<length>'; inherits: true; initial-value: 200px; }   /* a real length, so the size change above the sheet animates */
+.ms-row { --mh: clamp(110px, min(42vh, 24vw), 440px); position: absolute; z-index: 2; left: 50%; bottom: 10%; translate: -50% 0; display: flex; align-items: flex-end;
+  gap: clamp(18px, 4vw, 64px); transform-origin: 50% 100%; transition: bottom .7s cubic-bezier(.2, .9, .25, 1), --mh .7s cubic-bezier(.2, .9, .25, 1), gap .7s; }
+.mscene.open .ms-row { --mh: clamp(64px, 13vh, 120px); gap: clamp(12px, 1.6vw, 26px); bottom: calc(clamp(330px, 62%, 640px) + 12px); }   /* smaller things, real-size names: they never overlap (user 2026-12-24) */
+.mo { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; translate: 0 30px; scale: .6;
+  transition: opacity .45s ease var(--sd), translate .6s cubic-bezier(.3, 1.5, .5, 1) var(--sd), scale .6s cubic-bezier(.3, 1.5, .5, 1) var(--sd); }
+.mscene.in .mo { opacity: 1; translate: 0 0; scale: 1; }
+.mo-art { position: relative; display: block; height: calc(var(--mh) * var(--h)); aspect-ratio: var(--ar); animation: wbob 2.8s ease-in-out infinite; animation-delay: var(--bd);
+  transform-origin: 50% 100%; }
+.mo-art img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 14px 12px rgba(30, 50, 90, .3)); -webkit-user-drag: none; transition: scale .25s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 100%; }
+.mo:hover .mo-art img { scale: 1.06; }
+.mo-art b { position: absolute; translate: -50% -50%; font: 700 calc(var(--mh) * .13)/1 'Fredoka', var(--font); color: var(--lc);
+  text-shadow: 2px 0 #fff, -2px 0 #fff, 0 2px #fff, 0 -2px #fff, 1.5px 1.5px #fff, -1.5px 1.5px #fff, 1.5px -1.5px #fff, -1.5px -1.5px #fff, 0 4px 0 rgba(30, 50, 90, .18); }
+.mo-nm { display: inline-flex; align-items: center; gap: 8px; height: clamp(38px, calc(var(--mh) * .12), 52px); padding: 0 8px 0 clamp(15px, calc(var(--mh) * .045), 20px); border-radius: 99px; background: rgba(255, 255, 255, .95); white-space: nowrap;
+  box-shadow: 0 10px 20px -10px rgba(30, 40, 80, .5); transition: background .25s, color .25s; }
+.mo-nm b { font: 800 clamp(16px, calc(var(--mh) * .05), 22px)/1 var(--font); color: var(--ink); }   /* the names grow with the things */
+.mo-nm small { min-width: clamp(24px, calc(var(--mh) * .072), 32px); height: clamp(24px, calc(var(--mh) * .072), 32px); padding: 0 7px; border-radius: 99px; display: grid; place-items: center; background: color-mix(in srgb, var(--c), #fff 82%); color: var(--c);
+  font: 800 clamp(12px, calc(var(--mh) * .034), 15px)/1 var(--font); }
+.mo:focus-visible { outline: none; } .mo:focus-visible .mo-nm { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--acc); }
+.mo.on .mo-nm { background: var(--ink); } .mo.on .mo-nm b { color: #fff; } .mo.on .mo-nm small { background: var(--c); color: #fff; }
+.mscene.open .mo:not(.on) { opacity: .82; }
+.mscene.open .mo { gap: 7px; } .mscene.open .mo-nm { height: 34px; padding: 0 6px 0 13px; gap: 6px; } .mscene.open .mo-nm b { font-size: 15px; } .mscene.open .mo-nm small { min-width: 22px; height: 22px; font-size: 12px; }
+
 /* the winter village behind a week's screen and 메뉴별 (user 2026-12-24): the village picture under a frosty veil, light snow falling;
    white tiles and buttons lifted off it with a soft shadow, the titles in the rounded face */
 .home.winter:not(.mapmode) { background: linear-gradient(rgba(247, 251, 255, .8), rgba(247, 251, 255, .62) 30%, rgba(247, 251, 255, .3) 62%, rgba(247, 251, 255, .5)),
@@ -441,6 +481,10 @@
   .tv { position: relative; top: 0; max-width: 640px; width: 100%; justify-self: center; }
 }
 @media (max-width: 600px) {                  /* phones portrait */
+  .ms-row { --mh: 30vw; flex-wrap: wrap; justify-content: center; width: 92%; row-gap: 18px; bottom: 6%; } .mo-nm { height: 34px; } .mo-nm b { font-size: 14px; }
+  .mscene.open .ms-row { --mh: 62px; flex-wrap: nowrap; gap: 26px; width: auto; } .mscene.open .mo-nm { display: none; }
+  .mscene.open .mo.on::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px #fff; }
+  .sh-top { padding: 20px 14px 0 18px; gap: 8px; } .sh-tt { flex-direction: column; gap: 4px; } .sh-tt h2 { font-size: 28px; } .sh-sub { font-size: 13px; } .wsheet .rail { padding: 40px 18px 18px; }
   .pick.menu { justify-content: space-between; }   /* the four icons span the same width as the content under them */
   .ch-t { min-width: 0; } .ch-t b, .ch-t small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tvb { margin-top: 20px; }
@@ -486,6 +530,7 @@
     .cheer .ch-in { padding: 0 30px 24px; } .ch-fr img { height: 110px; } .ch-fr { margin-top: -70px; }
 }
 @media (max-height: 520px) {                 /* phones landscape */
+  .ms-row { --mh: 30vh; bottom: 8%; } .mscene.open .ms-row { opacity: 0; pointer-events: none; }   /* no room above the sheet: the menus wait under it */
   .land .gb .new.pin { bottom: auto; top: 16%; left: auto; right: -4%; translate: none; width: 52px; }   /* too short above the box: the pin sits on its lid corner */
   .secs[class*=" m-"] > .whead { display: none; }   /* too short for a title row: the picked icon's name says it */
   .rail .card, .secs.wt .rail .card { width: clamp(130px, calc((100vh - 184px) / 1.06), 230px) !important; }
@@ -510,4 +555,5 @@
 @media (prefers-reduced-motion: reduce) {
   .card .peek, .player, .gb.shut .gb-art, .new.pin, .ch-fr img, .seen-b.stamp, .stamping, .pk-eye b, .pk, .pin-sh { animation: none !important; }
   .ws-sh, .ws-obj, .ws-glow, .ws-sp, .ws-new, .w-hero img { animation: none !important; } .w-world, .w-par, .ws { transition-duration: .01s !important; }
+  .mo-art { animation: none !important; } .wsheet, .ms-row, .ms-bg, .mo { transition-duration: .01s !important; }
 }

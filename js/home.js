@@ -1,7 +1,9 @@
 // With Ready — home. 7 weeks from Mon 2027-01-11, seen 주차별 (by week) or 메뉴별 (by menu); chants, Alphabet Songs, Letter Songs
 // and G-Learning games only — no worksheets, no parent pages (user 2026-12-22).
 //   주차별 = winter (user 2026-12-24: "겨울마을로 일단 기존에 Phonics Ready에 적용") — the picture map from sian/weekmap/map.html with its
-//   camera; the gift boxes (decided 2026-12-22) stay as ?wk=box, ?wk=road · ?wk=tiles keep the other looks for comparing. box and road are a MAP first that fills
+//   camera; the gift boxes (decided 2026-12-22) stay as ?wk=box, ?wk=road · ?wk=tiles keep the other looks for comparing.
+//   Winter 메뉴별 = the four menus as snowy 3D things on the village (user 2026-12-24). In both, a tap raises the content in a sheet from the
+//   bottom (user: "메뉴별 누르면 밑에 팝업이 올라오는 형태", 주차별 the same) instead of a screen of its own. box and road are a MAP first that fills
 //   the screen (user 2026-12-22): box = 7 gift boxes standing like houses along a path in Alphabet Land, road = 7 stops the friends
 //   hop along. Tapping one opens that week's screen (back: 전체 주차). Compare pages: weeks.html, bg.html.
 //   A week's content is ONE sideways-swiped row, not split by menu (user 2026-12-22).
@@ -155,8 +157,9 @@ window.WRHome = (() => {
     nw: { ar: 348 / 274, fx: 49.9, fy: 47.4 } };                          // the NEW tag (snow on top, icicles under): its blank face
   const WHX = Math.max(92, WM.mk.h * WM.mk.ar / 2 + 46), WHY = 8;   // Tata stands on the platform, right of the sign
   let wAt = cur - 1, wCam = { s: 1, x: 0, y: 0 }, wView = 'focus', wSeen = false, wDrag = null, wDragged = false;
+  let sheet = null;   // the open sheet: { kind: 'week', n } or { kind: 'menu', k }
   const wGeo = now => { const M = WM.mk, h = M.h * (now ? 1.22 : 1), w = h * M.ar, r = M.fw / 100 * w / 2, top = M.lift + h, cy = top - M.fy / 100 * h;
-    return { h, w, r, top, cy, fs: Math.round(r * 1.05), bx: M.fx / 100 * w + r * .72 - 17, by: M.fy / 100 * h - r * .72 - 17 }; };
+    return { h, w, r, top, cy, fs: Math.round(r * 1.05), bx: M.fx / 100 * w + r * .96 - 17, by: M.fy / 100 * h - r * .9 - 17 }; };   // badge on the rim, clear of WEEK
   const STAR4 = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z"/></svg>';
   function winterHTML() {
     const stops = D.weeks.map((w, i) => {
@@ -170,10 +173,11 @@ window.WRHome = (() => {
         <i class="ws-sh"></i>
         ${now ? `<i class="ws-glow" style="top:${-o.cy}px;width:${o.r * 2 + 30}px;height:${o.r * 2 + 30}px"></i>${tag}
           <i class="ws-sp" style="left:${-o.r - 34}px;top:${-o.cy - 20}px;--d:.1s">${STAR4}</i><i class="ws-sp" style="left:${o.r + 14}px;top:${-o.cy - o.r}px;--d:.7s">${STAR4}</i>` : ''}
-        <button class="ws-obj" data-w="${w.n}" aria-label="Week ${w.n}${open ? '' : ' (잠김)'}" style="left:${-o.w / 2}px;bottom:${M.lift}px;width:${o.w}px;height:${o.h}px">
-          <img src="${WM.sign}" alt="" draggable="false"><b style="left:${M.fx}%;top:${M.fy}%;font-size:${o.fs}px">${w.n}</b>
-          ${badge ? `<span class="ws-badge${open ? ' done' : ''}" style="left:${o.bx}px;top:${o.by}px">${badge}</span>` : ''}</button>
-        <span class="ws-nm"><b>Week ${w.n}</b><span>${open ? w.letters.map(l => l[0]).join(' ') : w.open}</span></span></div>`;
+        <button class="ws-obj" data-w="${w.n}" aria-label="Week ${w.n} ${open ? w.letters.map(l => l[0]).join(' ') : w.open + ' (잠김)'}" style="left:${-o.w / 2}px;bottom:${M.lift}px;width:${o.w}px;height:${o.h}px">
+          <img src="${WM.sign}" alt="" draggable="false">
+          <i class="ws-wk" style="left:${M.fx}%;top:calc(${M.fy}% - ${(o.r * .5).toFixed(1)}px);font-size:${(o.r * .27).toFixed(1)}px">WEEK</i>
+          <b style="left:${M.fx}%;top:calc(${M.fy}% + ${(o.r * .14).toFixed(1)}px);font-size:${o.fs}px">${w.n}</b>
+          ${badge ? `<span class="ws-badge${open ? ' done' : ''}" style="left:${o.bx}px;top:${o.by}px">${badge}</span>` : ''}</button></div>`;   // no name chip under the sign (user 2026-12-24): a small WEEK over the number
     }).join('');
     const [hx, hy] = WM.s[wAt];
     return `<div class="wmap" id="wmap"><div class="w-par" id="wPar"><div class="w-world off pre" id="wWorld"><img class="w-img" src="${WM.img}" alt="" draggable="false">${stops}
@@ -186,11 +190,12 @@ window.WRHome = (() => {
   const wBase = () => { const e = wEl(); return Math.max(e.clientWidth / WM.W, e.clientHeight / WM.H) * 1.03; };   // cover, + room for the lean
   // how close the camera comes: this week's sign ≈ a quarter of the screen's height (desktop 1.38×), never past a third of a phone's width
   const wZ = () => { const e = wEl(), b = wBase(); return Math.max(1, Math.min(1.38, Math.min(.26 * e.clientHeight, .3 * e.clientWidth) / (WM.mk.h * b))); };
-  function wClamp(c, m = 8) {
+  // hide = how much of the bottom a sheet covers: the picture only has to reach the sheet's top there
+  function wClamp(c, m = 8, hide = 0) {
     const e = wEl(), fit = (v, min) => min + 2 * m > 0 ? min / 2 : Math.min(-m, Math.max(min + m, v));
-    return { s: c.s, x: fit(c.x, e.clientWidth - WM.W * c.s), y: fit(c.y, e.clientHeight - WM.H * c.s) };
+    return { s: c.s, x: fit(c.x, e.clientWidth - WM.W * c.s), y: fit(c.y, e.clientHeight - hide - WM.H * c.s) };
   }
-  const wShot = (px, py, z, fx = .5, fy = .58) => { const e = wEl(), s = wBase() * z; return wClamp({ s, x: e.clientWidth * fx - px * s, y: e.clientHeight * fy - py * s }); };
+  const wShot = (px, py, z, fx = .5, fy = .58, hide = 0) => { const e = wEl(), s = wBase() * z; return wClamp({ s, x: e.clientWidth * fx - px * s, y: e.clientHeight * fy - py * s }, 8, hide); };
   const wOver = () => { const e = wEl(), s = wBase(); return { s, x: (e.clientWidth - WM.W * s) / 2, y: (e.clientHeight - WM.H * s) / 2 }; };
   function wMove(c, t = 1200, ease) {
     wCam = c; const w = wWorld(); if (!w) return;
@@ -198,7 +203,10 @@ window.WRHome = (() => {
     w.style.transform = `translate(${c.x}px, ${c.y}px) scale(${c.s})`;
   }
   const wFocus = (i, t, ease) => wMove(wShot(WM.s[i][0], WM.s[i][1] - 40, wZ()), t, ease);
-  const wDive = i => wShot(WM.s[i][0], WM.s[i][1] - 60, wZ() * 1.3, .5, .5);
+  // diving in: the sign (and its name chip) fills the strip of map left between the header and the sheet — closer, but never bigger than the strip
+  const wDive = i => { const e = wEl(), sh = $('#hSecs').offsetHeight || e.clientHeight * .62, hdr = $('.htop').offsetHeight, strip = e.clientHeight - sh - hdr;
+    const z = Math.max(.8, Math.min(wZ() * 1.25, strip * .62 / (WM.mk.h * wBase())));
+    return wShot(WM.s[i][0], WM.s[i][1] - 45, z, .5, Math.max(.16, (hdr + strip / 2) / e.clientHeight), Math.max(0, sh - 40)); };
   function wHud() {
     const b = $('#wAll'); if (!b) return; const away = wView !== 'focus';   // the whole map, or wherever it was dragged to
     b.classList.toggle('on', away); b.innerHTML = `${IC.map}<span>${away ? '이번 주로' : '전체 지도'}</span>`;
@@ -247,12 +255,56 @@ window.WRHome = (() => {
       return;
     }
     busy = true; wView = 'focus'; wHud();
+    if (sheet) { closeSheet(); await sleep(RM.matches ? 0 : 380); }
     await wHop(i);
-    if (!unboxed(n)) markOpened(n);   // opened: this week's NEW tag goes
-    wEl().classList.add('diving');    // the bottom button steps away, the camera dives into the sign and the picture melts into the week's screen
-    wMove(wDive(i), 900, 'cubic-bezier(.7, 0, .2, 1)'); await sleep(RM.matches ? 0 : 560);
-    wWorld().classList.add('off'); await sleep(RM.matches ? 0 : 300);
-    busy = false; selWeek = n; listOpen = true; $('#hBody').scrollTo({ top: 0 }); draw(); rise();
+    if (!unboxed(n)) {   // opened: this week's NEW tag pops away
+      markOpened(n); const t = $('#wmap .ws-new'); if (t && n === cur) t.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: .3 }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
+    }
+    wEl().classList.add('diving');    // the bottom button steps away, the camera dives toward the sign while the week's sheet rises
+    selWeek = n; sheet = { kind: 'week', n };
+    wMove(wDive(i), 950, 'cubic-bezier(.7, 0, .2, 1)'); await sleep(RM.matches ? 0 : 360);
+    draw(); rise(); busy = false;
+  }
+  // ---------------------------------------------------------------- the sheet (winter): a week's or a menu's content rising from the bottom
+  function sheetHTML() {
+    const s = sheet;
+    const head = (c, t, sub, k, items) => `<div class="sh-grab" aria-hidden="true"></div><div class="sh-top" style="--c:${c}"><div class="sh-tt"><h2>${t}</h2><span class="sh-sub">${sub}</span></div>
+        ${RNAV}<button class="sh-x" id="shX" aria-label="닫기" title="닫기">${IC.close}</button></div>
+      <div class="rail" id="hRail" data-k="${k}">${items.map(card).join('')}</div>`;
+    if (s.kind === 'week') { const w = D.weeks[s.n - 1]; return head(WEEKC[w.n - 1], `Week ${w.n}`, `${w.letters.map(l => l[0]).join(' ')} · ${w.label}`, 'w' + w.n, w.items); }
+    const c = CAT[s.k], items = ALL.filter(x => x.cat === s.k);
+    return head(c.c, c.name, `${items.length}개`, s.k, items);
+  }
+  const sheetKey = () => sheet ? (sheet.kind === 'week' ? 'w' + sheet.n : sheet.k) : '';
+  function closeSheet() {
+    if (!sheet) return; const was = sheet; sheet = null;
+    const sec = $('#hSecs'); sec.classList.remove('up'); sec.setAttribute('aria-hidden', 'true');
+    if (was.kind === 'week' && $('#wmap')) { wEl().classList.remove('diving'); wFocus(wAt, 1000, 'cubic-bezier(.3, .7, .2, 1)'); }
+    const ms = $('#mscene'); if (ms) { ms.classList.remove('open'); ms.querySelectorAll('.mo.on').forEach(b => b.classList.remove('on')); }
+  }
+  // ---------------------------------------------------------------- 메뉴별 (winter): the four menus as snowy 3D things on the village
+  // (Figma AI 137:2, cut out): a microphone (Chant), a music box (Alphabet Song), toy blocks reading A B C (Letter Song), a game pad
+  // (G-Learning). Tap one: it hops, the row slides up above the sheet (it stays a row of tabs) and the menu's content rises.
+  const MO = { chant: { h: 1, ar: 230 / 420 }, abc: { h: .92, ar: 298 / 420 }, letter: { h: 1, ar: 195 / 420 }, game: { h: .66, ar: 401 / 317 } };
+  const ABC = [['A', 51.7, 25, 'var(--k-orange)'], ['B', 45.9, 55, 'var(--k-purple)'], ['C', 48.5, 84.5, 'var(--k-teal)']];   // the block faces (% of the cut-out)
+  function menuSceneHTML() {
+    return `<div class="mscene" id="mscene"><div class="ms-bg"></div><i class="snowfall" aria-hidden="true"></i>
+      <div class="ms-row">${CATS.map((c, i) => { const o = MO[c.k], n = ALL.filter(x => x.cat === c.k).length;
+        return `<button class="mo" data-mo="${c.k}" style="--c:${c.c};--h:${o.h};--ar:${o.ar};--bd:${(i * -.45).toFixed(2)}s;--sd:${i * 90}ms" aria-label="${c.name}">
+          <span class="mo-art"><img src="assets/img/winter/menu-${c.k}.webp?v=1" alt="" draggable="false">${c.k === 'letter' ? ABC.map(([l, x, y, col]) => `<b style="left:${x}%;top:${y}%;--lc:${col}">${l}</b>`).join('') : ''}</span>
+          <span class="mo-nm"><b>${c.name}</b><small>${n}</small></span></button>`; }).join('')}</div></div>`;
+  }
+  async function mStart() {
+    const ms = $('#mscene'); await sleep(30); ms.classList.add('in');
+    ms.querySelectorAll('.mo').forEach(b => b.onclick = () => mTap(b.dataset.mo, b));
+  }
+  async function mTap(k, b) {
+    if (busy) return;
+    if (sheet && sheet.kind === 'menu' && sheet.k === k) { closeSheet(); return; }   // the open one again: put it away
+    b.querySelector('.mo-art').animate([{ transform: 'none' }, { transform: 'translateY(4px) scale(1.1, .88)', offset: .2 }, { transform: 'translateY(-26px) scale(.94, 1.08)', offset: .55 },
+      { transform: 'translateY(2px) scale(1.05, .95)', offset: .82 }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.3, 0, .4, 1)' });
+    selCat = k; sheet = { kind: 'menu', k };
+    draw(); rise();
   }
   // look around: drag the map (mouse or finger) or scroll it (trackpad / wheel); past the edge it follows at a third and springs back
   function wBindPan(map) {
@@ -301,6 +353,7 @@ window.WRHome = (() => {
   addEventListener('pointerup', wEnd); addEventListener('pointercancel', wEnd);
   function wFit() {   // a new screen size: keep looking at the same thing
     if (!$('#wmap') || busy) return;
+    if (sheet?.kind === 'week') { wMove(wDive(wAt), 10); return; }
     if (wView === 'all') wMove(wOver(), 10); else if (wView === 'free') wMove(wClamp(wCam), 10); else wFocus(wAt, 10);
   }
 
@@ -431,9 +484,20 @@ window.WRHome = (() => {
     $$('.seg [data-view]').forEach(b => { const on = b.dataset.view === view; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     const pick = $('#hPick'), secs = $('#hSecs');
     root.classList.toggle('winter', WK === 'winter');   // the winter village look on every home screen (user 2026-12-24)
-    const r0 = $('#hRail'), keep = r0 && r0.dataset.k === (view === 'week' ? 'w' + selWeek : selCat) ? r0.scrollLeft : 0;   // same row redrawn (player closed): stay where you were
+    const r0 = $('#hRail'), keep = r0 && r0.dataset.k === (WK === 'winter' ? sheetKey() : view === 'week' ? 'w' + selWeek : selCat) ? r0.scrollLeft : 0;   // same row redrawn (player closed): stay where you were
     const c0 = $('#hSecs .chs'), chKeep = c0 ? c0.scrollTop : 0;   // the channel list keeps its place when a channel is tuned
-    if (view === 'week') {
+    if (WK === 'winter') {   // the scene (the map, or the menus on the village) stays put; only the sheet over it is redrawn
+      root.classList.add('mapmode');
+      const scene = view === 'week' ? 'map' : 'menu';
+      if (pick.dataset.scene !== scene) {
+        pick.dataset.scene = scene; pick.className = 'pick week wk-winter map';
+        pick.innerHTML = scene === 'map' ? winterHTML() : menuSceneHTML();
+        scene === 'map' ? wStart() : mStart();
+      }
+      secs.className = 'secs wsheet' + (sheet ? ' up' : ''); secs.setAttribute('aria-hidden', sheet ? 'false' : 'true');
+      if (sheet) secs.innerHTML = sheetHTML();   // closed: the old content slides down with it
+      const ms = $('#mscene'); if (ms) { ms.classList.toggle('open', !!sheet); ms.querySelectorAll('.mo').forEach(b => b.classList.toggle('on', sheet?.k === b.dataset.mo)); }
+    } else if (view === 'week') {
       const map = MAP && !listOpen; root.classList.toggle('mapmode', map);
       pick.className = 'pick week wk-' + WK + (MAP ? (map ? ' map' : ' list') : '');
       pick.innerHTML = map ? mapHTML() : MAP ? '' : tilesHTML();
@@ -441,7 +505,7 @@ window.WRHome = (() => {
       secs.innerHTML = map ? '' : weekSecsHTML();
       if (map) WK === 'winter' ? wStart() : layoutMap();
     } else {
-      root.classList.remove('mapmode');
+      root.classList.remove('mapmode'); delete pick.dataset.scene;
       pick.className = 'pick menu';
       pick.innerHTML = CATS.map(c => `<button class="ct${c.k === selCat ? ' sel' : ''}" data-cat="${c.k}"><i>${c.ic}</i><b>${c.name}</b></button>`).join('');   // icon + its name under it (names back, user 2026-12-22)
       secs.className = 'secs m-' + selCat;
@@ -459,6 +523,7 @@ window.WRHome = (() => {
   function bind() {
     $$('#hPick [data-w]').forEach(b => b.onclick = () => pickWeek(+b.dataset.w, b));
     $$('#hPick [data-cat]').forEach(b => b.onclick = () => { selCat = b.dataset.cat; draw(); top(); });
+    const shx = $('#shX'); if (shx) shx.onclick = closeSheet;
     const all = $('#wnAll'); if (all) {
       all.onclick = toMap;
       $('#wnPrev').onclick = () => goWeek(selWeek - 1);
@@ -616,10 +681,11 @@ window.WRHome = (() => {
     document.body.appendChild(layer);
     $('#hOut').onclick = () => o.logout();
     $$('.seg [data-view]').forEach(b => b.onclick = () => {
-      if (view === b.dataset.view) { if (view === 'week' && listOpen) toMap(); return; }   // 주차별 again on a week's screen = back to the map
+      if (view === b.dataset.view) { if (WK === 'winter') closeSheet(); else if (view === 'week' && listOpen) toMap(); return; }   // 주차별 again on a week's screen = back to the map
+      if (WK === 'winter') { if (busy) return; sheet = null; }
       view = b.dataset.view; put(VIEW, view); draw(); $('#hBody').scrollTo({ top: 0 }); });
     $('#plX').onclick = closePlayer;
-    addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#player').hidden) closePlayer(); });
+    addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#player').hidden) closePlayer(); else if (sheet) closeSheet(); });
     tvIdx = Math.max(0, ALL.filter(x => x.cat === 'abc').findIndex(x => isOpen(x.w)));
   }
   function enter(name) { $('#hName').textContent = name; draw(); }
@@ -637,7 +703,7 @@ window.WRHome = (() => {
     size($('#hBrand'), p ? 30 : 40);   // "With Phonics Ready" is long: a smaller lock-up on phones so the header fits
     fitTV();
     if (view === 'week' && MAP && !listOpen && $('#road')) layoutMap();
-    if (view === 'week' && WK === 'winter' && !listOpen) wFit();
+    if (view === 'week' && WK === 'winter') wFit();
   }
   return { mount, enter, fit };
 })();
