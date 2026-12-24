@@ -20,7 +20,7 @@
   --bg-land: url('../assets/img/bg/land-s.webp?v=6');   /* 주차별 A: Alphabet Land */
   /* winter village (user 2026-12-24: "로그인과 메뉴별 화면도 겨울마을 컨셉으로") — Figma AI 136:2; the sign-in picture and the backdrop of a week's
      screen and 메뉴별. The school yard stays as ?bg=school */
-  --bg-village: url('../assets/img/winter/village.webp?v=2');   /* v2: the school flag in POLY blue with the Poly wordmark (user 2026-12-24) */
+  --bg-village: url('../assets/img/winter/village.webp?v=3');   /* v2: the school flag in POLY blue with the Poly wordmark (user 2026-12-24) */
   --k-blue: #3f74f5; --k-pink: #ff5f9c; --k-purple: #8b5cf0; --k-sky: #3f9cf2; --k-violet: #c063dd; --k-coral: #ff7a5c;
   --k-teal: #2db7a4; --k-orange: #ff9330; --k-green: #45b062;
   --kakao: #fee500; --kakao-ink: #191600; --naver: #03c75a; --apple: #0b0b0f;

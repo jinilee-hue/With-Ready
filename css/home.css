@@ -421,9 +421,16 @@
 .home.winter .secs.wsheet.up { transform: none; }
 .sh-grab { position: absolute; left: 50%; top: 9px; translate: -50% 0; width: 46px; height: 5px; border-radius: 99px; background: var(--line); }
 .sh-top { display: flex; align-items: center; gap: 14px; padding: 22px 26px 0 32px; flex: none; }
-.sh-tt { display: flex; align-items: baseline; gap: 14px; min-width: 0; margin-right: auto; }
+.sh-tt { display: flex; align-items: baseline; gap: 14px; min-width: 0; margin-right: auto; flex: none; }   /* the title never gives way to the letters */
 .sh-tt h2 { margin: 0; font: 700 36px/1 'Fredoka', var(--font); letter-spacing: -.01em; color: var(--c); white-space: nowrap; }
 .sh-sub { font: 600 16px/1.2 var(--ko); color: var(--ink2); white-space: nowrap; letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; }
+/* a week's letters: the letter characters (assets/img/letters, as on the Letter Song cards) in a little overlapping row after the title */
+.sh-top:has(.sh-lts) { padding-top: 14px; } .sh-top:has(.sh-lts) .sh-tt { flex-direction: column; align-items: flex-start; gap: 4px; margin-right: 0; }
+.sh-lts { display: flex; height: 58px; margin-right: auto; padding-left: 4px; }
+.sh-lts img { height: 100%; width: auto; filter: drop-shadow(0 6px 5px rgba(40, 30, 60, .2)); -webkit-user-drag: none; animation: ltin .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.sh-lts img + img { margin-left: -8px; }
+.sh-lts img:nth-child(2) { animation-delay: .06s; } .sh-lts img:nth-child(3) { animation-delay: .12s; } .sh-lts img:nth-child(4) { animation-delay: .18s; }
+@keyframes ltin { from { opacity: 0; transform: translateY(10px) scale(.6); } }
 .wsheet .rnav { margin: 0; gap: 10px; } .wsheet .rn { width: 50px; height: 50px; } .wsheet .rn svg { width: 24px; height: 24px; }
 .sh-x { flex: none; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink); transition: background .2s, color .2s; }
 .sh-x:hover { background: var(--ink); color: #fff; } .sh-x svg { width: 24px; height: 24px; }
@@ -484,7 +491,7 @@
   .ms-row { --mh: 30vw; flex-wrap: wrap; justify-content: center; width: 92%; row-gap: 18px; bottom: 6%; } .mo-nm { height: 34px; } .mo-nm b { font-size: 14px; }
   .mscene.open .ms-row { --mh: 62px; flex-wrap: nowrap; gap: 26px; width: auto; } .mscene.open .mo-nm { display: none; }
   .mscene.open .mo.on::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px #fff; }
-  .sh-top { padding: 20px 14px 0 18px; gap: 8px; } .sh-tt { flex-direction: column; gap: 4px; } .sh-tt h2 { font-size: 28px; } .sh-sub { font-size: 13px; } .wsheet .rail { padding: 40px 18px 18px; }
+  .sh-top { padding: 20px 14px 0 18px; gap: 8px; } .sh-tt { flex-direction: column; gap: 4px; } .sh-tt h2 { font-size: 28px; } .sh-sub { font-size: 13px; } .wsheet .rail { padding: 40px 18px 18px; } .sh-lts { height: 34px; min-width: 0; } .sh-lts img + img { margin-left: -6px; } .wsheet .rnav { display: none; }   /* phones: swipe — the letters fit between the title and ✕ */
   .pick.menu { justify-content: space-between; }   /* the four icons span the same width as the content under them */
   .ch-t { min-width: 0; } .ch-t b, .ch-t small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tvb { margin-top: 20px; }

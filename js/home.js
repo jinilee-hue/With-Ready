@@ -151,7 +151,7 @@ window.WRHome = (() => {
   // at the week you're on. First visit: the whole map → the signs pop in → the camera eases to this week → Tata drops in. Tap a week: Tata
   // hops sign by sign with the camera following, the camera dives into the sign, then the week's own screen; 전체 주차 pulls back out of it.
   // A locked week: the camera glides over, the sign shakes and says when it opens. Drag (or trackpad-scroll) to look around.
-  const WM = { W: 1536, H: 1024, img: 'assets/img/winter/map.webp?v=2', sign: 'assets/img/winter/sign.webp?v=1', tag: 'assets/img/winter/new.webp?v=2',
+  const WM = { W: 1536, H: 1024, img: 'assets/img/winter/map.webp?v=3', sign: 'assets/img/winter/sign.webp?v=1', tag: 'assets/img/winter/new.webp?v=2',
     s: [[16.7, 85.5], [36.5, 78], [48.8, 68], [37, 54.5], [50.8, 46], [61.7, 35.8], [72.6, 28.6]].map(([x, y]) => [x / 100 * 1536, y / 100 * 1024]),   // the platforms
     mk: { h: 150, lift: -4, ar: 319 / 453, fx: 51, fy: 43.9, fw: 70.8 },   // the sign: height in map px, its blank face (% of the cut-out)
     nw: { ar: 348 / 274, fx: 49.9, fy: 47.4 } };                          // the NEW tag (snow on top, icicles under): its blank face
@@ -268,10 +268,13 @@ window.WRHome = (() => {
   // ---------------------------------------------------------------- the sheet (winter): a week's or a menu's content rising from the bottom
   function sheetHTML() {
     const s = sheet;
-    const head = (c, t, sub, k, items) => `<div class="sh-grab" aria-hidden="true"></div><div class="sh-top" style="--c:${c}"><div class="sh-tt"><h2>${t}</h2><span class="sh-sub">${sub}</span></div>
+    const head = (c, t, sub, k, items, lts = '') => `<div class="sh-grab" aria-hidden="true"></div><div class="sh-top" style="--c:${c}"><div class="sh-tt"><h2>${t}</h2><span class="sh-sub">${sub}</span></div>${lts}
         ${RNAV}<button class="sh-x" id="shX" aria-label="닫기" title="닫기">${IC.close}</button></div>
       <div class="rail" id="hRail" data-k="${k}">${items.map(card).join('')}</div>`;
-    if (s.kind === 'week') { const w = D.weeks[s.n - 1]; return head(WEEKC[w.n - 1], `Week ${w.n}`, `${w.letters.map(l => l[0]).join(' ')} · ${w.label}`, 'w' + w.n, w.items); }
+    if (s.kind === 'week') {   // the week's letters as the cute letter characters next to the title (as in the mockup), the dates under it
+      const w = D.weeks[s.n - 1], lts = `<span class="sh-lts" aria-label="${w.letters.map(l => l[0]).join(' ')}">${w.letters.map(l => `<img src="assets/img/letters/${l[0].toLowerCase()}.webp" alt="" draggable="false">`).join('')}</span>`;
+      return head(WEEKC[w.n - 1], `Week ${w.n}`, w.label, 'w' + w.n, w.items, lts);
+    }
     const c = CAT[s.k], items = ALL.filter(x => x.cat === s.k);
     return head(c.c, c.name, `${items.length}개`, s.k, items);
   }
