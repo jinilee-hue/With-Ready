@@ -289,10 +289,10 @@ window.WRHome = (() => {
   const ABC = [['A', 51.7, 25, 'var(--k-orange)'], ['B', 45.9, 55, 'var(--k-purple)'], ['C', 48.5, 84.5, 'var(--k-teal)']];   // the block faces (% of the cut-out)
   function menuSceneHTML() {
     return `<div class="mscene" id="mscene"><div class="ms-bg"></div><i class="snowfall" aria-hidden="true"></i>
-      <div class="ms-row">${CATS.map((c, i) => { const o = MO[c.k], n = ALL.filter(x => x.cat === c.k).length;
+      <div class="ms-row">${CATS.map((c, i) => { const o = MO[c.k];
         return `<button class="mo" data-mo="${c.k}" style="--c:${c.c};--h:${o.h};--ar:${o.ar};--bd:${(i * -.45).toFixed(2)}s;--sd:${i * 90}ms" aria-label="${c.name}">
           <span class="mo-art"><img src="assets/img/winter/menu-${c.k}.webp?v=1" alt="" draggable="false">${c.k === 'letter' ? ABC.map(([l, x, y, col]) => `<b style="left:${x}%;top:${y}%;--lc:${col}">${l}</b>`).join('') : ''}</span>
-          <span class="mo-nm"><b>${c.name}</b><small>${n}</small></span></button>`; }).join('')}</div></div>`;
+          <span class="mo-nm"><b>${c.name}</b></span></button>`; }).join('')}</div></div>`;   // the name only — no count (user 2026-12-24)
   }
   async function mStart() {
     const ms = $('#mscene'); await sleep(30); ms.classList.add('in');
