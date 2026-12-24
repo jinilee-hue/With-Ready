@@ -10,11 +10,13 @@
    Camera = the .world transform (translate + scale over the 1536 × 1024 picture). Intro: establishing shot → stops pop in →
    ease in to this week → Tata drops in. Tap a week: Tata hops stop by stop with the camera following, then the camera dives
    into the stop and the week's list rises. Locked weeks shake and say when they open. */
-.fs.mk { background: var(--ink); }
+.fs.mk { background: var(--ink); overflow: clip; }   /* clip, not hidden: the screen itself can never be scrolled out of place */
 .mk .htop { position: absolute; left: 0; right: 0; top: 0; z-index: 20; }
 .mk .htop::before { content: ''; position: absolute; inset: 0 0 -30px; z-index: -1; pointer-events: none;
   background: linear-gradient(rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)); }
-.cam { position: absolute; inset: 0; overflow: hidden; z-index: 1; }
+.cam { position: absolute; inset: 0; overflow: hidden; z-index: 1; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cam.dragging, .cam.dragging * { cursor: grabbing !important; }
+.cam.dragging .stop .obj, .cam.dragging .stop .coin { scale: 1; }   /* no hover pop while the map is being dragged */
 .par { position: absolute; inset: 0; transition: transform 1.2s cubic-bezier(.2, .8, .2, 1); }
 .world { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; will-change: transform;
   transition: transform var(--camT, 1.2s) var(--camE, cubic-bezier(.65, .05, .25, 1)), opacity .8s ease, filter .8s ease; }
@@ -95,7 +97,7 @@
 .styles button.on { background: var(--ink); color: #fff; }
 .styles .sep { width: 1px; margin: 8px 4px; background: var(--line); }
 /* the week's list: rises from the bottom while the camera dives into the stop */
-.sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 64%; z-index: 15; border-radius: 34px 34px 0 0; background: var(--canvas);
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 78%; z-index: 15;   /* as tall as its cards, no empty white below them */ border-radius: 34px 34px 0 0; background: var(--canvas);
   box-shadow: 0 -24px 60px -20px rgba(20, 24, 40, .45); transform: translateY(105%); transition: transform .7s cubic-bezier(.2, .9, .25, 1); display: flex; flex-direction: column; }
 .sheet.up { transform: none; }
 .sh-top { display: flex; align-items: center; gap: 18px; padding: 26px 32px 6px; }
@@ -104,8 +106,8 @@
 .sh-lts { display: flex; height: 64px; margin-left: 6px; } .sh-lts .lt { height: 100%; } .sh-lts .lt + .lt { margin-left: -8px; }
 .sh-x { margin-left: auto; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink); }
 .sh-x svg { width: 26px; height: 26px; }
-.sh-rail { flex: 1; display: flex; gap: 18px; overflow-x: auto; padding: 18px 32px 28px; scrollbar-width: none; align-items: stretch; }
-.ci { flex: none; width: 210px; display: flex; flex-direction: column; border-radius: 24px; background: #fff; box-shadow: 0 14px 30px -18px rgba(30, 40, 80, .45), 0 0 0 1px var(--line);
+.sh-rail { flex: 0 1 auto; min-height: 0; display: flex; gap: 18px; overflow-x: auto; padding: 18px 32px 30px; scrollbar-width: none; align-items: stretch; }   /* cards as tall as the tallest one, the rail as tall as its cards */
+.ci { flex: none; width: clamp(180px, 16vw, 250px); display: flex; flex-direction: column; border-radius: 24px; background: #fff; box-shadow: 0 14px 30px -18px rgba(30, 40, 80, .45), 0 0 0 1px var(--line);
   overflow: hidden; opacity: 0; transform: translateY(26px) scale(.96); transition: opacity .45s ease, transform .6s cubic-bezier(.2, .9, .3, 1.15); transition-delay: var(--d); }
 .sheet.up .ci { opacity: 1; transform: none; }
 .ci .th { position: relative; aspect-ratio: 4 / 3; background: color-mix(in srgb, var(--cc), #fff 80%); }
@@ -155,9 +157,7 @@ const W = 1536, H = 1024;
 const base = () => Math.max(fs.clientWidth / W, fs.clientHeight / H) * 1.03;   // cover, a little extra so the parallax never shows an edge
 function shot(px, py, z, fx = .5, fy = .58) {
   const cw = fs.clientWidth, ch = fs.clientHeight, s = base() * z;
-  let x = cw * fx - px * s, y = ch * fy - py * s;
-  x = Math.min(0, Math.max(cw - W * s, x)); y = Math.min(0, Math.max(ch - H * s, y));   // never past the picture's edge
-  return { s, x, y };
+  return clampCam({ s, x: cw * fx - px * s, y: ch * fy - py * s });   // never past the picture's edge, with room for the parallax lean
 }
 const overview = () => { const cw = fs.clientWidth, ch = fs.clientHeight, s = base(); return { s, x: (cw - W * s) / 2, y: (ch - H * s) / 2 }; };
 function moveCam(c, t = 1200, ease) {
@@ -165,10 +165,60 @@ function moveCam(c, t = 1200, ease) {
   world.style.transform = `translate(${c.x}px, ${c.y}px) scale(${c.s})`;
 }
 const focusOn = (i, t, z = 1.38, ease) => moveCam(shot(P[i][0], P[i][1] - 40, z), t, ease);
-addEventListener('resize', () => { if (open >= 0) moveCam(shot(P[open][0], P[open][1] - 75, 1.7, .5, .25), 10); else if (view === 'all') moveCam(overview(), 10); else focusOn(at, 10); });
+// diving into a stop: it sits in the strip of map left between the header and the week's list
+const diveShot = i => shot(P[i][0], P[i][1] - 75, 1.7, .5, Math.max(.22, (1 - sheet.offsetHeight / fs.clientHeight + .06) / 2));
+addEventListener('resize', () => { if (open >= 0) moveCam(diveShot(open), 10); else if (view === 'all') moveCam(overview(), 10); else if (view === 'free') moveCam(clampCam(cam), 10); else focusOn(at, 10); });
 // a little depth: the whole map leans away from the pointer
-fs.addEventListener('pointermove', e => { if (RM) return; const r = fs.getBoundingClientRect(), dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5;
+fs.addEventListener('pointermove', e => { if (RM || drag?.on) return; const r = fs.getBoundingClientRect(), dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5;
   par.style.transform = `translate(${-dx * 14}px, ${-dy * 10}px)`; });
+
+// ---------- look around: drag the map (mouse or finger) or scroll it (trackpad / wheel) ----------
+// keeps the picture covering the screen, with a small margin so the parallax lean never shows an edge
+function clampCam(c, m = 8) {
+  const fit = (v, min) => min + 2 * m > 0 ? min / 2 : Math.min(-m, Math.max(min + m, v));
+  return { s: c.s, x: fit(c.x, fs.clientWidth - W * c.s), y: fit(c.y, fs.clientHeight - H * c.s) };
+}
+const camEl = $('#cam'); let drag = null, dragged = false;
+const setFree = () => { if (view !== 'free') { view = 'free'; syncHud(); } };
+camEl.addEventListener('pointerdown', e => {
+  dragged = false;
+  if (busy || open >= 0 || e.button > 0) return;
+  drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, on: false, hist: [] };
+});
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if (!drag.on) {
+    if (Math.hypot(dx, dy) < 6) return;   // under 6px it is still a tap on a marker
+    const m = new DOMMatrixReadOnly(getComputedStyle(world).transform);   // grab the camera where it is now, even mid-glide
+    Object.assign(drag, { on: true, s: m.a, cx: m.e - dx, cy: m.f - dy }); dragged = true;
+    camEl.classList.add('dragging'); camEl.setPointerCapture?.(e.pointerId);
+  }
+  const raw = { s: drag.s, x: drag.cx + dx, y: drag.cy + dy }, c = clampCam(raw);
+  // past the picture's edge the map follows at a third (rubber band) and springs back on release
+  moveCam({ s: c.s, x: c.x + (raw.x - c.x) * .32, y: c.y + (raw.y - c.y) * .32 }, 0);
+  drag.hist.push([e.timeStamp, e.clientX, e.clientY]); while (drag.hist.length > 2 && e.timeStamp - drag.hist[0][0] > 90) drag.hist.shift();
+});
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null; camEl.classList.remove('dragging');
+  if (!d.on) return;
+  // let go: the map keeps sliding with the flick's speed, eases to a stop inside the picture
+  const h = d.hist, a = h[0], b = h[h.length - 1], dt = Math.max(16, (b?.[0] ?? 0) - (a?.[0] ?? 0)), fresh = b && e.timeStamp - b[0] < 80;
+  const vx = fresh ? (b[1] - a[1]) / dt : 0, vy = fresh ? (b[2] - a[2]) / dt : 0, k = 240, cap = v => Math.max(-700, Math.min(700, v * k));
+  moveCam(clampCam({ s: cam.s, x: cam.x + cap(vx), y: cam.y + cap(vy) }), RM ? 10 : 700, 'cubic-bezier(.16, .84, .3, 1)');
+  setFree();
+}
+addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+camEl.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);   // a drag that started on a marker doesn't open it
+camEl.addEventListener('wheel', e => {
+  e.preventDefault();
+  if (busy || open >= 0 || e.ctrlKey) return;   // ctrlKey = trackpad pinch: keep the browser from zooming the page
+  const u = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? fs.clientHeight : 1;
+  let dx = e.deltaX * u, dy = e.deltaY * u; if (e.shiftKey && !dx) { dx = dy; dy = 0; }
+  moveCam(clampCam({ s: cam.s, x: cam.x - dx, y: cam.y - dy }), 180, 'cubic-bezier(.2, .7, .3, 1)');
+  setFree();
+}, { passive: false });
 
 // ---------- build ----------
 const star4 = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z"/></svg>';
@@ -256,7 +306,6 @@ async function tap(i) {
 async function dive(i) {
   open = i; const w = weeks[i];
   hud.classList.add('away');
-  moveCam(shot(P[i][0], P[i][1] - 75, 1.7, .5, .25), 950, 'cubic-bezier(.7, 0, .2, 1)');
   sheet.style.setProperty('--c', w.c);
   sheet.innerHTML = `<div class="sh-top"><div><div class="sh-wk">Week ${w.n}</div><div class="sh-dt">${w.label}</div></div><div class="sh-lts">${w.L.map(letter).join('')}</div>
       <button class="sh-x" id="shX" aria-label="지도로">${IC.close}</button></div>
@@ -264,6 +313,7 @@ async function dive(i) {
       return `<div class="ci" style="--cc:${c[1]};--d:${(k * 45 + 250)}ms"><div class="th"><img src="../../assets/thumbs/${x.thumb}" alt="" loading="lazy"><span class="play">${IC.play}</span></div>
         <div class="tx"><span class="tag">${c[2]}${c[0]}</span><b>${x.name}</b></div></div>`; }).join('')}</div>`;
   $('#shX').onclick = close;
+  moveCam(diveShot(i), 950, 'cubic-bezier(.7, 0, .2, 1)');
   await sleep(RM ? 0 : 380); sheet.classList.add('up'); sheet.setAttribute('aria-hidden', 'false');
   await sleep(RM ? 0 : 700);
 }
@@ -275,11 +325,14 @@ async function close() {
 
 // ---------- bottom controls: whole map ↔ this week, and the picture styles ----------
 function syncHud() {
-  hud.innerHTML = `<button class="hbtn ${view === 'all' ? 'on' : ''}" id="hAll">${IC.map}${view === 'all' ? '이번 주로' : '전체 지도'}</button>
+  const away = view !== 'focus';   // the whole map, or wherever the map was dragged to
+  hud.innerHTML = `<button class="hbtn ${away ? 'on' : ''}" id="hAll">${IC.map}${away ? '이번 주로' : '전체 지도'}</button>
     <div class="styles">${MAPS.map((m, k) => `${k && m.g !== MAPS[k - 1].g ? '<span class="sep"></span>' : ''}<button data-m="${m.k}" class="${m === map ? 'on' : ''}"><i style="--img:url(img/${m.k}.webp)"></i>${m.name}</button>`).join('')}</div>`;
-  $('#hAll').onclick = () => { if (busy) return; view = view === 'all' ? 'focus' : 'all'; view === 'all' ? moveCam(overview(), 1200) : focusOn(at, 1200); syncHud(); };
+  $('#hAll').onclick = () => { if (busy) return; view = away ? 'focus' : 'all'; view === 'all' ? moveCam(overview(), 1200) : focusOn(at, 1200); syncHud(); };
   hud.querySelectorAll('[data-m]').forEach(b => b.onclick = () => swap(b.dataset.m));
-  hud.querySelector('.styles .on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  // centre the picked style in the chip strip; scroll only the strip (scrollIntoView also nudged the whole screen and showed a dark edge)
+  const st = hud.querySelector('.styles'), on = st.querySelector('.on');
+  if (on) st.scrollLeft += on.getBoundingClientRect().left - st.getBoundingClientRect().left - (st.clientWidth - on.offsetWidth) / 2;
 }
 async function swap(k) {
   if (busy || k === map.k) return;
