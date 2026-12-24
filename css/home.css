@@ -372,16 +372,17 @@
 .ws-obj { position: absolute; cursor: pointer; animation: wbob 2.6s ease-in-out infinite; animation-delay: var(--bd); transition: scale .25s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 100%; }
 .ws-obj:hover { scale: 1.07; } .wmap.dragging .ws-obj { scale: 1; }
 .ws-obj img { display: block; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 12px 10px rgba(30, 40, 70, .28)); -webkit-user-drag: none; }
-.ws-obj > b { position: absolute; translate: -50% -50%; scale: 1.1; font-family: 'Fredoka', var(--font); font-weight: 700; line-height: 1; color: var(--c);
-  text-shadow: 2px 0 #fff, -2px 0 #fff, 0 2px #fff, 0 -2px #fff, 1.5px 1.5px #fff, -1.5px 1.5px #fff, 1.5px -1.5px #fff, -1.5px -1.5px #fff, 0 4px 0 rgba(140, 90, 45, .28), 0 6px 8px rgba(80, 50, 20, .18); }
+.ws-obj > b { position: absolute; translate: -50% -50%; scale: 1.1; font-family: 'Fredoka', var(--font); font-weight: 700; line-height: 1;
+  /* carved into the wood (user 2026-12-24: "숫자와 판이 동일 컬러"): the board's own brown, darker, with a light lower lip and a shaded upper edge */
+  color: #a06a38; text-shadow: 0 2px 0 rgba(255, 244, 222, .9), 0 -1px 0 rgba(96, 52, 18, .45), 0 0 1px rgba(96, 52, 18, .3); }
 .ws-badge { position: absolute; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--soft); box-shadow: 0 6px 12px -4px var(--shade2); }
 .ws-badge svg { width: 58%; height: 58%; stroke-width: 3; }
 .ws-badge.done { color: var(--gold); } .ws-badge.done svg { fill: currentColor; stroke: none; width: 66%; height: 66%; }
 .ws.lock .ws-obj img { filter: grayscale(.92) brightness(1.08) contrast(.9) drop-shadow(0 12px 10px rgba(30, 40, 70, .2)); }
-.ws.lock .ws-obj > b { color: #a9b0c1; }
+.ws.lock .ws-obj > b { color: #8e949e; text-shadow: 0 2px 0 rgba(255, 255, 255, .85), 0 -1px 0 rgba(60, 66, 78, .4), 0 0 1px rgba(60, 66, 78, .3); }   /* the grey board: carved grey */
 .ws-wk { position: absolute; translate: -50% -50%; font-style: normal; font-family: 'Fredoka', var(--font); font-weight: 700; line-height: 1; letter-spacing: .14em;
-  padding-left: .14em; color: var(--c); text-shadow: 1px 0 #fff, -1px 0 #fff, 0 1px #fff, 0 -1px #fff, 0 2px 0 rgba(140, 90, 45, .22); }   /* small WEEK over the number */
-.ws.lock .ws-wk { color: #a9b0c1; }
+  padding-left: .14em; color: #a06a38; text-shadow: 0 1px 0 rgba(255, 244, 222, .9), 0 -1px 0 rgba(96, 52, 18, .35); }   /* small WEEK over the number, carved like it */
+.ws.lock .ws-wk { color: #8e949e; text-shadow: 0 1px 0 rgba(255, 255, 255, .85), 0 -1px 0 rgba(60, 66, 78, .35); }
 .ws-glow { position: absolute; left: 0; translate: -50% -50%; border-radius: 50%; border: 5px solid #fff; animation: wring 1.8s ease-out infinite; pointer-events: none; }
 .ws-sp { position: absolute; width: 16px; height: 16px; color: #fff; animation: wtw 1.6s ease-in-out infinite; animation-delay: var(--d); pointer-events: none; }
 .ws-sp svg { width: 100%; height: 100%; fill: currentColor; stroke: none; filter: drop-shadow(0 0 4px rgba(255, 220, 120, .9)); }
@@ -479,6 +480,21 @@
 .home.winter .pick { background: none; }
 .home.winter :is(.seg, .hchip) { background: rgba(255, 255, 255, .86); box-shadow: 0 8px 20px -14px rgba(30, 70, 130, .5); backdrop-filter: blur(8px); }
 .home.winter .seg button.on { background: var(--ink); }
+/* winter buttons (user 2026-12-24): the 주차별 / 메뉴별 switch and the map's 전체 지도 are slabs of ice jelly — translucent, a frosted rim,
+   a shine (Figma AI 138:2, the user's pick of four) — drawn 9-slice so the rounded ends keep their shape at any width. The picked tab /
+   the active button is the deeper blue jelly; the labels in a round Korean face (Jua). */
+.home.winter .seg { padding: 0; gap: 10px; background: none; box-shadow: none; backdrop-filter: none; }
+.home.winter .seg button, .w-all { position: relative; border: 0 solid transparent; background: none; box-shadow: none;
+  border-image: url('../assets/img/winter/jelly-off.webp?v=2') 70 82 fill / 21px 25px stretch;
+  font-family: 'Jua', var(--ko); font-weight: 400; font-size: 18px; letter-spacing: .01em; color: #23598f; text-shadow: 0 1px 0 rgba(255, 255, 255, .7);
+  filter: drop-shadow(0 6px 8px rgba(30, 80, 150, .28)); transition: translate .15s, filter .2s; }
+.home.winter .seg button { height: 48px; padding: 0 24px 0 20px; }
+.home.winter .seg button svg, .w-all svg { stroke-width: 2.4; }
+.home.winter .seg button.on, .w-all.on { border-image-source: url('../assets/img/winter/jelly-on.webp?v=2'); background: none; box-shadow: none; color: #fff; text-shadow: 0 1px 2px rgba(15, 60, 140, .45); }
+.home.winter .seg button:hover:not(.on), .w-all:hover { translate: 0 -2px; filter: drop-shadow(0 9px 10px rgba(30, 80, 150, .32)); }
+.home.winter .seg button:active, .w-all:active { translate: 0 2px; }
+.w-all { height: 54px; padding: 0 28px 0 24px; border-image-source: url('../assets/img/winter/jelly-wide.webp?v=2'); border-image-slice: 64 76 fill; border-image-width: 24px 28px; }
+
 .home.winter :is(.ct i, .wn) { box-shadow: inset 0 0 0 1.5px #dbe7f3, 0 10px 22px -16px rgba(30, 70, 130, .55); }
 .home.winter .ct.sel i { box-shadow: inset 0 0 0 2.5px var(--ink), 0 10px 22px -16px rgba(30, 70, 130, .55); }
 .home.winter .rn { background: rgba(255, 255, 255, .9); box-shadow: 0 8px 18px -12px rgba(30, 70, 130, .5); }
