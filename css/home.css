@@ -505,6 +505,15 @@
 .w-all.on { background: none; border-image-source: url('../assets/img/winter/jelly-on.webp?v=2'); color: #fff; }
 .w-all:hover { translate: 0 -2px; filter: drop-shadow(0 10px 12px rgba(30, 80, 150, .34)); } .w-all:active { translate: 0 2px; }
 .w-hud { justify-content: flex-end; left: auto; right: 30px; bottom: 28px; }   /* the round map button sits in the bottom-right corner (user 2026-12-24) */
+/* the parent chip and 로그아웃 in the same light ice jelly (user 2026-12-24: "전체 화면 무드랑"): the name in Jua, 로그아웃 a round jelly */
+.home.winter .hchip, .home.winter .hout { border: 0 solid transparent; background: none; box-shadow: none; backdrop-filter: none; color: #23598f;
+  border-image: url('../assets/img/winter/jelly-off.webp?v=2') 70 82 fill / 28px 30px stretch; filter: drop-shadow(0 6px 8px rgba(30, 80, 150, .25));
+  transition: translate .15s, filter .2s; }
+.home.winter .hchip { height: 56px; padding: 0 26px 0 22px; gap: 9px; font-family: 'Jua', var(--ko); font-weight: 400; font-size: 21px; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+.home.winter .hchip svg, .home.winter .hout svg { width: 23px; height: 23px; stroke-width: 2.4; }
+.home.winter .hout { width: 56px; height: 56px; border-image-width: 28px; }
+.home.winter .hout:hover { background: none; color: #17487c; translate: 0 -2px; filter: drop-shadow(0 9px 10px rgba(30, 80, 150, .3)); }
+.home.winter .hwho { gap: 10px; }
 
 .home.winter :is(.ct i, .wn) { box-shadow: inset 0 0 0 1.5px #dbe7f3, 0 10px 22px -16px rgba(30, 70, 130, .55); }
 .home.winter .ct.sel i { box-shadow: inset 0 0 0 2.5px var(--ink), 0 10px 22px -16px rgba(30, 70, 130, .55); }
@@ -528,6 +537,7 @@
   .home.winter .seg { border-image-width: 32px 36px; } .home.winter .seg::before { border-image-width: 25px 28px; }
   .w-all { width: 64px; height: 64px; border-image-width: 32px; } .w-all svg { width: 28px; height: 28px; }
   .w-hud { right: 18px; bottom: 20px; }
+  .home.winter .hchip { height: 46px; padding: 0 18px 0 15px; font-size: 18px; border-image-width: 23px 25px; } .home.winter .hout { width: 46px; height: 46px; border-image-width: 23px; }
   .ms-row { --mh: 30vw; flex-wrap: wrap; justify-content: center; width: 92%; row-gap: 18px; bottom: 6%; } .mo-nm { height: 34px; } .mo-nm b { font-size: 14px; } .mf { display: none; }   /* no room beside the 2 × 2 menus */
   .mscene.open .ms-row { --mh: 62px; flex-wrap: nowrap; gap: 26px; width: auto; } .mscene.open .mo-nm { display: none; }
   .mscene.open .mo.on::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px #fff; }
@@ -581,6 +591,7 @@
   .home.winter .seg { border-image-width: 28px 32px; } .home.winter .seg::before { border-image-width: 21px 24px; }
   .w-all { width: 54px; height: 54px; border-image-width: 27px; } .w-all svg { width: 24px; height: 24px; }
   .w-hud { right: 16px; bottom: 14px; }
+  .home.winter .hchip { height: 44px; padding: 0 16px 0 14px; font-size: 17px; border-image-width: 22px 24px; } .home.winter .hout { width: 44px; height: 44px; border-image-width: 22px; }
   .ms-row { --mh: 30vh; bottom: 8%; } .mscene.open .ms-row { opacity: 0; pointer-events: none; }   /* no room above the sheet: the menus wait under it */ .mf { display: none; }
   .land .gb .new.pin { bottom: auto; top: 16%; left: auto; right: -4%; translate: none; width: 52px; }   /* too short above the box: the pin sits on its lid corner */
   .secs[class*=" m-"] > .whead { display: none; }   /* too short for a title row: the picked icon's name says it */

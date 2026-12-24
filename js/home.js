@@ -183,8 +183,7 @@ window.WRHome = (() => {
     const [hx, hy] = WM.s[wAt];
     return `<div class="wmap" id="wmap"><div class="w-par" id="wPar"><div class="w-world off pre" id="wWorld"><img class="w-img" src="${WM.img}" alt="" draggable="false"><img class="w-flag" src="${WM.flag}" alt="" draggable="false">${stops}
         <div class="w-hero hide" id="wHero" style="left:${hx + WHX}px;top:${hy + WHY}px"><div class="hb"><img src="assets/img/chars/tata-jump.webp" alt="" draggable="false"></div></div></div></div>
-      <i class="snowfall" aria-hidden="true"></i>
-      <div class="w-hud" id="wHud"><button class="w-all" id="wAll"></button></div></div>`;
+      <i class="snowfall" aria-hidden="true"></i></div>`;   // no map button: the wheel zooms (user 2026-12-24)
   }
   // camera = the world's transform (translate + scale over the picture); it never shows past the picture's edge (8px kept for the lean)
   const wEl = () => $('#wmap'), wWorld = () => $('#wWorld');
@@ -216,7 +215,6 @@ window.WRHome = (() => {
   async function wStart() {
     const world = wWorld(), hero = $('#wHero'), img = world.querySelector('.w-img'), map = wEl();
     wBindPan(map); wHud();
-    $('#wAll').onclick = () => { if (busy) return; wView = wView === 'focus' ? 'all' : 'focus'; wView === 'all' ? wMove(wOver(), 1200) : wFocus(wAt, 1200); wHud(); };
     busy = true;
     await new Promise(r => img.complete ? r() : (img.onload = img.onerror = r));
     if (!wSeen) {   // the first time: establishing shot → the signs pop in → ease in to this week → Tata drops in
@@ -315,10 +313,25 @@ window.WRHome = (() => {
     draw(); rise();
   }
   // look around: drag the map (mouse or finger) or scroll it (trackpad / wheel); past the edge it follows at a third and springs back
+  // two fingers (tablets, phones): pinch to zoom around the fingers' midpoint, moving the fingers pans (user 2026-12-24)
+  const wPts = new Map(); let wPinch = null;
+  function wPinchStart() {
+    const [a, b] = [...wPts.values()], m = new DOMMatrixReadOnly(getComputedStyle(wWorld()).transform), r = wEl().getBoundingClientRect();
+    wDrag = null; wDragged = true; wEl().classList.remove('dragging');
+    wPinch = { d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m0: [(a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top], c0: { s: m.a, x: m.e, y: m.f } };
+  }
+  function wPinchMove() {
+    const [a, b] = [...wPts.values()], r = wEl().getBoundingClientRect(), P = wPinch;
+    const d = Math.hypot(a[0] - b[0], a[1] - b[1]), mid = [(a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top];
+    const s = Math.min(wBase() * 2.4, Math.max(wBase(), P.c0.s * d / P.d0)), f = s / P.c0.s;
+    wMove(wClamp({ s, x: mid[0] - (P.m0[0] - P.c0.x) * f, y: mid[1] - (P.m0[1] - P.c0.y) * f }), 0);
+  }
   function wBindPan(map) {
     map.addEventListener('pointerdown', e => {
       wDragged = false;
-      if (busy || e.button > 0) return;
+      wPts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (wPts.size === 2 && !busy && !sheet) { wPinchStart(); return; }
+      if (busy || e.button > 0 || wPts.size > 1) return;
       wDrag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, on: false, hist: [] };
     });
     map.addEventListener('pointermove', e => {   // a little depth: the map leans away from the pointer
@@ -326,16 +339,25 @@ window.WRHome = (() => {
       $('#wPar').style.transform = `translate(${-dx * 14}px, ${-dy * 10}px)`;
     });
     map.addEventListener('click', e => { if (wDragged) { e.stopPropagation(); e.preventDefault(); wDragged = false; } }, true);   // a drag that starts on a sign doesn't open it
+    // the wheel zooms (user 2026-12-24: instead of the map button): up = closer, down = further, around the pointer, from the whole
+    // picture (cover) to 2.4× it; a trackpad pinch (ctrlKey) zooms too, a sideways swipe pans
     map.addEventListener('wheel', e => {
       e.preventDefault();
-      if (busy || e.ctrlKey) return;   // ctrlKey = trackpad pinch: keep the page from zooming
-      const u = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? map.clientHeight : 1;
-      let dx = e.deltaX * u, dy = e.deltaY * u; if (e.shiftKey && !dx) { dx = dy; dy = 0; }
-      wMove(wClamp({ s: wCam.s, x: wCam.x - dx, y: wCam.y - dy }), 180, 'cubic-bezier(.2, .7, .3, 1)');
-      if (wView !== 'free') { wView = 'free'; wHud(); }
+      if (busy || sheet) return;
+      const u = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? map.clientHeight : 1, r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+      const dy = e.deltaY * u, dx = e.deltaX * u; let c = { ...wCam };
+      if (dy) {
+        const min = wBase(), max = wBase() * 2.4, s = Math.min(max, Math.max(min, c.s * Math.exp(-dy * (e.ctrlKey ? .01 : .0022)))), f = s / c.s;
+        c = { s, x: mx - (mx - c.x) * f, y: my - (my - c.y) * f };   // the spot under the pointer stays put
+      }
+      if (dx && !e.ctrlKey) c.x -= dx;
+      wMove(wClamp(c), 170, 'cubic-bezier(.2, .7, .3, 1)');
+      wView = 'free';
     }, { passive: false });
   }
   addEventListener('pointermove', e => {
+    if (wPts.has(e.pointerId)) wPts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (wPinch) { if (wPts.size >= 2 && $('#wmap')) wPinchMove(); return; }
     if (!wDrag || e.pointerId !== wDrag.id || !$('#wmap')) return;
     const dx = e.clientX - wDrag.sx, dy = e.clientY - wDrag.sy;
     if (!wDrag.on) {
@@ -349,6 +371,8 @@ window.WRHome = (() => {
     wDrag.hist.push([e.timeStamp, e.clientX, e.clientY]); while (wDrag.hist.length > 2 && e.timeStamp - wDrag.hist[0][0] > 90) wDrag.hist.shift();
   });
   const wEnd = e => {
+    wPts.delete(e.pointerId);
+    if (wPinch) { if (wPts.size < 2) { wPinch = null; wView = 'free'; } return; }
     if (!wDrag || e.pointerId !== wDrag.id) return;
     const d = wDrag; wDrag = null; $('#wmap')?.classList.remove('dragging');
     if (!d.on || !$('#wmap')) return;
