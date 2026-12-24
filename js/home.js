@@ -160,7 +160,6 @@ window.WRHome = (() => {
   let sheet = null;   // the open sheet: { kind: 'week', n } or { kind: 'menu', k }
   const wGeo = now => { const M = WM.mk, h = M.h * (now ? 1.22 : 1), w = h * M.ar, r = M.fw / 100 * w / 2, top = M.lift + h, cy = top - M.fy / 100 * h;
     return { h, w, r, top, cy, fs: Math.round(r * 1.05), bx: M.fx / 100 * w + r * .96 - 17, by: M.fy / 100 * h - r * .9 - 17 }; };   // badge on the rim, clear of WEEK
-  const HERE = WR.svg('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>');   // back to this week
   const STAR4 = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z"/></svg>';
   function winterHTML() {
     const stops = D.weeks.map((w, i) => {
@@ -207,14 +206,9 @@ window.WRHome = (() => {
   const wDive = i => { const e = wEl(), sh = $('#hSecs').offsetHeight || e.clientHeight * .62, hdr = $('.htop').offsetHeight, strip = e.clientHeight - sh - hdr;
     const z = Math.max(1, Math.min(wZ() * 1.25, strip * .62 / (WM.mk.h * wBase())));   // ≥ 1: the picture always spans the full width (user 2026-12-24: below 1 it was narrower than the sheet)
     return wShot(WM.s[i][0], WM.s[i][1] - 45, z, .5, Math.max(.16, (hdr + strip / 2) / e.clientHeight), Math.max(0, sh - 40)); };
-  function wHud() {
-    const b = $('#wAll'); if (!b) return; const away = wView !== 'focus';   // the whole map, or wherever it was dragged to
-    const t = away ? '이번 주로' : '전체 지도'; b.classList.toggle('on', away); b.setAttribute('aria-label', t); b.title = t;
-    b.innerHTML = away ? HERE : IC.map;   // a round button with the icon only (user 2026-12-24)
-  }
   async function wStart() {
     const world = wWorld(), hero = $('#wHero'), img = world.querySelector('.w-img'), map = wEl();
-    wBindPan(map); wHud();
+    wBindPan(map);
     busy = true;
     await new Promise(r => img.complete ? r() : (img.onload = img.onerror = r));
     if (!wSeen) {   // the first time: establishing shot → the signs pop in → ease in to this week → Tata drops in
@@ -230,7 +224,7 @@ window.WRHome = (() => {
       wMove(wDive(wAt), 10); world.classList.remove('pre'); hero.classList.remove('hide'); await sleep(60);
       world.classList.remove('off'); wFocus(wAt, 1100, 'cubic-bezier(.3, .7, .2, 1)'); await sleep(RM.matches ? 0 : 700);
     }
-    wView = 'focus'; wHud(); busy = false;
+    wView = 'focus'; busy = false;
   }
   async function wHop(j) {   // Tata hops sign by sign (squash and stretch, an arc each), the camera follows
     const h = $('#wHero'), hb = h.querySelector('.hb');
@@ -248,19 +242,19 @@ window.WRHome = (() => {
     if (busy) return;
     const i = n - 1, el = b.closest('.ws');
     if (!isOpen(n)) {   // glide over, then it shakes and says when it opens
-      busy = true; wView = 'focus'; wHud(); wFocus(i, 800, 'cubic-bezier(.45, 0, .25, 1)'); await sleep(RM.matches ? 0 : 650); busy = false;
+      busy = true; wView = 'focus'; wFocus(i, 800, 'cubic-bezier(.45, 0, .25, 1)'); await sleep(RM.matches ? 0 : 650); busy = false;
       el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
       el.querySelector('.ws-toast')?.remove();
       el.insertAdjacentHTML('beforeend', `<span class="ws-toast" style="top:${-el.dataset.top - 54}px">${IC.lock}${D.weeks[i].open}에 열려요</span>`);
       return;
     }
-    busy = true; wView = 'focus'; wHud();
+    busy = true; wView = 'focus';
     if (sheet) { closeSheet(); await sleep(RM.matches ? 0 : 380); }
     await wHop(i);
     if (!unboxed(n)) {   // opened: this week's NEW tag pops away
       markOpened(n); const t = $('#wmap .ws-new'); if (t && n === cur) t.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: .3 }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
     }
-    wEl().classList.add('diving');    // the bottom button steps away, the camera dives toward the sign while the week's sheet rises
+    wEl().classList.add('diving');    // the camera dives toward the sign while the week's sheet rises
     selWeek = n; sheet = { kind: 'week', n };
     wMove(wDive(i), 950, 'cubic-bezier(.7, 0, .2, 1)'); await sleep(RM.matches ? 0 : 360);
     draw(); rise(); busy = false;
@@ -380,7 +374,7 @@ window.WRHome = (() => {
     const h = d.hist, a = h[0], b = h[h.length - 1], dt = Math.max(16, (b?.[0] ?? 0) - (a?.[0] ?? 0)), fresh = b && e.timeStamp - b[0] < 80;
     const vx = fresh ? (b[1] - a[1]) / dt : 0, vy = fresh ? (b[2] - a[2]) / dt : 0, cap = v => Math.max(-700, Math.min(700, v * 240));
     wMove(wClamp({ s: wCam.s, x: wCam.x + cap(vx), y: wCam.y + cap(vy) }), 700, 'cubic-bezier(.16, .84, .3, 1)');
-    if (wView !== 'free') { wView = 'free'; wHud(); }
+    wView = 'free';
   };
   addEventListener('pointerup', wEnd); addEventListener('pointercancel', wEnd);
   function wFit() {   // a new screen size: keep looking at the same thing

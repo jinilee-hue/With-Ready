@@ -406,12 +406,6 @@
 .w-hero img { display: block; width: 100%; filter: drop-shadow(0 12px 10px rgba(30, 40, 70, .28)); animation: wbreathe 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
 .w-hero.flip img { scale: -1 1; }
 .w-hero.hide { opacity: 0; }
-.w-hud { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 12; display: flex; justify-content: center; pointer-events: none; transition: opacity .4s, translate .5s cubic-bezier(.2, .8, .2, 1); }
-.w-hud > * { pointer-events: auto; }
-.wmap.diving .w-hud { opacity: 0; translate: 0 30px; }
-.w-all { height: 52px; padding: 0 22px 0 18px; border-radius: 99px; display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .92); color: var(--ink);
-  font: 700 16px/1 var(--ko); box-shadow: 0 10px 24px -12px rgba(20, 24, 40, .5); backdrop-filter: blur(6px); transition: background .25s, color .25s; }
-.w-all svg { width: 21px; height: 21px; } .w-all.on { background: var(--ink); color: #fff; }
 @keyframes wbob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
 @keyframes wshb { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: .82; opacity: .7; } }
 @keyframes wring { from { transform: scale(.86); opacity: .95; } to { transform: scale(1.32); opacity: 0; } }
@@ -484,35 +478,25 @@
 .home.winter:not(.mapmode) { background: linear-gradient(rgba(247, 251, 255, .8), rgba(247, 251, 255, .62) 30%, rgba(247, 251, 255, .3) 62%, rgba(247, 251, 255, .5)),
   var(--bg-village) center 42% / cover no-repeat, var(--canvas); }
 .home.winter .pick { background: none; }
-.home.winter :is(.seg, .hchip) { background: rgba(255, 255, 255, .86); box-shadow: 0 8px 20px -14px rgba(30, 70, 130, .5); backdrop-filter: blur(8px); }
 .home.winter .seg button.on { background: var(--ink); }
-/* winter buttons (user 2026-12-24), ice jelly (Figma AI 138:2, the user's pick of four), 9-slice so rounded ends keep their shape:
-   - 주차별 / 메뉴별 = ONE jelly frame with a switch: a deeper-blue jelly knob slides under the picked side ("한개 틀에서 스위치 방식")
-   - the map's 전체 지도 / 이번 주로 = a round jelly with the icon only */
-.home.winter .seg { position: relative; padding: 7px; gap: 0; background: none; box-shadow: none; backdrop-filter: none; border: 0 solid transparent;
-  border-image: url('../assets/img/winter/jelly-wide.webp?v=3') 72 80 fill / 37px 42px stretch; filter: drop-shadow(0 8px 10px rgba(30, 80, 150, .28)); }
-.home.winter .seg::before { content: ''; position: absolute; z-index: 0; top: 7px; bottom: 7px; left: 7px; width: calc((100% - 14px) / 2); border: 0 solid transparent;
-  border-image: url('../assets/img/winter/jelly-on.webp?v=2') 70 82 fill / 30px 34px stretch; transition: translate .45s cubic-bezier(.3, 1.35, .5, 1); }
+/* the header in frosted glass (user 2026-12-24 picked it from five looks: "서리 유리가 더 깔끔"): panes that let the sky through, a white
+   knob sliding under the picked view (one frame, a switch), labels in a round Korean face (Jua), 로그아웃 a round pane */
+.home.winter :is(.seg, .hchip, .hout) { position: relative; border: 1.5px solid rgba(255, 255, 255, .8); border-radius: 99px; color: #1d4f86;
+  background: rgba(255, 255, 255, .36); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 10px 28px -12px rgba(30, 80, 150, .45), inset 0 1px 0 rgba(255, 255, 255, .9); transition: translate .15s, box-shadow .2s; }
+.home.winter .seg { padding: 6px; gap: 0; }
+.home.winter .seg::before { content: ''; position: absolute; z-index: 0; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 2); border-radius: 99px;
+  background: rgba(255, 255, 255, .96); box-shadow: 0 6px 14px -6px rgba(30, 80, 150, .45); transition: translate .45s cubic-bezier(.3, 1.35, .5, 1); }
 .home.winter .seg:has([data-view="menu"].on)::before { translate: 100% 0; }
-.home.winter .seg button { position: relative; z-index: 1; height: 60px; min-width: 168px; justify-content: center; padding: 0 26px 0 22px; gap: 10px; background: none; box-shadow: none;
-  font-family: 'Jua', var(--ko); font-weight: 400; font-size: 24px; letter-spacing: .01em; color: #2a5f96; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); transition: color .3s; }
+.home.winter .seg button { position: relative; z-index: 1; height: 56px; min-width: 168px; justify-content: center; padding: 0 26px 0 22px; gap: 10px; background: none; box-shadow: none;
+  font-family: 'Jua', var(--ko); font-weight: 400; font-size: 24px; letter-spacing: .01em; color: #1d4f86; transition: color .3s; }
 .home.winter .seg button svg { width: 26px; height: 26px; stroke-width: 2.4; }
-.home.winter .seg button.on { background: none; box-shadow: none; color: #fff; text-shadow: 0 1px 2px rgba(15, 60, 140, .45); }
-.home.winter .seg button:hover:not(.on) { color: #17487c; }
-.w-all { position: relative; width: 76px; height: 76px; padding: 0; justify-content: center; background: none; box-shadow: none; color: #23598f; border: 0 solid transparent;
-  border-image: url('../assets/img/winter/jelly-off.webp?v=2') 70 82 fill / 38px 38px stretch; filter: drop-shadow(0 8px 10px rgba(30, 80, 150, .3)); transition: translate .15s, filter .2s; }
-.w-all svg { width: 32px; height: 32px; stroke-width: 2.4; }
-.w-all.on { background: none; border-image-source: url('../assets/img/winter/jelly-on.webp?v=2'); color: #fff; }
-.w-all:hover { translate: 0 -2px; filter: drop-shadow(0 10px 12px rgba(30, 80, 150, .34)); } .w-all:active { translate: 0 2px; }
-.w-hud { justify-content: flex-end; left: auto; right: 30px; bottom: 28px; }   /* the round map button sits in the bottom-right corner (user 2026-12-24) */
-/* the parent chip and 로그아웃 in the same light ice jelly (user 2026-12-24: "전체 화면 무드랑"): the name in Jua, 로그아웃 a round jelly */
-.home.winter .hchip, .home.winter .hout { border: 0 solid transparent; background: none; box-shadow: none; backdrop-filter: none; color: #23598f;
-  border-image: url('../assets/img/winter/jelly-off.webp?v=2') 70 82 fill / 28px 30px stretch; filter: drop-shadow(0 6px 8px rgba(30, 80, 150, .25));
-  transition: translate .15s, filter .2s; }
-.home.winter .hchip { height: 56px; padding: 0 26px 0 22px; gap: 9px; font-family: 'Jua', var(--ko); font-weight: 400; font-size: 21px; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+.home.winter .seg button.on { background: none; box-shadow: none; color: #2b74c4; }
+.home.winter .seg button:hover:not(.on) { color: #123a66; }
+.home.winter .hchip { height: 56px; padding: 0 24px 0 20px; gap: 9px; font-family: 'Jua', var(--ko); font-weight: 400; font-size: 21px; }
 .home.winter .hchip svg, .home.winter .hout svg { width: 23px; height: 23px; stroke-width: 2.4; }
-.home.winter .hout { width: 56px; height: 56px; border-image-width: 28px; }
-.home.winter .hout:hover { background: none; color: #17487c; translate: 0 -2px; filter: drop-shadow(0 9px 10px rgba(30, 80, 150, .3)); }
+.home.winter .hout { width: 56px; height: 56px; border-radius: 50%; }
+.home.winter .hout:hover { background: rgba(255, 255, 255, .55); color: #123a66; translate: 0 -2px; }
 .home.winter .hwho { gap: 10px; }
 
 .home.winter :is(.ct i, .wn) { box-shadow: inset 0 0 0 1.5px #dbe7f3, 0 10px 22px -16px rgba(30, 70, 130, .55); }
@@ -534,10 +518,7 @@
 }
 @media (max-width: 600px) {                  /* phones portrait */
   .home.winter .seg button { height: 50px; min-width: 0; flex: 1; font-size: 20px; padding: 0 14px; } .home.winter .seg button svg { width: 22px; height: 22px; }
-  .home.winter .seg { border-image-width: 32px 36px; } .home.winter .seg::before { border-image-width: 25px 28px; }
-  .w-all { width: 64px; height: 64px; border-image-width: 32px; } .w-all svg { width: 28px; height: 28px; }
-  .w-hud { right: 18px; bottom: 20px; }
-  .home.winter .hchip { height: 46px; padding: 0 18px 0 15px; font-size: 18px; border-image-width: 23px 25px; } .home.winter .hout { width: 46px; height: 46px; border-image-width: 23px; }
+  .home.winter .hchip { height: 46px; padding: 0 18px 0 15px; font-size: 18px; } .home.winter .hout { width: 46px; height: 46px; }
   .ms-row { --mh: 30vw; flex-wrap: wrap; justify-content: center; width: 92%; row-gap: 18px; bottom: 6%; } .mo-nm { height: 34px; } .mo-nm b { font-size: 14px; } .mf { display: none; }   /* no room beside the 2 × 2 menus */
   .mscene.open .ms-row { --mh: 62px; flex-wrap: nowrap; gap: 26px; width: auto; } .mscene.open .mo-nm { display: none; }
   .mscene.open .mo.on::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px #fff; }
@@ -588,10 +569,7 @@
 }
 @media (max-height: 520px) {                 /* phones landscape */
   .home.winter .seg button { height: 42px; min-width: 118px; font-size: 18px; padding: 0 14px; } .home.winter .seg button svg { width: 20px; height: 20px; }
-  .home.winter .seg { border-image-width: 28px 32px; } .home.winter .seg::before { border-image-width: 21px 24px; }
-  .w-all { width: 54px; height: 54px; border-image-width: 27px; } .w-all svg { width: 24px; height: 24px; }
-  .w-hud { right: 16px; bottom: 14px; }
-  .home.winter .hchip { height: 44px; padding: 0 16px 0 14px; font-size: 17px; border-image-width: 22px 24px; } .home.winter .hout { width: 44px; height: 44px; border-image-width: 22px; }
+  .home.winter .hchip { height: 44px; padding: 0 16px 0 14px; font-size: 17px; } .home.winter .hout { width: 44px; height: 44px; }
   .ms-row { --mh: 30vh; bottom: 8%; } .mscene.open .ms-row { opacity: 0; pointer-events: none; }   /* no room above the sheet: the menus wait under it */ .mf { display: none; }
   .land .gb .new.pin { bottom: auto; top: 16%; left: auto; right: -4%; translate: none; width: 52px; }   /* too short above the box: the pin sits on its lid corner */
   .secs[class*=" m-"] > .whead { display: none; }   /* too short for a title row: the picked icon's name says it */
