@@ -36,5 +36,15 @@ window.WR = (() => {
   const fsOf = name => Math.min(13, 84 / Math.max(5, name.length * .56)).toFixed(2) + 'cqw';   // card title size by length (With Family D)
   const shake = el => { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
   const WEEKC = ['var(--k-blue)', 'var(--k-pink)', 'var(--k-orange)', 'var(--k-purple)', 'var(--k-teal)', 'var(--k-coral)', 'var(--k-green)'];   // one colour per week
-  return { get, put, esc, svg, IC, fsOf, shake, WEEKC };
+  // the school flag, drawn sharp over the winter village picture (user 2026-12-24: baked into the 1536 × 1024 picture its edge looked
+  // smeared): a small 4× sprite (POLY blue + Poly wordmark) laid over the picture with the same cover geometry; fy = background-position y
+  const VFLAG = { src: 'assets/img/winter/flag-village.webp?v=1', box: [1016, 180, 46, 33] };   // x, y, w, h in picture px (1536 × 1024)
+  function coverFlag(host, fy = .5) {
+    const img = document.createElement('img'); img.className = 'cover-flag'; img.src = VFLAG.src; img.alt = ''; img.draggable = false; host.prepend(img);
+    const fit = () => { const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const s = Math.max(W / 1536, H / 1024), ox = (W - 1536 * s) / 2, oy = (H - 1024 * s) * fy, [x, y, w, h] = VFLAG.box;
+      img.style.cssText = `left:${ox + x * s}px;top:${oy + y * s}px;width:${w * s}px;height:${h * s}px`; };
+    new ResizeObserver(fit).observe(host); fit(); return fit;
+  }
+  return { get, put, esc, svg, IC, fsOf, shake, WEEKC, coverFlag };
 })();

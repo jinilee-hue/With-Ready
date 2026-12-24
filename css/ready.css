@@ -20,7 +20,7 @@
   --bg-land: url('../assets/img/bg/land-s.webp?v=6');   /* 주차별 A: Alphabet Land */
   /* winter village (user 2026-12-24: "로그인과 메뉴별 화면도 겨울마을 컨셉으로") — Figma AI 136:2; the sign-in picture and the backdrop of a week's
      screen and 메뉴별. The school yard stays as ?bg=school */
-  --bg-village: url('../assets/img/winter/village.webp?v=3');   /* v2: the school flag in POLY blue with the Poly wordmark (user 2026-12-24) */
+  --bg-village: url('../assets/img/winter/village.webp?v=4');   /* v4: the flag painted out — it is laid over sharp (WR.coverFlag) */   /* v2: the school flag in POLY blue with the Poly wordmark (user 2026-12-24) */
   --k-blue: #3f74f5; --k-pink: #ff5f9c; --k-purple: #8b5cf0; --k-sky: #3f9cf2; --k-violet: #c063dd; --k-coral: #ff7a5c;
   --k-teal: #2db7a4; --k-orange: #ff9330; --k-green: #45b062;
   --kakao: #fee500; --kakao-ink: #191600; --naver: #03c75a; --apple: #0b0b0f;
@@ -87,7 +87,9 @@ svg.fill { fill: currentColor; stroke: none; }
    the white login card on top in the middle. The friends are the company cut-outs (AI pictures get them wrong), not part of the picture. */
 .login { display: none; background: var(--bg-login) center / cover no-repeat, var(--canvas); }
 .login.on { display: block; }
-.lg-fr { position: absolute; z-index: 0; inset: 0; pointer-events: none; animation: fade .8s .15s backwards; }   /* z 0: the friends always stay behind the card */
+.lg-fr { position: absolute; z-index: 0; inset: 0; pointer-events: none; animation: fade .8s .15s backwards; }
+.cover-flag { position: absolute; z-index: 0; pointer-events: none; user-select: none; -webkit-user-drag: none; }   /* the sharp POLY flag over the picture */
+:root[data-bg="school"] .login .cover-flag { display: none; }   /* z 0: the friends always stay behind the card */
 .lg-fr img { position: absolute; bottom: 5%; height: 36%; width: auto; filter: drop-shadow(0 16px 14px rgba(40, 60, 90, .28)); transform-origin: 50% 100%; }
 /* placed from the middle, next to the 460px card (user 2026-12-22: "로그인 박스쪽 가운데로" → then "양옆으로 좀더, 창·하단 풀과 겹치지
    않게"): 28px clear of the card on each side, feet on the lawn above the front bushes and stones */
@@ -200,7 +202,7 @@ svg.fill { fill: currentColor; stroke: none; }
 }
 @media (max-width: 600px), (max-height: 520px) {   /* phones: no picture, no friends — the login card is the whole screen (user 2026-12-22) */
   .login { background: var(--canvas); }
-  .lg-fr { display: none; }
+  .lg-fr, .login .cover-flag { display: none; }
   .lcard { inset: 0; translate: none; width: auto; max-height: none; border-radius: 0; box-shadow: none; justify-content: center; align-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {

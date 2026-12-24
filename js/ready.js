@@ -132,6 +132,7 @@
     if (code.length < 6) { shake($('#lgCodeBox .cells')); return; }
     signIn('Guest', 'code:' + code);
   };
+  $$('.fs.login').forEach(el => WR.coverFlag(el, .5));   // the POLY flag on the school, sharp
   WRHome.mount($('.fs.home'), { logout: () => { put(AUTH, null); show('login'); } });
 
 

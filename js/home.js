@@ -151,7 +151,7 @@ window.WRHome = (() => {
   // at the week you're on. First visit: the whole map → the signs pop in → the camera eases to this week → Tata drops in. Tap a week: Tata
   // hops sign by sign with the camera following, the camera dives into the sign, then the week's own screen; 전체 주차 pulls back out of it.
   // A locked week: the camera glides over, the sign shakes and says when it opens. Drag (or trackpad-scroll) to look around.
-  const WM = { W: 1536, H: 1024, img: 'assets/img/winter/map.webp?v=3', sign: 'assets/img/winter/sign.webp?v=1', tag: 'assets/img/winter/new.webp?v=2',
+  const WM = { W: 1536, H: 1024, img: 'assets/img/winter/map.webp?v=4', flag: 'assets/img/winter/flag-map.webp?v=1', sign: 'assets/img/winter/sign.webp?v=1', tag: 'assets/img/winter/new.webp?v=2',
     s: [[16.7, 85.5], [36.5, 78], [48.8, 68], [37, 54.5], [50.8, 46], [61.7, 35.8], [72.6, 28.6]].map(([x, y]) => [x / 100 * 1536, y / 100 * 1024]),   // the platforms
     mk: { h: 150, lift: -4, ar: 319 / 453, fx: 51, fy: 43.9, fw: 70.8 },   // the sign: height in map px, its blank face (% of the cut-out)
     nw: { ar: 348 / 274, fx: 49.9, fy: 47.4 } };                          // the NEW tag (snow on top, icicles under): its blank face
@@ -180,7 +180,7 @@ window.WRHome = (() => {
           ${badge ? `<span class="ws-badge${open ? ' done' : ''}" style="left:${o.bx}px;top:${o.by}px">${badge}</span>` : ''}</button></div>`;   // no name chip under the sign (user 2026-12-24): a small WEEK over the number
     }).join('');
     const [hx, hy] = WM.s[wAt];
-    return `<div class="wmap" id="wmap"><div class="w-par" id="wPar"><div class="w-world off pre" id="wWorld"><img class="w-img" src="${WM.img}" alt="" draggable="false">${stops}
+    return `<div class="wmap" id="wmap"><div class="w-par" id="wPar"><div class="w-world off pre" id="wWorld"><img class="w-img" src="${WM.img}" alt="" draggable="false"><img class="w-flag" src="${WM.flag}" alt="" draggable="false">${stops}
         <div class="w-hero hide" id="wHero" style="left:${hx + WHX}px;top:${hy + WHY}px"><div class="hb"><img src="assets/img/chars/tata-jump.webp" alt="" draggable="false"></div></div></div></div>
       <i class="snowfall" aria-hidden="true"></i>
       <div class="w-hud" id="wHud"><button class="w-all" id="wAll"></button></div></div>`;
@@ -295,10 +295,11 @@ window.WRHome = (() => {
       <div class="ms-row">${CATS.map((c, i) => { const o = MO[c.k];
         return `<button class="mo" data-mo="${c.k}" style="--c:${c.c};--h:${o.h};--ar:${o.ar};--bd:${(i * -.45).toFixed(2)}s;--sd:${i * 90}ms" aria-label="${c.name}">
           <span class="mo-art"><img src="assets/img/winter/menu-${c.k}.webp?v=1" alt="" draggable="false">${c.k === 'letter' ? ABC.map(([l, x, y, col]) => `<b style="left:${x}%;top:${y}%;--lc:${col}">${l}</b>`).join('') : ''}</span>
-          <span class="mo-nm"><b>${c.name}</b></span></button>`; }).join('')}</div></div>`;   // the name only — no count (user 2026-12-24)
+          <span class="mo-nm"><b>${c.name}</b></span></button>`; }).join('')}
+        <img class="mf bobo" src="assets/img/chars/bobo-point.webp" alt="" draggable="false"><img class="mf nunu" src="assets/img/chars/nunu-book.webp" alt="" draggable="false"></div></div>`;   // Bobo and Nunu on the snow at the row's ends (user 2026-12-24)   // the name only — no count (user 2026-12-24)
   }
   async function mStart() {
-    const ms = $('#mscene'); await sleep(30); ms.classList.add('in');
+    const ms = $('#mscene'); WR.coverFlag(ms.querySelector('.ms-bg'), .4); await sleep(30); ms.classList.add('in');
     ms.querySelectorAll('.mo').forEach(b => b.onclick = () => mTap(b.dataset.mo, b));
   }
   async function mTap(k, b) {
@@ -306,6 +307,8 @@ window.WRHome = (() => {
     if (sheet && sheet.kind === 'menu' && sheet.k === k) { closeSheet(); return; }   // the open one again: put it away
     b.querySelector('.mo-art').animate([{ transform: 'none' }, { transform: 'translateY(4px) scale(1.1, .88)', offset: .2 }, { transform: 'translateY(-26px) scale(.94, 1.08)', offset: .55 },
       { transform: 'translateY(2px) scale(1.05, .95)', offset: .82 }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.3, 0, .4, 1)' });
+    $$('#mscene .mf').forEach((f, i) => f.animate([{ transform: 'none' }, { transform: 'translateY(3px) scale(1.06, .92)', offset: .18 }, { transform: 'translateY(-34px) scale(.96, 1.05)', offset: .5 },
+      { transform: 'translateY(2px) scale(1.04, .96)', offset: .8 }, { transform: 'none' }], { duration: 600, delay: i * 90, easing: 'cubic-bezier(.3, 0, .4, 1)' }));   // the friends hop along
     selCat = k; sheet = { kind: 'menu', k };
     draw(); rise();
   }

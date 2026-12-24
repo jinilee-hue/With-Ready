@@ -363,6 +363,7 @@
   transition: transform var(--camT, 1.2s) var(--camE, cubic-bezier(.65, .05, .25, 1)), opacity .7s ease, filter .7s ease; }
 .w-world.off { opacity: 0; filter: blur(10px) saturate(1.2); }
 .w-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; -webkit-user-drag: none; }
+.w-flag { position: absolute; left: 1192px; top: 8px; width: 60px; height: 42px; -webkit-user-drag: none; }   /* the POLY flag, sharp at any zoom (4× sprite) */
 .ws { position: absolute; width: 0; height: 0; z-index: 3; transition: opacity .35s ease, scale .55s cubic-bezier(.3, 1.7, .5, 1); transition-delay: var(--sd, 0s); }
 .w-world.pre .ws { opacity: 0; scale: .2; }
 .ws.now { z-index: 4; }   /* this week's sign stays over the next week's name chip */
@@ -441,16 +442,16 @@
 .ms-bg { position: absolute; inset: -2%; background: var(--bg-village) center 40% / cover no-repeat; transition: transform 1s cubic-bezier(.3, .7, .2, 1), filter .8s; }
 .mscene.open .ms-bg { transform: scale(1.06) translateY(-2%); filter: saturate(1.05) brightness(.97); }
 @property --mh { syntax: '<length>'; inherits: true; initial-value: 200px; }   /* a real length, so the size change above the sheet animates */
-.ms-row { --mh: clamp(110px, min(50vh, 28vw), 540px); position: absolute; z-index: 2; left: 50%; bottom: 8%; translate: -50% 0; display: flex; align-items: flex-end;
-  gap: clamp(18px, 4vw, 64px); transform-origin: 50% 100%; transition: bottom .7s cubic-bezier(.2, .9, .25, 1), --mh .7s cubic-bezier(.2, .9, .25, 1), gap .7s; }
+.ms-row { --mh: clamp(110px, min(50vh, 25.5vw), 540px); position: absolute; z-index: 2; left: 50%; bottom: 8%; translate: -50% 0; display: flex; align-items: flex-end;
+  gap: clamp(18px, 3vw, 52px); transform-origin: 50% 100%; transition: bottom .7s cubic-bezier(.2, .9, .25, 1), --mh .7s cubic-bezier(.2, .9, .25, 1), gap .7s; }
 .mscene.open .ms-row { --mh: clamp(64px, 13vh, 120px); gap: clamp(12px, 1.6vw, 26px); bottom: calc(clamp(330px, 62%, 640px) + 12px); }   /* smaller things, real-size names: they never overlap (user 2026-12-24) */
 .mo { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; translate: 0 30px; scale: .6;
   transition: opacity .45s ease var(--sd), translate .6s cubic-bezier(.3, 1.5, .5, 1) var(--sd), scale .6s cubic-bezier(.3, 1.5, .5, 1) var(--sd); }
 .mscene.in .mo { opacity: 1; translate: 0 0; scale: 1; }
 .mo-art { position: relative; display: block; height: calc(var(--mh) * var(--h)); aspect-ratio: var(--ar); animation: wbob 2.8s ease-in-out infinite; animation-delay: var(--bd);
   transform-origin: 50% 100%; }
-.mo-art img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 14px 12px rgba(30, 50, 90, .3)); -webkit-user-drag: none; transition: scale .25s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 100%; }
-.mo:hover .mo-art img { scale: 1.06; }
+.mo-art img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 14px 12px rgba(30, 50, 90, .3)); -webkit-user-drag: none; }
+.mo-art { transition: scale .25s cubic-bezier(.3, 1.6, .5, 1); } .mo:hover .mo-art { scale: 1.06; }   /* the whole thing grows — picture and the A B C on the blocks together */
 .mo-art b { position: absolute; translate: -50% -50%; font: 600 calc(var(--mh) * .15)/1 'Fredoka', var(--font); color: var(--lc);
   text-shadow: 0 1px 0 rgba(255, 255, 255, .9), 0 3px 4px rgba(30, 50, 90, .18); }   /* no white outline: it filled the holes of the B */
 .mo-nm { display: inline-flex; align-items: center; gap: 8px; height: clamp(38px, calc(var(--mh) * .115), 56px); padding: 0 clamp(16px, calc(var(--mh) * .05), 26px); border-radius: 99px; background: rgba(255, 255, 255, .95); white-space: nowrap;
@@ -461,6 +462,14 @@
 .mo:focus-visible { outline: none; } .mo:focus-visible .mo-nm { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--acc); }
 .mo.on .mo-nm { background: var(--ink); } .mo.on .mo-nm b { color: #fff; } .mo.on .mo-nm small { background: var(--c); color: #fff; }
 .mscene.open .mo:not(.on) { opacity: .82; }
+/* Bobo (pointing) and Nunu (reading) stand on the snow just past the row's ends, a step behind the menus; they sway and hop when a
+   menu opens */
+.mf { position: absolute; z-index: -1; bottom: calc(var(--mh) * .1 + 24px); height: calc(var(--mh) * .74); width: auto; pointer-events: none; transform-origin: 50% 100%;
+  filter: drop-shadow(0 14px 12px rgba(30, 50, 90, .28)); -webkit-user-drag: none; transition: opacity .45s, translate .6s cubic-bezier(.2, .9, .25, 1);
+  animation: sway2 4.2s ease-in-out infinite; }
+.mf.bobo { right: 100%; margin-right: calc(var(--mh) * -.13); } .mf.nunu { left: 100%; margin-left: calc(var(--mh) * -.09); animation-duration: 4.8s; animation-delay: -1.5s; }
+.mscene:not(.in) .mf { opacity: 0; translate: 0 30px; }
+/* sheet up: they ride along with the small menus above it (and hop each time another menu is picked) */
 .mscene.open .mo { gap: 7px; } .mscene.open .mo-nm { height: 34px; padding: 0 14px; gap: 6px; } .mscene.open .mo-nm b { font-size: 15px; } .mscene.open .mo-nm small { min-width: 22px; height: 22px; font-size: 12px; }
 
 /* the winter village behind a week's screen and 메뉴별 (user 2026-12-24): the village picture under a frosty veil, light snow falling;
@@ -488,7 +497,7 @@
   .tv { position: relative; top: 0; max-width: 640px; width: 100%; justify-self: center; }
 }
 @media (max-width: 600px) {                  /* phones portrait */
-  .ms-row { --mh: 30vw; flex-wrap: wrap; justify-content: center; width: 92%; row-gap: 18px; bottom: 6%; } .mo-nm { height: 34px; } .mo-nm b { font-size: 14px; }
+  .ms-row { --mh: 30vw; flex-wrap: wrap; justify-content: center; width: 92%; row-gap: 18px; bottom: 6%; } .mo-nm { height: 34px; } .mo-nm b { font-size: 14px; } .mf { display: none; }   /* no room beside the 2 × 2 menus */
   .mscene.open .ms-row { --mh: 62px; flex-wrap: nowrap; gap: 26px; width: auto; } .mscene.open .mo-nm { display: none; }
   .mscene.open .mo.on::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px #fff; }
   .sh-top { padding: 20px 14px 0 18px; gap: 8px; } .sh-tt { flex-direction: column; gap: 4px; } .sh-tt h2 { font-size: 28px; } .sh-sub { font-size: 13px; } .wsheet .rail { padding: 40px 18px 18px; } .sh-lts { height: 34px; min-width: 0; } .sh-lts img + img { margin-left: -6px; } .wsheet .rnav { display: none; }   /* phones: swipe — the letters fit between the title and ✕ */
@@ -537,7 +546,7 @@
     .cheer .ch-in { padding: 0 30px 24px; } .ch-fr img { height: 110px; } .ch-fr { margin-top: -70px; }
 }
 @media (max-height: 520px) {                 /* phones landscape */
-  .ms-row { --mh: 30vh; bottom: 8%; } .mscene.open .ms-row { opacity: 0; pointer-events: none; }   /* no room above the sheet: the menus wait under it */
+  .ms-row { --mh: 30vh; bottom: 8%; } .mscene.open .ms-row { opacity: 0; pointer-events: none; }   /* no room above the sheet: the menus wait under it */ .mf { display: none; }
   .land .gb .new.pin { bottom: auto; top: 16%; left: auto; right: -4%; translate: none; width: 52px; }   /* too short above the box: the pin sits on its lid corner */
   .secs[class*=" m-"] > .whead { display: none; }   /* too short for a title row: the picked icon's name says it */
   .rail .card, .secs.wt .rail .card { width: clamp(130px, calc((100vh - 184px) / 1.06), 230px) !important; }
@@ -562,5 +571,5 @@
 @media (prefers-reduced-motion: reduce) {
   .card .peek, .player, .gb.shut .gb-art, .new.pin, .ch-fr img, .seen-b.stamp, .stamping, .pk-eye b, .pk, .pin-sh { animation: none !important; }
   .ws-sh, .ws-obj, .ws-glow, .ws-sp, .ws-new, .w-hero img { animation: none !important; } .w-world, .w-par, .ws { transition-duration: .01s !important; }
-  .mo-art { animation: none !important; } .wsheet, .ms-row, .ms-bg, .mo { transition-duration: .01s !important; }
+  .mo-art, .mf { animation: none !important; } .wsheet, .ms-row, .ms-bg, .mo { transition-duration: .01s !important; }
 }
