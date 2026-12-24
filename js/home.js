@@ -691,12 +691,15 @@ window.WRHome = (() => {
   }
 
   // ---------------------------------------------------------------- mount / enter / fit
+  // winter: the header's icons are little 3D things (Figma AI 139:2 — user 2026-12-24: "면으로 입체감 있는, 컬러풀해도") instead of line icons
+  const HI = WK === 'winter' ? Object.fromEntries(['week', 'menu', 'user', 'out'].map(k => [k, `<img class="ic3d" src="assets/img/winter/ic-${k}.webp?v=1" alt="" draggable="false">`]))
+    : { week: IC.cal, menu: IC.menu, user: IC.user, out: IC.out };
   function mount(el, o) {
     root = el; opts = o;
     root.innerHTML = `<header class="htop"><wr-brand id="hBrand" class="hbrand" kind="lock" size="40" word="24"></wr-brand>
         <div class="seg" role="tablist" aria-label="보기 방식">
-          <button role="tab" data-view="week">${IC.cal}<span>주차별</span></button><button role="tab" data-view="menu">${IC.menu}<span>메뉴별</span></button></div>
-        <div class="hwho"><span class="hchip">${IC.user}<span id="hName"></span></span><button class="hout" id="hOut" aria-label="로그아웃" title="로그아웃">${IC.out}</button></div></header>
+          <button role="tab" data-view="week">${HI.week}<span>주차별</span></button><button role="tab" data-view="menu">${HI.menu}<span>메뉴별</span></button></div>
+        <div class="hwho"><span class="hchip">${HI.user}<span id="hName"></span></span><button class="hout" id="hOut" aria-label="로그아웃" title="로그아웃">${HI.out}</button></div></header>
       <i class="snowfall home-snow" aria-hidden="true"></i>
       <div class="hbody" id="hBody"><nav class="pick" id="hPick"></nav><div class="secs" id="hSecs"></div></div>`;
     // the player and the cheer live on <body>: inside the screen they would be clipped by its rounded, animated canvas

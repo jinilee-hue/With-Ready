@@ -457,10 +457,10 @@
   text-shadow: 0 1px 0 rgba(255, 255, 255, .9), 0 3px 4px rgba(30, 50, 90, .18); }   /* no white outline: it filled the holes of the B */
 .mo-nm { display: inline-flex; align-items: center; gap: 8px; height: clamp(38px, calc(var(--mh) * .115), 56px); padding: 0 clamp(16px, calc(var(--mh) * .05), 26px); border-radius: 99px; background: rgba(255, 255, 255, .95); white-space: nowrap;
   box-shadow: 0 10px 20px -10px rgba(30, 40, 80, .5); transition: background .25s, color .25s; }
-.mo-nm b { font: 800 clamp(16px, calc(var(--mh) * .05), 22px)/1 var(--font); color: var(--ink); }   /* the names grow with the things */
+.mo-nm b { font: 400 clamp(17px, calc(var(--mh) * .055), 24px)/1 'Jua', var(--font); color: #1d4f86; letter-spacing: .01em; }   /* the round face of the header (user 2026-12-24) */   /* the names grow with the things */
 .mo-nm small { min-width: clamp(24px, calc(var(--mh) * .072), 32px); height: clamp(24px, calc(var(--mh) * .072), 32px); padding: 0 7px; border-radius: 99px; display: grid; place-items: center; background: color-mix(in srgb, var(--c), #fff 82%); color: var(--c);
   font: 800 clamp(12px, calc(var(--mh) * .034), 15px)/1 var(--font); }
-.mo:focus-visible { outline: none; } .mo:focus-visible .mo-nm { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--acc); }
+.mo:focus { outline: none; } .mo:focus-visible .mo-nm { box-shadow: 0 0 0 3px rgba(255, 255, 255, .95), 0 0 0 5px rgba(43, 116, 196, .35); }   /* a soft keyboard ring, no purple */
 .mo.on .mo-nm { background: var(--ink); } .mo.on .mo-nm b { color: #fff; } .mo.on .mo-nm small { background: var(--c); color: #fff; }
 .mscene.open .mo:not(.on) { opacity: .82; }
 /* Bobo (pointing) and Nunu (reading) stand on the snow just past the row's ends, a step behind the menus; they sway and hop when a
@@ -471,7 +471,7 @@
 .mf.bobo { right: 100%; margin-right: calc(var(--mh) * -.13); } .mf.nunu { left: 100%; margin-left: calc(var(--mh) * -.09); animation-duration: 4.8s; animation-delay: -1.5s; }
 .mscene:not(.in) .mf { opacity: 0; translate: 0 30px; }
 /* sheet up: they ride along with the small menus above it (and hop each time another menu is picked) */
-.mscene.open .mo { gap: 7px; } .mscene.open .mo-nm { height: 34px; padding: 0 14px; gap: 6px; } .mscene.open .mo-nm b { font-size: 15px; } .mscene.open .mo-nm small { min-width: 22px; height: 22px; font-size: 12px; }
+.mscene.open .mo { gap: 7px; } .mscene.open .mo-nm { height: 34px; padding: 0 14px; gap: 6px; } .mscene.open .mo-nm b { font-size: 16px; } .mscene.open .mo-nm small { min-width: 22px; height: 22px; font-size: 12px; }
 
 /* the winter village behind a week's screen and 메뉴별 (user 2026-12-24): the village picture under a frosty veil, light snow falling;
    white tiles and buttons lifted off it with a soft shadow, the titles in the rounded face */
@@ -498,6 +498,13 @@
 .home.winter .hout { width: 56px; height: 56px; border-radius: 50%; }
 .home.winter .hout:hover { background: rgba(255, 255, 255, .55); color: #123a66; translate: 0 -2px; }
 .home.winter .hwho { gap: 10px; }
+.ic3d { display: block; width: 32px; height: 32px; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(30, 70, 140, .22)); -webkit-user-drag: none; pointer-events: none; }
+.home.winter .seg button .ic3d { width: 34px; height: 34px; margin: -4px 0; }
+.home.winter .seg button:not(.on) .ic3d { filter: drop-shadow(0 3px 3px rgba(30, 70, 140, .22)) saturate(.85); opacity: .9; }
+.home.winter .hchip .ic3d { width: 30px; height: 30px; margin-left: -4px; } .home.winter .hout .ic3d { width: 32px; height: 32px; }
+/* no hard focus ring on the glass after a click (a keyboard still gets a soft white one) */
+.home.winter :is(.seg button, .hout):focus { outline: none; }
+.home.winter :is(.seg button, .hout):focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 255, 255, .95), 0 0 0 5px rgba(43, 116, 196, .35); border-radius: 99px; }
 
 .home.winter :is(.ct i, .wn) { box-shadow: inset 0 0 0 1.5px #dbe7f3, 0 10px 22px -16px rgba(30, 70, 130, .55); }
 .home.winter .ct.sel i { box-shadow: inset 0 0 0 2.5px var(--ink), 0 10px 22px -16px rgba(30, 70, 130, .55); }
@@ -519,6 +526,7 @@
 @media (max-width: 600px) {                  /* phones portrait */
   .home.winter .seg button { height: 50px; min-width: 0; flex: 1; font-size: 20px; padding: 0 14px; } .home.winter .seg button svg { width: 22px; height: 22px; }
   .home.winter .hchip { height: 46px; padding: 0 18px 0 15px; font-size: 18px; } .home.winter .hout { width: 46px; height: 46px; }
+  .home.winter .seg button .ic3d { width: 28px; height: 28px; } .home.winter .hchip .ic3d, .home.winter .hout .ic3d { width: 26px; height: 26px; }
   .ms-row { --mh: 30vw; flex-wrap: wrap; justify-content: center; width: 92%; row-gap: 18px; bottom: 6%; } .mo-nm { height: 34px; } .mo-nm b { font-size: 14px; } .mf { display: none; }   /* no room beside the 2 × 2 menus */
   .mscene.open .ms-row { --mh: 62px; flex-wrap: nowrap; gap: 26px; width: auto; } .mscene.open .mo-nm { display: none; }
   .mscene.open .mo.on::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px #fff; }
@@ -570,6 +578,7 @@
 @media (max-height: 520px) {                 /* phones landscape */
   .home.winter .seg button { height: 42px; min-width: 118px; font-size: 18px; padding: 0 14px; } .home.winter .seg button svg { width: 20px; height: 20px; }
   .home.winter .hchip { height: 44px; padding: 0 16px 0 14px; font-size: 17px; } .home.winter .hout { width: 44px; height: 44px; }
+  .home.winter .seg button .ic3d { width: 26px; height: 26px; } .home.winter .hchip .ic3d, .home.winter .hout .ic3d { width: 24px; height: 24px; }
   .ms-row { --mh: 30vh; bottom: 8%; } .mscene.open .ms-row { opacity: 0; pointer-events: none; }   /* no room above the sheet: the menus wait under it */ .mf { display: none; }
   .land .gb .new.pin { bottom: auto; top: 16%; left: auto; right: -4%; translate: none; width: 52px; }   /* too short above the box: the pin sits on its lid corner */
   .secs[class*=" m-"] > .whead { display: none; }   /* too short for a title row: the picked icon's name says it */
