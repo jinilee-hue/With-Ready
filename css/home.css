@@ -395,8 +395,8 @@
 /* NEW: the icy tag drawn for this map (snow on top, icicles under), its tail on the sign; the word in Fredoka, solid ice blue, white outline */
 .ws-new { position: absolute; z-index: 2; pointer-events: none; transform-origin: 88% 96%; animation: wnew 2.2s ease-in-out infinite; }
 .ws-new img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 8px 8px rgba(30, 30, 60, .25)); }
-.ws-new b { position: absolute; translate: -50% -50%; rotate: -4deg; font: 700 24px/1 'Fredoka', var(--font); letter-spacing: .02em; color: #2b74c4;
-  text-shadow: 2px 0 #fff, -2px 0 #fff, 0 2px #fff, 0 -2px #fff, 1.5px 1.5px #fff, -1.5px 1.5px #fff, 1.5px -1.5px #fff, -1.5px -1.5px #fff, 0 4px 0 #a9d2f2; }
+.ws-new b { position: absolute; translate: -50% -50%; rotate: -4deg; font: 700 18px/1 'Fredoka', var(--font); letter-spacing: .02em; color: #2b74c4;
+  text-shadow: 1.5px 0 #fff, -1.5px 0 #fff, 0 1.5px #fff, 0 -1.5px #fff, 1px 1px #fff, -1px 1px #fff, 1px -1px #fff, -1px -1px #fff, 0 3px 0 #a9d2f2; }   /* outline scaled with the smaller word */
 .ws.shake .ws-obj { animation: wshake .5s ease; }
 .ws-toast { position: absolute; left: 0; translate: -50% 0; z-index: 6; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 99px;
   background: var(--ink); color: #fff; font: 700 15px/1 var(--ko); white-space: nowrap; animation: wtoast 1.8s ease forwards; pointer-events: none; }

@@ -166,7 +166,7 @@ window.WRHome = (() => {
       const open = isOpen(w.n), now = w.n === cur, o = wGeo(now), M = WM.mk, [px, py] = WM.s[i];
       const badge = !open ? IC.lock : weekDone(w) ? IC.star : '';
       // NEW: this week's tag until it has been opened; its tail touches the sign's upper-left rim
-      const bw = 116, bh = bw / WM.nw.ar, tx = -o.w * .34, ty = -o.top + o.h * .14;
+      const bw = 88, bh = bw / WM.nw.ar, tx = -o.w * .27, ty = -o.top + o.h * .2;   // smaller (user 2026-12-24), its tail right on the rim
       const tag = now && !opened()[w.n] ? `<span class="ws-new" aria-label="NEW" style="left:${tx - bw * .88}px;top:${ty - bh * .96}px;width:${bw}px;height:${bh}px">
           <img src="${WM.tag}" alt="" draggable="false"><b style="left:${WM.nw.fx}%;top:${WM.nw.fy}%">NEW</b></span>` : '';
       return `<div class="ws${open ? '' : ' lock'}${now ? ' now' : ''}" data-i="${i}" data-top="${o.top}" style="left:${px}px;top:${py}px;--c:${WEEKC[i]};--bd:${(i * -.37).toFixed(2)}s;--sd:${i * 90}ms">
