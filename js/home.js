@@ -213,6 +213,8 @@ window.WRHome = (() => {
   async function wStart() {
     const world = wWorld(), hero = $('#wHero'), img = world.querySelector('.w-img'), map = wEl();
     wBindPan(map);
+    hero.querySelector('img').onclick = () => { if (!busy && !wDragged) WR.move(hero.querySelector('.hb'), 'jump'); };   // tap Tata: a happy jump
+    WR.blink(hero.querySelector('img'));
     busy = true;
     await new Promise(r => img.complete ? r() : (img.onload = img.onerror = r));
     if (!wSeen) {   // the first time: establishing shot → the signs pop in → ease in to this week → Tata drops in
@@ -298,6 +300,7 @@ window.WRHome = (() => {
   }
   async function mStart() {
     const ms = $('#mscene'); WR.coverFlag(ms.querySelector('.ms-bg'), .4); await sleep(30); ms.classList.add('in');
+    ms.querySelectorAll('.mf').forEach(f => { f.onclick = () => WR.move(f, 'jump'); WR.blink(f); });
     ms.querySelectorAll('.mo').forEach(b => b.onclick = () => mTap(b.dataset.mo, b));
   }
   async function mTap(k, b) {
@@ -720,6 +723,8 @@ window.WRHome = (() => {
     $('#plX').onclick = closePlayer;
     addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#player').hidden) closePlayer(); else if (sheet) closeSheet(); });
     tvIdx = Math.max(0, ALL.filter(x => x.cat === 'abc').findIndex(x => isOpen(x.w)));
+    // the friends on the home scenes come alive a little: Tata on the map (not while he hops or the camera moves), Bobo and Nunu by the menus
+    WR.liven(() => [...root.querySelectorAll('#wHero:not(.hide) .hb, #mscene .mf')], { ok: () => !busy && !wDrag && !wPinch });
   }
   function enter(name) { $('#hName').textContent = name; draw(); }
   // Alphabet Song side by side: the page doesn't scroll there, so a TV taller than the room is made narrower until it fits

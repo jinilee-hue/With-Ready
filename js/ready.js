@@ -133,6 +133,8 @@
     signIn('Guest', 'code:' + code);
   };
   $$('.fs.login').forEach(el => WR.coverFlag(el, .5));   // the POLY flag on the school, sharp
+  WR.liven(() => $$('.fs.login.on .lg-fr img'));          // the three friends hop or wiggle now and then; a tap makes one jump
+  $$('.lg-fr img').forEach(i => { i.onclick = () => WR.move(i, 'jump'); WR.blink(i); });
   WRHome.mount($('.fs.home'), { logout: () => { put(AUTH, null); show('login'); } });
 
 

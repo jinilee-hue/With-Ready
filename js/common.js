@@ -51,5 +51,41 @@ window.WR = (() => {
       VGLOW.forEach(([gx, gy, gs], i) => { gl[i].style.left = ox + gx * s + 'px'; gl[i].style.top = oy + gy * s + 'px'; gl[i].style.width = gl[i].style.height = gs * s + 'px'; }); };
     new ResizeObserver(fit).observe(host); fit(); return fit;
   }
-  return { get, put, esc, svg, IC, fsOf, shake, WEEKC, coverFlag };
+  // the friends come alive a little (user 2026-12-26: "캐릭터들도 간단한 모션"): now and then one of them hops or wiggles, a tap makes
+  // it jump. Motions are WAAPI transforms, so they ride on top of the CSS sway / breathe the friends already have.
+  const MOVES = {
+    hop: [[{ transform: 'none' }, { transform: 'translateY(3px) scale(1.06, .92)', offset: .18 }, { transform: 'translateY(-26px) scale(.96, 1.05)', offset: .5 },
+      { transform: 'translateY(2px) scale(1.04, .96)', offset: .8 }, { transform: 'none' }], 650],
+    wiggle: [[{ transform: 'none' }, { transform: 'rotate(-7deg)', offset: .2 }, { transform: 'rotate(6deg)', offset: .45 }, { transform: 'rotate(-4deg)', offset: .7 }, { transform: 'none' }], 780],
+    jump: [[{ transform: 'none' }, { transform: 'translateY(4px) scale(1.1, .88)', offset: .15 }, { transform: 'translateY(-58px) scale(.94, 1.08) rotate(-6deg)', offset: .48 },
+      { transform: 'translateY(3px) scale(1.08, .9)', offset: .8 }, { transform: 'none' }], 820] };
+  const RMQ = matchMedia('(prefers-reduced-motion: reduce)');
+  function move(el, kind = 'hop') {
+    if (RMQ.matches || !el || el.getAnimations().some(a => !(a instanceof CSSAnimation) && a.playState === 'running')) return;
+    const [k, d] = MOVES[kind]; return el.animate(k, { duration: d, easing: 'cubic-bezier(.3, 0, .4, 1)' });
+  }
+  function liven(list, { every = 6500, ok = () => true } = {}) {   // list() → the friends on screen now; a small hop now and then (no side-to-side)
+    setInterval(() => {
+      if (document.hidden || !ok()) return;
+      const els = list().filter(e => e.offsetParent && e.getBoundingClientRect().width); if (!els.length) return;
+      move(els[Math.floor(Math.random() * els.length)], 'hop');
+    }, every);
+  }
+  // the friends blink (user 2026-12-26: "눈이나 표정이 자연스럽게"): their picture swaps to half-closed → closed → half-closed eyes and back
+  // (frames painted from each picture: assets/img/chars/<name>-blink1|2.webp), every 2–6 s at random, now and then twice in a row
+  const BLINKS = /(tata-jump|tata-stand|bobo-point|nunu-book)\.webp/, blinking = new WeakSet();
+  function blink(img) {
+    if (!img || blinking.has(img)) return; const open = img.getAttribute('src'); if (!BLINKS.test(open)) return;
+    blinking.add(img); const f1 = open.replace('.webp', '-blink1.webp'), f2 = open.replace('.webp', '-blink2.webp');
+    [f1, f2].forEach(u => { const i = new Image(); i.src = u; });   // ready before the first blink
+    const once = async () => { const st = ms => new Promise(r => setTimeout(r, ms));
+      img.src = f1; await st(50); img.src = f2; await st(85); img.src = f1; await st(50); img.src = open; };
+    const loop = async () => {
+      if (!img.isConnected) { blinking.delete(img); return; }
+      if (!RMQ.matches && !document.hidden && img.offsetParent) { await once(); if (Math.random() < .2) { await new Promise(r => setTimeout(r, 140)); await once(); } }
+      setTimeout(loop, 2000 + Math.random() * 4000);
+    };
+    setTimeout(loop, 600 + Math.random() * 2500);
+  }
+  return { get, put, esc, svg, IC, fsOf, shake, WEEKC, coverFlag, move, liven, blink };
 })();

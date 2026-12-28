@@ -99,6 +99,7 @@ svg.fill { fill: currentColor; stroke: none; }
 :root[data-bg="school"] .login .wglow { display: none; }
 :root[data-bg="school"] .login .cover-flag { display: none; }   /* z 0: the friends always stay behind the card */
 .lg-fr img { position: absolute; bottom: 5%; height: 36%; width: auto; filter: drop-shadow(0 16px 14px rgba(40, 60, 90, .28)); transform-origin: 50% 100%; }
+.lg-fr img { pointer-events: auto; cursor: pointer; }   /* tap a friend: it jumps */
 /* placed from the middle, next to the 460px card (user 2026-12-22: "로그인 박스쪽 가운데로" → then "양옆으로 좀더, 창·하단 풀과 겹치지
    않게"): 28px clear of the card on each side, feet on the lawn above the front bushes and stones */
 .lg-fr .bobo { right: calc(50% + 258px); bottom: 10%; animation: sway2 4s ease-in-out infinite; }

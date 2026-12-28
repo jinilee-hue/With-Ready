@@ -403,7 +403,7 @@
 .ws-toast svg { width: 17px; height: 17px; }
 .w-hero { position: absolute; z-index: 5; width: 0; height: 0; pointer-events: none; }
 .w-hero .hb { position: absolute; left: -62px; bottom: 0; width: 124px; transform-origin: 50% 100%; }
-.w-hero img { display: block; width: 100%; filter: drop-shadow(0 12px 10px rgba(30, 40, 70, .28)); animation: wbreathe 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.w-hero img { pointer-events: auto; cursor: pointer; display: block; width: 100%; filter: drop-shadow(0 12px 10px rgba(30, 40, 70, .28)); animation: wbreathe 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
 .w-hero.flip img { scale: -1 1; }
 .w-hero.hide { opacity: 0; }
 @keyframes wbob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
@@ -465,7 +465,7 @@
 .mscene.open .mo:not(.on) { opacity: .82; }
 /* Bobo (pointing) and Nunu (reading) stand on the snow just past the row's ends, a step behind the menus; they sway and hop when a
    menu opens */
-.mf { position: absolute; z-index: -1; bottom: calc(var(--mh) * .1 + 24px); height: calc(var(--mh) * .74); width: auto; pointer-events: none; transform-origin: 50% 100%;
+.mf { position: absolute; z-index: -1; bottom: calc(var(--mh) * .1 + 24px); height: calc(var(--mh) * .74); width: auto; pointer-events: auto; cursor: pointer; transform-origin: 50% 100%;
   filter: drop-shadow(0 14px 12px rgba(30, 50, 90, .28)); -webkit-user-drag: none; transition: opacity .45s, translate .6s cubic-bezier(.2, .9, .25, 1);
   animation: sway2 4.2s ease-in-out infinite; }
 .mf.bobo { right: 100%; margin-right: calc(var(--mh) * -.13); } .mf.nunu { left: 100%; margin-left: calc(var(--mh) * -.09); animation-duration: 4.8s; animation-delay: -1.5s; }
