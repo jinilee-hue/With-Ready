@@ -676,6 +676,14 @@ window.WRHome = (() => {
     const d = done(); d[x.url] = Date.now(); put(DONE, d);
     if (first) stampUrl = x.url;
     $('#plT').textContent = x.name; $('#plF').src = x.url; $('#player').hidden = false;
+    // G-Learning: the game fills the whole screen, no black bar with the name and ✕ (user 2026-12-28) — the game's own exit closes it (see hookExit)
+    $('#player').classList.toggle('bare', x.cat === 'game');
+  }
+  // every game's exit on its title calls history.back() (or window.close()) to leave for the page that opened it.
+  // The games live on the same site as this app, so inside the player that call closes the player instead.
+  function hookExit() {
+    if ($('#player').hidden) return;
+    try { const w = $('#plF').contentWindow; if (w.location.href === 'about:blank') return; w.history.back = w.close = () => closePlayer(); } catch (e) { /* another site: Esc still closes */ }
   }
   function closePlayer() { $('#player').hidden = true; $('#plF').src = 'about:blank'; draw(); }
   function stamp(url) {
@@ -720,7 +728,7 @@ window.WRHome = (() => {
       if (view === b.dataset.view) { if (WK === 'winter') closeSheet(); else if (view === 'week' && listOpen) toMap(); return; }   // 주차별 again on a week's screen = back to the map
       if (WK === 'winter') { if (busy) return; sheet = null; }
       view = b.dataset.view; put(VIEW, view); draw(); $('#hBody').scrollTo({ top: 0 }); });
-    $('#plX').onclick = closePlayer;
+    $('#plX').onclick = closePlayer; $('#plF').addEventListener('load', hookExit);
     addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#player').hidden) closePlayer(); else if (sheet) closeSheet(); });
     tvIdx = Math.max(0, ALL.filter(x => x.cat === 'abc').findIndex(x => isOpen(x.w)));
     // the friends on the home scenes come alive a little: Tata on the map (not while he hops or the camera moves), Bobo and Nunu by the menus
