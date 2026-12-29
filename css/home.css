@@ -355,12 +355,14 @@
    look from Pinterest "출석 도장" — ink seals with a double ring, stars and a ribbon, scalloped empty spots, a ribbon title) */
 .attend { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(20, 24, 40, .42); animation: fade .25s; }
 .attend[hidden] { display: none; }
-.at-in { --paper: #fff8ec; outline: none; position: relative; width: min(700px, 100%); display: flex; flex-direction: column; align-items: center; gap: 16px;
-  padding: 0 30px 28px; border-radius: 36px; background: var(--canvas); box-shadow: 0 30px 80px rgba(20, 24, 40, .35), inset 0 -6px 0 var(--chip); animation: rise .5s var(--ease); }
-.at-fr { display: flex; align-items: flex-end; margin-top: -96px; margin-bottom: -40px; position: relative; z-index: 1; }
-.at-fr img { height: 132px; margin: 0 -12px; animation: jump .8s cubic-bezier(.3, .7, .4, 1) calc(var(--i) * .12s) both; }
-/* the title on a ribbon in the week's colour (svg drawn behind the words: arched band, tails behind, folds under) */
-.at-rib { position: relative; z-index: 2; margin: 0 0 -4px; height: 70px; padding: 0 76px 10px; display: grid; place-items: center;
+.at-in { --paper: color-mix(in srgb, var(--acc), #fff 95%); --ink-l: color-mix(in srgb, var(--acc), #8a8fa3 55%); outline: none; position: relative; width: min(700px, 100%); display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: 56px 30px 40px; border-radius: 36px; background: var(--canvas); box-shadow: 0 30px 80px rgba(20, 24, 40, .35), inset 0 -6px 0 var(--chip); animation: rise .5s var(--ease); }
+.at-fr { position: relative; z-index: 1; height: 144px; margin: -134px 0 -30px; padding-top: 14px; overflow: hidden; display: flex; justify-content: center; }
+/* Nunu shows down to the shirt's hem (72 % of the picture); the cut sits behind the ribbon; she pops up from behind it */
+.at-fr img { flex: none; height: 180px; animation: atpeek .65s cubic-bezier(.3, 1.45, .5, 1) .12s both; }
+@keyframes atpeek { from { transform: translateY(100%); } }
+/* the title on a ribbon in the app's purple (svg drawn behind the words: arched band, tails behind, folds under) */
+.at-rib { --c: var(--acc); position: relative; z-index: 2; margin: 0 0 -56px; height: 70px; padding: 0 76px 10px; display: grid; place-items: center;
   font: 400 29px/1 'Jua', var(--ko); color: #fff; text-shadow: 0 2px 0 color-mix(in srgb, var(--c), #000 38%); white-space: nowrap; }
 .at-rib svg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 0 color-mix(in srgb, var(--c), #000 30%)); }
 .at-rib .rb-tail { fill: color-mix(in srgb, var(--c), #000 16%); }
@@ -368,24 +370,20 @@
 .at-rib .rb-hi { stroke: rgba(255, 255, 255, .45); stroke-width: 3; stroke-linecap: round; }
 .at-rib .rb-lo { stroke: color-mix(in srgb, var(--c), #000 22%); stroke-width: 3; }
 .at-rib span { position: relative; top: -1px; }
-/* the stamp card: cream paper, a dashed inner edge, two binder rings */
-.at-card { position: relative; width: 100%; padding: 30px 18px 16px; border-radius: 24px; background: var(--paper);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--paper), #c9a06a 30%), inset 0 0 0 9px var(--paper), inset 0 0 0 11px color-mix(in srgb, var(--paper), #c9a06a 22%); }
-.at-card::after { content: ''; position: absolute; inset: 9px; border-radius: 16px; border: 2px dashed color-mix(in srgb, var(--paper), #c9a06a 34%); pointer-events: none; }
-.at-ring2 { position: absolute; top: -10px; width: 14px; height: 28px; border-radius: 8px; background: linear-gradient(90deg, #b9bdc8, #f3f4f7 45%, #a7abb8); box-shadow: 0 2px 2px rgba(20, 24, 40, .2); }
-.at-ring2.l { left: 9%; } .at-ring2.r { right: 9%; }   /* out beyond the ribbon's tails */
-.at-cnt { position: absolute; top: 12px; right: 18px; font: 700 13px/1 'Fredoka', var(--font); color: #b48a55; letter-spacing: .04em; }
-.at-cnt b { font-size: 17px; color: var(--c); }
+/* the stamp card: pale lavender paper with a dashed inner edge (no yellow/cream — user 2026-12-29) */
+.at-card { position: relative; width: 100%; padding: 64px 18px 30px; border-radius: 24px; background: var(--paper);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--paper), var(--ink-l) 26%), inset 0 0 0 9px var(--paper), inset 0 0 0 11px color-mix(in srgb, var(--paper), var(--ink-l) 18%); }
+.at-card::after { content: ''; position: absolute; inset: 9px; border-radius: 16px; border: 2px dashed color-mix(in srgb, var(--paper), var(--ink-l) 30%); pointer-events: none; }
 .at-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
 .at-st { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
 .at-slot { position: relative; width: 100%; max-width: 78px; aspect-ratio: 1; }
 .at-slot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .attend svg { stroke: none; fill: none; stroke-width: 0; } .attend > svg { width: 0; height: 0; }   /* not the line-icon defaults (ready.css svg) */
 .at-st.on .at-spot { display: none; }
-.at-st small { display: flex; flex-wrap: wrap; justify-content: center; row-gap: 2px; font: 600 12px/1.1 var(--ko); color: #b9a58a; white-space: nowrap; letter-spacing: -.02em; }   /* 1/11~1/15, two lines when narrow */
+.at-st small { display: flex; flex-wrap: wrap; justify-content: center; row-gap: 2px; font: 600 12px/1.1 var(--ko); color: color-mix(in srgb, var(--paper), var(--ink-l) 70%); white-space: nowrap; letter-spacing: -.02em; }   /* 1/11~1/15, two lines when narrow */
 /* an empty spot: stamp-edged, dashed, the week's number faint */
-.at-spot path { fill: color-mix(in srgb, var(--paper), #c9a06a 7%); stroke: color-mix(in srgb, var(--paper), #c9a06a 40%); stroke-width: 2.2; stroke-dasharray: 5 4; }
-.at-spot text { font: 700 30px 'Fredoka', var(--font); fill: color-mix(in srgb, var(--paper), #c9a06a 45%); }
+.at-spot path { fill: color-mix(in srgb, var(--paper), var(--ink-l) 6%); stroke: color-mix(in srgb, var(--paper), var(--ink-l) 36%); stroke-width: 2.2; stroke-dasharray: 5 4; }
+.at-spot text { font: 700 30px 'Fredoka', var(--font); fill: color-mix(in srgb, var(--paper), var(--ink-l) 40%); }
 .at-st.miss .at-spot path { stroke-dasharray: none; }
 /* the ink seal */
 .at-seal { color: var(--c); transform: rotate(var(--t)); mix-blend-mode: multiply; }
@@ -413,7 +411,7 @@
 .at-line { position: absolute; z-index: 3; height: 5px; margin-top: -2.5px; border-radius: 3px; background: var(--c); transform-origin: 0 50%; pointer-events: none; }
 .at-bang { position: absolute; z-index: 6; pointer-events: none; font: 400 32px/1 'Jua', var(--ko); color: var(--c); white-space: nowrap;
   -webkit-text-stroke: 7px #fff; paint-order: stroke fill; text-shadow: 0 3px 0 rgba(20, 24, 40, .14); }
-.at-next { margin: 0; font: 600 18px/1.4 var(--ko); color: var(--ink2); text-align: center; }
+.at-next { margin: 20px 0 10px; font: 600 18px/1.4 var(--ko); color: var(--ink2); text-align: center; }
 .at-next b { color: var(--ink); font-weight: 800; }
 .at-btns { display: flex; gap: 12px; width: 100%; justify-content: center; }
 .at-btns button { height: 58px; padding: 0 28px; border-radius: 99px; white-space: nowrap; font: 400 21px/1 'Jua', var(--ko); transition: transform .15s, background .2s; }
@@ -644,10 +642,13 @@
   .tv-cap b { font-size: 22px; }
   .ch-th { width: 74px; } .ch-n { width: 34px; font-size: 11px; }
     .cheer .ch-in { padding: 0 30px 24px; } .ch-fr img { height: 110px; } .ch-fr { margin-top: -70px; }
-    .at-in { padding: 0 14px 20px; gap: 12px; } .at-fr img { height: 100px; } .at-fr { margin-top: -70px; margin-bottom: -30px; }
-    .at-rib { height: 56px; padding: 0 54px 8px; font-size: 21px; } .at-ring2 { display: none; }   /* no room for the rings beside the ribbon */
-    .at-card { padding: 26px 10px 12px; } .at-row { gap: 3px; } .at-st small { font-size: 10px; flex-direction: column; align-items: center; } /* always two lines */ .at-cnt { top: 10px; right: 14px; font-size: 11px; } .at-cnt b { font-size: 14px; }
-    .at-next { font-size: 15px; } .at-btns button { flex: 1 1 auto; height: 52px; padding: 0 12px; font-size: 16px; } .at-bang { font-size: 24px; }
+    .at-in { padding: 40px 14px 28px; gap: 12px; } .at-fr { height: 113px; padding-top: 12px; margin: -98px 0 -24px; } .at-fr img { height: 140px; }
+    .at-rib { height: 56px; padding: 0 54px 8px; font-size: 21px; }
+    .at-rib { margin-bottom: -44px; } .at-card { padding: 52px 12px 24px; }
+    /* phones: 4 + 3 in two rows, the short row centred (user 2026-12-29: 7 in a row is too many) — the stamps grow, the dates fit one line */
+    .at-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 8px; } .at-st { flex: 0 0 calc(25% - 6px); } .at-slot { max-width: 68px; }
+    .at-st small { font-size: 11px; }
+    .at-next { font-size: 15px; margin: 12px 0 6px; } .at-btns button { flex: 1 1 auto; height: 52px; padding: 0 12px; font-size: 16px; } .at-bang { font-size: 24px; }
 }
 @media (max-height: 520px) {                 /* phones landscape */
   .home.winter .seg button { height: 42px; min-width: 118px; font-size: 18px; padding: 0 14px; } .home.winter .seg button svg { width: 20px; height: 20px; }
@@ -674,8 +675,8 @@
   .rail .card, .secs.wt .rail .card { width: 210px; }
   .tv { max-width: 520px; }
   .cheer .ch-in { padding: 0 30px 18px; } .ch-fr img { height: 100px; } .ch-fr { margin-top: -60px; } .cheer .ch-in > b { font-size: 30px; }
-  .at-in { gap: 8px; padding: 0 22px 14px; } .at-fr img { height: 84px; } .at-fr { margin-top: -54px; margin-bottom: -26px; }
-  .at-rib { height: 50px; padding: 0 56px 7px; font-size: 20px; } .at-card { padding: 22px 14px 10px; } .at-slot { max-width: 56px; } .at-btns button { height: 46px; font-size: 17px; } .at-next { font-size: 15px; }
+  .at-in { gap: 8px; padding: 20px 22px 16px; } .at-fr { height: 82px; padding-top: 10px; margin: -64px 0 -18px; } .at-fr img { height: 100px; } .at-next { margin: 6px 0 2px; }
+  .at-rib { height: 50px; padding: 0 56px 7px; font-size: 20px; margin-bottom: -37px; } .at-card { padding: 40px 14px 14px; } .at-slot { max-width: 56px; } .at-btns button { height: 46px; font-size: 17px; } .at-next { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .at-fr img, .at-seal, .at-spot path, .at-in,

@@ -753,11 +753,10 @@ window.WRHome = (() => {
       return `<li class="at-st ${k}" style="--c:${WEEKC[w.n - 1]};--t:${TILT[w.n - 1]}deg;--k:${k === 'on' ? k0++ : 0}"><span class="at-slot">${spot(w.n)}${k === 'on' || k === 'now' ? seal(w.n) : ''}</span><small>${w.label.split(' – ').map((d, i) => `<span>${i ? '~' : ''}${d}</span>`).join('')}</small></li>`; };   // the week's span, not one day (user 2026-12-29)
     const count = D.weeks.filter(w => a[w.n] || w.n === cur).length;
     el.innerHTML = `${GRAIN}<div class="at-in" role="dialog" aria-modal="true" aria-labelledby="atT" tabindex="-1" style="--c:${WEEKC[cur - 1]}">
-        <div class="at-fr">${FRIENDS.map((f, i) => `<img src="assets/img/chars/${f}-jump.webp" alt="" style="--i:${i}">`).join('')}</div>
+        <div class="at-fr"><img src="assets/img/chars/nunu-jump.webp" alt=""></div>
         <h2 class="at-rib" id="atT">${RIBBON}<span>Week ${cur} 출석 도장</span></h2>
-        <div class="at-card"><i class="at-ring2 l"></i><i class="at-ring2 r"></i>
-          <ol class="at-row" aria-label="7주 출석, ${count}주 출석">${D.weeks.map(st).join('')}</ol>
-          <span class="at-cnt"><b>${count}</b> / ${D.weeks.length}</span></div>
+        <div class="at-card">
+          <ol class="at-row" aria-label="7주 출석, ${count}주 출석">${D.weeks.map(st).join('')}</ol></div>
         <p class="at-next">${nx ? `다음 주 월요일 <b>${nx.open}</b>에 <b style="color:${WEEKC[nx.n - 1]}">Week ${nx.n}</b>가 열려요` : '입학하면 교실에서 또 만나요'}</p>
         <div class="at-btns"><button class="at-stay" id="atStay">더 놀래요</button><button class="at-go" id="atGo">${nx ? '다음 주에 또 올게요' : '안녕!'}</button></div>
       </div>`;
