@@ -39,7 +39,7 @@
   // the game levels (user 2026-11-22: "계속 쪼개지는 퍼즐 갯수가 늘어난다"): more pieces each step — add a row to go further
   // (5x4 on a 1024 x 768 screen: a piece's body is 94 x 98 px on the board; the tray shows every cut's pieces ~100 px wide)
   const LEVELS = [{ cols: 2, rows: 2 }, { cols: 3, rows: 2 }, { cols: 3, rows: 3 }, { cols: 4, rows: 3 }, { cols: 4, rows: 4 }, { cols: 5, rows: 4 }];
-  const PER = 3;                                                      // pictures in one game
+  const PER = 1;   // pictures in one game — With Ready: one picture a round (PIVOT curriculum "하루 그림 1장", user 2026-12-29; was 3)
   const FAST = Q.has('fast');
   const PH = Object.fromEntries([...ALLW.values()].map(w => [w.w, w.ph]));   // expected phonemes (pack + server G2P)
   const fake = [];                                                    // ?fake=1 (QA): verdicts instead of the mic

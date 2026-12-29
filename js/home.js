@@ -25,6 +25,12 @@ window.WRHome = (() => {
   const FRIENDS = ['bobo', 'tata', 'nunu'];
   D.weeks.forEach(w => w.items.forEach((x, i) => { x.w = w.n; x.peek = FRIENDS[(CATS.findIndex(c => c.k === x.cat) + i) % 3]; }));
   const ALL = D.weeks.flatMap(w => w.items);
+  // 주차별 = the week's cards in the curriculum's order (w.plan, tools/build_data.mjs — the week opens all at once, no days in the UI):
+  // every real card there belongs to that week (its lock); a "soon" card only holds the place until the content comes
+  // (user 2026-12-29: "콘텐츠는 추후에 … 자리만 잡아줘", "콘텐츠 순서만 맞춰")
+  D.weeks.forEach(w => (w.plan || []).forEach((x, i) => { x.w = w.n; x.peek = FRIENDS[i % 3]; }));
+  const planOf = w => (w.plan || []).filter(x => !x.soon);
+  const BYURL = new Map([...ALL, ...D.weeks.flatMap(planOf)].map(x => [x.url, x]));
   const q = new URLSearchParams(location.search);
   const WK = ['tiles', 'box', 'road', 'winter'].includes(q.get('wk')) ? q.get('wk') : 'winter';   // 주차별 = the winter village (user 2026-12-24); ?wk=box|road|tiles keep the others
   const MAP = WK !== 'tiles';
@@ -54,7 +60,7 @@ window.WRHome = (() => {
   const unboxed = n => n < cur || !!opened()[n];
   // ?demo on a fresh browser: the weeks before this one already (mostly) watched, so the stickers show
   if (q.has('demo') && !Object.keys(done()).length) {
-    const d = {}; D.weeks.filter(w => w.n < cur).forEach(w => w.items.forEach((x, i) => { if (w.n < cur - 1 || i % 3 !== 2) d[x.url] = 1; })); put(DONE, d);
+    const d = {}; D.weeks.filter(w => w.n < cur).forEach(w => [...w.items, ...planOf(w)].forEach((x, i) => { if (w.n < cur - 1 || i % 3 !== 2) d[x.url] = 1; })); put(DONE, d);
   }
   // the demo weeks (DEMO_WEEK, or ?demo): the child came to every week before this one, so those stamps are already on the card
   // however you come in (user 2026-12-29: "2주차까지 도장 찍혀있고 … 3주차 들어갔다가 나오면 … 3주 출석체크")
@@ -67,7 +73,8 @@ window.WRHome = (() => {
 
   // ---------------------------------------------------------------- pieces
   // what was watched / played gets a check badge (user 2026-12-22 — it was the friend's face stamped on the card)
-  const sticker = () => `<span class="seen-b" title="봤어요"><i>${IC.check}</i></span>`;   // the check only — no words (user 2026-12-22); a status mark, kept flat (user 2026-12-29)
+  const sticker = () => WK === 'winter'   // the check only — no words (user 2026-12-22); winter: the 3D check, one style with the lock and star (Figma AI 144:2, user 2026-12-29 picked B)
+    ? `<span class="seen-b b3d" title="봤어요"><img src="assets/img/winter/ic-check.webp?v=1" alt="" draggable="false"></span>` : `<span class="seen-b" title="봤어요"><i>${IC.check}</i></span>`;
   // i = place in its row: earlier cards sit on top, so the friend leaning out of a card's right edge isn't covered by the next card
   // (user 2026-12-22: the hands were cut)
   // Letter Song cards (user 2026-12-22, 1안): the letter itself as a character (Figma AI 132:2–132:11, cut by letters/cut_letters.py into
@@ -94,10 +101,16 @@ window.WRHome = (() => {
         <div class="ctext"><small>${esc(x.sub)}</small><b>${esc(x.name)}</b>
           <div class="meta">${x.cat === 'game' ? IC.game + '<b>Play</b>' : IC.play + '<b>Watch</b>'}</div></div></div></button>`;
   };
+  // a place held for content still to come: same card, pale, dashed, the kind's icon and "준비 중" — not a button
+  const SOON = { abc: [CAT.abc.c, CAT.abc.ic], letter: [CAT.letter.c, CAT.letter.ic], game: [CAT.game.c, CAT.game.ic], review: ['var(--k-teal)', IC.check] };
+  const soonCard = (x, i = 0) => { const [c, ic] = SOON[x.cat] || SOON.review;
+    return `<div class="card soon" style="z-index:${200 - i}" role="img" aria-label="${esc(x.name)} ${esc(x.sub)} 준비 중">
+      <div class="face issoon" style="--c:${c};--fs:${fsOf(x.name)}"><span class="soon-ic">${ic}</span><span class="soon-tag">준비 중</span>
+        <div class="ctext"><small>${esc(x.sub)}</small><b>${esc(x.name)}</b></div></div></div>`; };
   const letters = (w, sm) => `<span class="wls${sm ? ' sm' : ''}">${w.letters.map(l => `<i>${l}</i>`).join('')}</span>`;
   const when = w => isOpen(w.n) ? IC.cal + w.label : IC.lock + w.open + ' 오픈';
   const pct = w => Math.round(w.items.filter(seen).length / w.items.length * 100);
-  const weekDone = w => w.items.every(seen);
+  const weekDone = w => (w.plan ? planOf(w) : w.items).every(seen);
   // A's gift boxes are pictures now (Figma AI 131:6, cut into back · front · lid, one per week colour — tools in ~/.cache/agent-scratch/with-ready/box)
   // 2026-12-22: sheet upscaled ×4 (Real-ESRGAN) so the boxes stay sharp next to the 4× Alphabet Land picture. Frame is still 380∶470.
   // Ribbon bounce (week colour on the white bow) pulled back to gray so the boxes sit quieter on Alphabet Land.
@@ -279,15 +292,15 @@ window.WRHome = (() => {
   // ---------------------------------------------------------------- the sheet (winter): a week's or a menu's content rising from the bottom
   function sheetHTML() {
     const s = sheet;
-    const head = (c, t, sub, k, items, lts = '') => `<div class="sh-grab" aria-hidden="true"></div><div class="sh-top" style="--c:${c}"><div class="sh-tt"><h2>${t}</h2><span class="sh-sub">${sub}</span></div>${lts}
+    const head = (c, t, sub, k, rail, lts = '') => `<div class="sh-grab" aria-hidden="true"></div><div class="sh-top" style="--c:${c}"><div class="sh-tt"><h2>${t}</h2><span class="sh-sub">${sub}</span></div>${lts}
         ${RNAV}<button class="sh-x" id="shX" aria-label="닫기" title="닫기">${IC.close}</button></div>
-      <div class="rail" id="hRail" data-k="${k}">${items.map(card).join('')}</div>`;
+      <div class="rail" id="hRail" data-k="${k}">${rail}</div>`;
     if (s.kind === 'week') {   // the week's letters as the cute letter characters next to the title (as in the mockup), the dates under it
       const w = D.weeks[s.n - 1], lts = `<span class="sh-lts" aria-label="${w.letters.map(l => l[0]).join(' ')}">${w.letters.map(l => `<img src="assets/img/letters/${l[0].toLowerCase()}.webp" alt="" draggable="false">`).join('')}</span>`;
-      return head(WEEKC[w.n - 1], `Week ${w.n}`, w.label, 'w' + w.n, w.items, lts);
+      return head(WEEKC[w.n - 1], `Week ${w.n}`, w.label, 'w' + w.n, (w.plan || w.items).map((x, i) => x.soon ? soonCard(x, i) : card(x, i)).join(''), lts);
     }
     const c = CAT[s.k], items = menuItems(s.k);
-    return head(c.c, c.name, `${items.length}개`, s.k, items);
+    return head(c.c, c.name, `${items.length}개`, s.k, items.map(card).join(''));
   }
   const sheetKey = () => sheet ? (sheet.kind === 'week' ? 'w' + sheet.n : sheet.k) : '';
   function closeSheet() {
@@ -575,7 +588,7 @@ window.WRHome = (() => {
     }
     $$('#hSecs .card, #hSecs .lb, #hSecs .tv-play').forEach(b => b.onclick = () => {
       if (b.classList.contains('lock')) { shake(b); return; }
-      const x = ALL.find(i => i.url === b.dataset.url); if (x) play(x);
+      const x = BYURL.get(b.dataset.url); if (x) play(x);
     });
     $$('#hSecs .ch').forEach(b => b.onclick = () => {   // a channel: first tap tunes the TV, a tap on the tuned channel plays it
       if (b.classList.contains('lock')) { shake(b); return; }
@@ -703,7 +716,7 @@ window.WRHome = (() => {
     el.classList.add('stamping'); st.classList.add('stamp');
     setTimeout(() => { el.classList.remove('stamping'); st.classList.remove('stamp'); }, 900);
     setTimeout(() => confetti(st, 8), 260);
-    const x = ALL.find(i => i.url === url), w = D.weeks[x.w - 1], c = get(CHEERED, {});
+    const x = BYURL.get(url), w = D.weeks[(sheet && sheet.kind === 'week' ? sheet.n : x.w) - 1], c = get(CHEERED, {});
     const box = $(`#hPick [data-w="${w.n}"]`); if (box) { box.classList.add('got'); setTimeout(() => box.classList.remove('got'), 700); }
     if (weekDone(w) && !c[w.n]) { c[w.n] = true; put(CHEERED, c); setTimeout(() => cheer(w), 900); }
   }

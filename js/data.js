@@ -105,6 +105,69 @@ window.WR_DATA = {
      "url": "games/croco/?week=1&lesson=1",
      "thumb": "6f92ab943476.webp"
     }
+   ],
+   "plan": [
+    {
+     "cat": "abc",
+     "name": "Space",
+     "sub": "Alphabet Song",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/34c7adc59daec245a1dccd7fbe61677c/index.html",
+     "thumb": "91844f9170ca.webp"
+    },
+    {
+     "cat": "letter",
+     "name": "Aa",
+     "sub": "apple",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/80a14248065a7a5155266082b62db57a/index.html",
+     "thumb": "70b86594826c.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Picture Reveal",
+     "sub": "Picture Game",
+     "soon": true
+    },
+    {
+     "cat": "review",
+     "name": "Quick Review",
+     "sub": "Picture Match",
+     "soon": true
+    },
+    {
+     "cat": "letter",
+     "name": "Bb",
+     "sub": "ball",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/83de1ad95b7c4d7357ef9d5def57565b/index.html",
+     "thumb": "248c8aec380a.webp"
+    },
+    {
+     "cat": "letter",
+     "name": "Cc",
+     "sub": "cat",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/329ddc37ff01988253e0103faa399969/index.html",
+     "thumb": "f04646260d02.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Phonics Puzzle",
+     "sub": "POLY Game",
+     "url": "games/puzzle/?week=1&lesson=1",
+     "thumb": "48c8c971cc0b.webp"
+    },
+    {
+     "cat": "letter",
+     "name": "Dd",
+     "sub": "dog",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/98dae019c7bf9c7be3f6a96f18273bcc/index.html",
+     "thumb": "ef6d9788329c.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Croco Phonics",
+     "sub": "POLY Game",
+     "url": "games/croco/?week=1&lesson=1",
+     "thumb": "6f92ab943476.webp"
+    }
    ]
   },
   {
@@ -202,6 +265,66 @@ window.WR_DATA = {
      "sub": "POLY Game",
      "url": "games/toy-catch/?week=2",
      "thumb": "996aded9a9d1.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Eye Catch",
+     "sub": "POLY Game",
+     "url": "games/eye-catch/?week=2&lesson=2",
+     "thumb": "555f48dac0a0.webp"
+    }
+   ],
+   "plan": [
+    {
+     "cat": "abc",
+     "name": "Train",
+     "sub": "Alphabet Song",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/d3213a484ccc0340e7d74eac480386bb/index.html",
+     "thumb": "070d4c5c076b.webp"
+    },
+    {
+     "cat": "letter",
+     "name": "Ee",
+     "sub": "New Letter Chant",
+     "soon": true
+    },
+    {
+     "cat": "game",
+     "name": "Phonics Puzzle",
+     "sub": "POLY Game",
+     "url": "games/puzzle/?week=2&lesson=2",
+     "thumb": "48c8c971cc0b.webp"
+    },
+    {
+     "cat": "review",
+     "name": "Quick Review",
+     "sub": "Picture Match",
+     "soon": true
+    },
+    {
+     "cat": "letter",
+     "name": "Ff",
+     "sub": "New Letter Chant",
+     "soon": true
+    },
+    {
+     "cat": "letter",
+     "name": "Gg",
+     "sub": "New Letter Chant",
+     "soon": true
+    },
+    {
+     "cat": "game",
+     "name": "Toy Catch",
+     "sub": "POLY Game",
+     "url": "games/toy-catch/?week=2",
+     "thumb": "996aded9a9d1.webp"
+    },
+    {
+     "cat": "letter",
+     "name": "Hh",
+     "sub": "New Letter Chant",
+     "soon": true
     },
     {
      "cat": "game",
@@ -308,6 +431,69 @@ window.WR_DATA = {
      "url": "games/croco/?week=3&lesson=3",
      "thumb": "6f92ab943476.webp"
     }
+   ],
+   "plan": [
+    {
+     "cat": "abc",
+     "name": "Space",
+     "sub": "Alphabet Song",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/34c7adc59daec245a1dccd7fbe61677c/index.html",
+     "thumb": "91844f9170ca.webp"
+    },
+    {
+     "cat": "letter",
+     "name": "Ii",
+     "sub": "inch",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/8b33f728c738733e798854b8bf741a4e/index.html",
+     "thumb": "080ac01a6879.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Toy Catch",
+     "sub": "POLY Game",
+     "url": "games/toy-catch/?week=3",
+     "thumb": "996aded9a9d1.webp"
+    },
+    {
+     "cat": "review",
+     "name": "Quick Review",
+     "sub": "Picture Match",
+     "soon": true
+    },
+    {
+     "cat": "letter",
+     "name": "Jj",
+     "sub": "jump",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/eff4b9b48b43727a1e43e8c256a5aea1/index.html",
+     "thumb": "305bc8c20a35.webp"
+    },
+    {
+     "cat": "letter",
+     "name": "Kk",
+     "sub": "key",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/7f31461322f70b6809a7ebc9ece61db3/index.html",
+     "thumb": "d86a316264ec.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Picture Reveal",
+     "sub": "Picture Game",
+     "soon": true
+    },
+    {
+     "cat": "letter",
+     "name": "Ll",
+     "sub": "lion",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/c7449aa25335fe519be741cc9b3fd5dd/index.html",
+     "thumb": "d7959c738c89.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Croco Phonics",
+     "sub": "POLY Game",
+     "url": "games/croco/?week=3&lesson=3",
+     "thumb": "6f92ab943476.webp"
+    }
    ]
   },
   {
@@ -398,6 +584,65 @@ window.WR_DATA = {
      "sub": "POLY Game",
      "url": "games/puzzle/?week=4&lesson=4",
      "thumb": "48c8c971cc0b.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Eye Catch",
+     "sub": "POLY Game",
+     "url": "games/eye-catch/?week=4&lesson=4",
+     "thumb": "555f48dac0a0.webp"
+    }
+   ],
+   "plan": [
+    {
+     "cat": "abc",
+     "name": "Train",
+     "sub": "Alphabet Song",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/d3213a484ccc0340e7d74eac480386bb/index.html",
+     "thumb": "070d4c5c076b.webp"
+    },
+    {
+     "cat": "letter",
+     "name": "Mm",
+     "sub": "New Letter Chant",
+     "soon": true
+    },
+    {
+     "cat": "game",
+     "name": "Picture Reveal",
+     "sub": "Picture Game",
+     "soon": true
+    },
+    {
+     "cat": "review",
+     "name": "Quick Review",
+     "sub": "Picture Match",
+     "soon": true
+    },
+    {
+     "cat": "letter",
+     "name": "Nn",
+     "sub": "New Letter Chant",
+     "soon": true
+    },
+    {
+     "cat": "letter",
+     "name": "Oo",
+     "sub": "New Letter Chant",
+     "soon": true
+    },
+    {
+     "cat": "game",
+     "name": "Phonics Puzzle",
+     "sub": "POLY Game",
+     "url": "games/puzzle/?week=4&lesson=4",
+     "thumb": "48c8c971cc0b.webp"
+    },
+    {
+     "cat": "letter",
+     "name": "Pp",
+     "sub": "New Letter Chant",
+     "soon": true
     },
     {
      "cat": "game",
@@ -504,6 +749,70 @@ window.WR_DATA = {
      "url": "games/croco/?week=5&lesson=5",
      "thumb": "6f92ab943476.webp"
     }
+   ],
+   "plan": [
+    {
+     "cat": "abc",
+     "name": "Space",
+     "sub": "Alphabet Song",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/34c7adc59daec245a1dccd7fbe61677c/index.html",
+     "thumb": "91844f9170ca.webp"
+    },
+    {
+     "cat": "letter",
+     "name": "Qq",
+     "sub": "queen",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/c311bb2298b7e8cc815db58d381801f3/index.html",
+     "thumb": "485706125e27.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Phonics Puzzle",
+     "sub": "POLY Game",
+     "url": "games/puzzle/?week=5&lesson=5",
+     "thumb": "48c8c971cc0b.webp"
+    },
+    {
+     "cat": "review",
+     "name": "Quick Review",
+     "sub": "Picture Match",
+     "soon": true
+    },
+    {
+     "cat": "letter",
+     "name": "Rr",
+     "sub": "red",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/9a8f38e13eb0ed493c7afb7a4ef004a3/index.html",
+     "thumb": "abc02471f14a.webp"
+    },
+    {
+     "cat": "letter",
+     "name": "Ss",
+     "sub": "sun",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/3f1a61ca3ff650c286820c4c88b60668/index.html",
+     "thumb": "6b3d7c3b6a8a.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Toy Catch",
+     "sub": "POLY Game",
+     "url": "games/toy-catch/?week=5",
+     "thumb": "996aded9a9d1.webp"
+    },
+    {
+     "cat": "letter",
+     "name": "Tt",
+     "sub": "turtle",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/85be2a768649ffe4c7d5d81007c1471b/index.html",
+     "thumb": "87d8944b17af.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Croco Phonics",
+     "sub": "POLY Game",
+     "url": "games/croco/?week=5&lesson=5",
+     "thumb": "6f92ab943476.webp"
+    }
    ]
   },
   {
@@ -595,6 +904,65 @@ window.WR_DATA = {
      "url": "games/eye-catch/?week=6&lesson=6",
      "thumb": "555f48dac0a0.webp"
     }
+   ],
+   "plan": [
+    {
+     "cat": "abc",
+     "name": "Train",
+     "sub": "Alphabet Song",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/d3213a484ccc0340e7d74eac480386bb/index.html",
+     "thumb": "070d4c5c076b.webp"
+    },
+    {
+     "cat": "letter",
+     "name": "Uu",
+     "sub": "New Letter Chant",
+     "soon": true
+    },
+    {
+     "cat": "game",
+     "name": "Toy Catch",
+     "sub": "POLY Game",
+     "url": "games/toy-catch/?week=6",
+     "thumb": "996aded9a9d1.webp"
+    },
+    {
+     "cat": "review",
+     "name": "Quick Review",
+     "sub": "Picture Match",
+     "soon": true
+    },
+    {
+     "cat": "letter",
+     "name": "Vv",
+     "sub": "New Letter Chant",
+     "soon": true
+    },
+    {
+     "cat": "letter",
+     "name": "Ww",
+     "sub": "New Letter Chant",
+     "soon": true
+    },
+    {
+     "cat": "game",
+     "name": "Picture Reveal",
+     "sub": "Picture Game",
+     "soon": true
+    },
+    {
+     "cat": "letter",
+     "name": "Xx",
+     "sub": "New Letter Chant",
+     "soon": true
+    },
+    {
+     "cat": "game",
+     "name": "Eye Catch",
+     "sub": "POLY Game",
+     "url": "games/eye-catch/?week=6&lesson=6",
+     "thumb": "555f48dac0a0.webp"
+    }
    ]
   },
   {
@@ -655,6 +1023,73 @@ window.WR_DATA = {
      "sub": "POLY Game",
      "url": "games/puzzle/?week=7&lesson=7",
      "thumb": "48c8c971cc0b.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Croco Phonics",
+     "sub": "POLY Game",
+     "url": "games/croco/?week=7&lesson=7",
+     "thumb": "6f92ab943476.webp"
+    }
+   ],
+   "plan": [
+    {
+     "cat": "abc",
+     "name": "Space",
+     "sub": "Alphabet Song",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/34c7adc59daec245a1dccd7fbe61677c/index.html",
+     "thumb": "91844f9170ca.webp"
+    },
+    {
+     "cat": "letter",
+     "name": "Yy",
+     "sub": "yellow",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/b0bc200835500d9ad4e46997296f0f8f/index.html",
+     "thumb": "e7cc8e983963.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Picture Reveal",
+     "sub": "Picture Game",
+     "soon": true
+    },
+    {
+     "cat": "review",
+     "name": "Quick Review",
+     "sub": "Picture Match",
+     "soon": true
+    },
+    {
+     "cat": "letter",
+     "name": "Zz",
+     "sub": "zebra",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/fe111fb27b7602882a7c1ff1410e2063/index.html",
+     "thumb": "5d7894d0ed87.webp"
+    },
+    {
+     "cat": "letter",
+     "name": "Aa~Mm",
+     "sub": "Letter Chant 이어 보기",
+     "soon": true
+    },
+    {
+     "cat": "game",
+     "name": "Phonics Puzzle",
+     "sub": "POLY Game",
+     "url": "games/puzzle/?week=7&lesson=7",
+     "thumb": "48c8c971cc0b.webp"
+    },
+    {
+     "cat": "letter",
+     "name": "Nn~Zz",
+     "sub": "Letter Chant 이어 보기",
+     "soon": true
+    },
+    {
+     "cat": "letter",
+     "name": "골라 보기",
+     "sub": "좋아하는 Letter Chant",
+     "soon": true
     },
     {
      "cat": "game",
