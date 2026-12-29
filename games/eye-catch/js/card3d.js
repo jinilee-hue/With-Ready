@@ -128,7 +128,11 @@
   // Upright cards (levels 1–3): rows of equal boxes s across on the 6-picture rule — rows s+0.03 apart, columns s+0.06 (a
   // pair s+0.08), box corners inside r 0.97 — each count as big as that rule allows (a search over the row patterns):
   // 4 = 2-2 (0.65), 5 = 3-2 / 2-3 (0.55), 6 = 2-3-1 / 1-3-2 (0.50: rows 0.53 apart, middle row at ±0.56, pairs at ±0.29)
+  // 3 = 1-2 / 2-1 (0.72) — With Ready: three pictures a card (PIVOT curriculum, user 2026-12-29)
   const ROWS = {
+    3: { s: 0.72, v: [
+      [[0, -0.53], [-0.395, 0.23], [0.395, 0.23]],
+      [[-0.395, -0.23], [0.395, -0.23], [0, 0.53]]] },
     4: { s: 0.65, v: [[[-0.355, -0.34], [0.355, -0.34], [-0.355, 0.34], [0.355, 0.34]]] },
     5: { s: 0.55, v: [
       [[-0.61, -0.1], [0, -0.1], [0.61, -0.1], [-0.315, 0.48], [0.315, 0.48]],

@@ -32,7 +32,11 @@
   const SPARE = 10;                                // cards a lost card can add to the deck (one more round each), at most
   // the levels, easy to hard by steps (user 2026-11-22): per = pictures on a card, turn = the most a picture is turned
   // (degrees; else upright rows), mix = pictures in different sizes, idle = seconds before nobody's answer shows (42)
+  // With Ready (PIVOT curriculum, user 2026-12-29): ONE level — three pictures on a card, always (no level-up to more)
   const LEVELS = [
+    { per: 3 },                                    // 1: 3 pictures, rows 1-2 / 2-1
+  ];
+  const LEVELS_FPRK = [                            // the original six, kept for reference
     { per: 4 },                                    // 1: 4 pictures, rows 2-2
     { per: 5 },                                    // 2: 5, rows 3-2 / 2-3
     { per: 6 },                                    // 3: 6, rows 2-3-1 / 1-3-2 (the game before levels)
@@ -642,7 +646,9 @@
   async function finish(tok) {
     G.phase = 'result'; clearTimers(); resetBuzzers();
     [G.left, G.right].forEach(c => c && c.alive && c.dispose()); G.left = G.right = null; unhit(); Card3D.hideDeck();   // the won piles stay on the table
-    const [a, b] = G.scores, win = a === b ? -1 : a > b ? 0 : 1;
+    // With Ready (PIVOT curriculum: no score, no race to win — user 2026-12-29 "점수들은 빼"): no counts, stars, winner, crown or level
+    // move on the result; the counts are still kept for the record below
+    const [a, b] = G.scores, win = -1;
     $('#res1').textContent = a; $('#res2').textContent = b;
     // stars 0–3 per player by the cards won: 0 -> 0, 1–2 -> 1, 3–4 -> 2, 5+ -> 3
     const stars = [a, b].map(n => n >= 5 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0);
@@ -650,7 +656,7 @@
     document.querySelectorAll('.res-p').forEach((e, i) => e.classList.toggle('win', i === win));
     // screen words stay English in both languages; EN | 한 switches the voice only (user 2026-11-22: "화면 글자는 모두 영어로")
     const T = ['Player 1 wins!', 'Player 2 wins!', "It's a tie!"];
-    $('#resTitle').textContent = win < 0 ? T[2] : T[win];
+    $('#resTitle').textContent = 'All done!';
     $('#btnAgain span').textContent = 'Play again';
     $('#btnHome2 span').textContent = 'Home';
     // the place for the next game (phonics-kit "공통 규칙: 레벨"): the two players together won 7+ cards -> one level up, after
@@ -658,7 +664,7 @@
     // -> one level down (never below 1, never back to an earlier lesson); else the same again. "LEVEL UP!" with the new
     // level / "NEXT LESSON!" with the new lesson on the medal
     const was = G.lv, wasL = G.lesson;
-    if (!G.offPlace) {
+    if (false && !G.offPlace) {   // With Ready: the week's link sets the lesson; the place never moves
       if (a + b >= GOOD) {
         LV.poor = 0;
         if (was < LEVELS.length) LV.level = was + 1;
@@ -688,9 +694,7 @@
       if (window.PhonicsProgress && (LV.level !== was || LV.lesson !== wasL)) PhonicsProgress.setLevel('eye-catch', LV.level);   // the next START plays it
     } catch (e) { console.warn('progress', e); }
     await wait(600); if (!alive(tok)) return;
-    await S.say(win < 0 ? 't:draw' : win ? 't:win2' : 't:win1'); if (!alive(tok)) return;
-    await wait(500);
-    S.say('t:playagain');
+    S.say('t:playagain');   // With Ready: no "Player one wins" / "It's a tie"
   }
 
   // ── CHARACTERS (title): the cards won are spent on player faces (user 2026-11-22: "획득한 카드를 쓸곳이 없는데 보상이라

@@ -656,3 +656,8 @@ img { -webkit-user-drag: none; user-select: none; }
   .rotate-hint p { margin: 0; font: 800 22px / 1.2 var(--font); letter-spacing: .02em; }
 }
 @keyframes rhTurn { 0%, 15% { transform: rotate(0); } 55%, 85% { transform: rotate(90deg); } 100% { transform: rotate(0); } }
+
+/* ===== With Ready (PIVOT curriculum, user 2026-12-29: "점수들은 빼"): no scores anywhere — not on the players' plates,
+   not on the result (no card counts, stars, LEVEL UP / NEXT LESSON). The result says only "All done!" ===== */
+.plate .tally { display: none !important; }
+.res-count, .res-stars, #resLevel { display: none !important; }
