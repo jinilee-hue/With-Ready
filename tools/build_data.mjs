@@ -56,7 +56,10 @@ const game = (name, w) => item('game', C.games.find(g => g.label === name), name
   `games/${GAMES[name]}/?week=${w}` + (LESSON.has(name) ? `&lesson=${w}` : ''));
 const polyGames = PLAY.map((list, w) => list.map(name => game(name, w + 1)));
 
-const parts = { letter: split(letters), abc: split(abc).map((a, w) => [...a, ...split(dance)[w]]), chant: split(chants), game: polyGames };
+// the week's letters = the curriculum's (deck slide 8, user 2026-12-29): four a week, W7 only Yy Zz (then the A–Z review)
+const LETTER_WEEKS = [4, 4, 4, 4, 4, 4, 2];
+const cut = (list, sizes) => { let k = 0; return sizes.map(n => list.slice(k, k += n)); };
+const parts = { letter: cut(letters, LETTER_WEEKS), abc: split(abc).map((a, w) => [...a, ...split(dance)[w]]), chant: split(chants), game: polyGames };
 const day = (d, n) => { const t = new Date(d + 'T00:00:00'); t.setDate(t.getDate() + n); return t; };
 const md = t => `${t.getMonth() + 1}/${t.getDate()}`;
 const iso = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;   // local date (toISOString would shift a day in KST)

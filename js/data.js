@@ -514,7 +514,8 @@ window.WR_DATA = {
    "letters": [
     "Uu",
     "Vv",
-    "Ww"
+    "Ww",
+    "Xx"
    ],
    "items": [
     {
@@ -574,6 +575,13 @@ window.WR_DATA = {
      "thumb": "bb806790405a.webp"
     },
     {
+     "cat": "letter",
+     "name": "Xx",
+     "sub": "box",
+     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/231df3e0b1bb9f1d1f1559f89f31e88f/index.html",
+     "thumb": "0446a3bacfd1.webp"
+    },
+    {
      "cat": "game",
      "name": "Toy Catch",
      "sub": "POLY Game",
@@ -595,7 +603,6 @@ window.WR_DATA = {
    "label": "2/22 – 2/26",
    "open": "2/22",
    "letters": [
-    "Xx",
     "Yy",
     "Zz"
    ],
@@ -627,13 +634,6 @@ window.WR_DATA = {
      "sub": "Dance with ABC",
      "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/4f4c3f5a8040e8ff8c7844fd5708788c/index.html",
      "thumb": "f205201067a3.webp"
-    },
-    {
-     "cat": "letter",
-     "name": "Xx",
-     "sub": "box",
-     "url": "https://devconstella-content.polarislabs.ai.kr/api/v1/content-files/231df3e0b1bb9f1d1f1559f89f31e88f/index.html",
-     "thumb": "0446a3bacfd1.webp"
     },
     {
      "cat": "letter",
