@@ -1,0 +1,739 @@
+/* Croco Phonics — look follows the user's reference renders (design/intro_ref.png, game_ref.png):
+   pastel playroom with depth-of-field blur, cream picture cards with coloured rims, orange pill buttons,
+   round avatars with white rings, soft clay letters. Sizes use --u (≈1vh, limited by width on narrow screens). */
+
+:root {
+  --u: min(1vh, .62vw);
+  --ink: #6a4426;
+  --ink-soft: #8d6a4b;
+  --orange: #ff8b3a;
+  --cream: #fffaf1;
+  --p1: #59b3ff;
+  --p2: #ffad3a;
+  --font: 'Baloo 2', 'Jua', 'Fredoka', 'Arial Rounded MT Bold', 'Nunito', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe7ee; }
+body { font-family: var(--font); color: var(--ink); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#app { position: fixed; inset: 0; overflow: hidden; }
+/* chomp: one downward thump (no trembling: user didn't want shaking) */
+#app.shake { animation: thump .32s cubic-bezier(.2,.9,.3,1); }
+@keyframes thump { 18% { transform: translateY(1.1vh); } 100% { transform: none; } }
+
+/* ── playroom backdrop: the user's picture (floor line at 70 % of its height) ───────────────────────── */
+.room { position: absolute; inset: 0; overflow: hidden; background: #cfe7ee url(../assets/img/bg.webp) center 56% / cover no-repeat; }
+/* the playroom moves with the croc's camera (user: "게임화면에서 악어가 기울어졌을때 뒤에 배경도 같이 기울어지면 안돼?", then
+   "게임 화면에서 바닥 기울기 더 줘야겠다 각도가 안맞아" and "게임화면에 배경을 너무 늘린거 같은데.."): --tilt 0 at the title's camera
+   (12°) → 1 at the game's (35°), set every frame from the camera (game.js). Into the game the picture pans UP inside its
+   own spare height (--room-slide: no zoom, no stretch — what a camera tilting down does), leans back 4° and zooms from
+   the bottom centre only for what the pan can't do (--room-zoom 1.12…1.3), so the floor line comes up to ~64 % of the
+   screen at every aspect (game.js fitRoom). The 22° tilt before raised it by zooming 1.6× about the floor line: up to 2×
+   magnified at the bottom and the wall stretched 37 % sideways (scratch room_lift.py measures both) */
+.room { transform-origin: 50% 100%; will-change: transform;
+  background-position: center calc(56% - var(--tilt, 0) * var(--room-slide, 0px));
+  transform: perspective(calc(var(--u) * 130)) rotateX(calc(var(--tilt, 0) * 4deg)) scale(calc(1 + var(--tilt, 0) * (var(--room-zoom, 1.12) - 1))); }
+.room i { position: absolute; display: block; }
+.room .mote { left: var(--x); top: var(--y); width: calc(var(--u) * 1.1); height: calc(var(--u) * 1.1); border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 18%, var(--c) 45%); box-shadow: 0 .3vh .8vh rgba(0,0,0,.06);
+  animation: mote 6s ease-in-out infinite var(--d); }
+@keyframes mote { 50% { transform: translate(.6vh, -1.6vh); } }
+
+#croc { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#croc.point { cursor: pointer; }
+#fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+
+/* ── decor: picture cards (title) ─────────────────────────────────────────────────────────── */
+.deco { position: absolute; inset: 0; pointer-events: none; }
+/* on the title the levels' letters go round the croc instead (game.js orbitFrame; user: "동동 떠다지지말고 스펠링은
+   커졌다 작아졌다하면서 돌려줘. 할리갈리 카드처럼", "악어를 기준으로"): .orbit-back sits under the croc's canvas (the croc
+   hides the back half), .orbit-front over it, both under the cards, the logo and START */
+.orbit { position: absolute; inset: 0; z-index: 0; pointer-events: none; transition: opacity .5s; }   /* z-index 0: the letters' own z-index stays inside their layer (else the back ones came out over the croc) */
+#app:not([data-screen="title"]) .orbit, #app.howto .orbit { opacity: 0; }
+.ol { position: absolute; left: 0; top: 0; will-change: transform; }
+/* 19u = a front letter's size (user: "악어 주변에 도는 알파벳 너무 작아 크게 키워줘"; was 9u × 1.4): drawn at its natural size in
+   front and scaled DOWN toward the back (game.js ORBIT.MIN/MAX), so the big ones stay crisp; the clay shadow in em */
+.ol b { display: block; position: relative; font: 800 calc(var(--u) * 19)/1 var(--font); color: transparent; }
+/* the logo's puffy candy letters (user: "인트로 스펠링 로고처럼 좀더 밝은 채도로", then "스펠링의 볼륨감 로고와 같아야해"):
+   baked sprites (tools/make_orbit_letters.py: rounded bevels, darker same-hue edges at the bottom right, gloss streaks
+   up left, a soft shadow) laid exactly over the transparent text: the sprite = the text box + .2em at the sides, .2em
+   on top and .38em below; sized by height only, so it never stretches before the font loads */
+.ol b img { position: absolute; left: 50%; top: -0.2em; height: 1.58em; width: auto; transform: translateX(-50%); pointer-events: none; -webkit-user-drag: none; }
+.ol b.noimg { color: var(--c); }
+
+.fly, .lay { position: absolute; transition: opacity .6s, transform .6s; }
+.fly { top: 36%; --cw: calc(var(--u) * 24); animation: fly 6s ease-in-out infinite; }
+.fly-l { left: max(2vw, calc(50% - var(--u) * 78)); --tilt: -8deg; }
+.fly-r { right: max(2vw, calc(50% - var(--u) * 78)); --tilt: 9deg; animation-delay: -2.6s; }
+@keyframes fly { 0%, 100% { transform: rotate(var(--tilt)) translateY(0); } 50% { transform: rotate(calc(var(--tilt) * .7)) translateY(calc(var(--u) * -1.8)); } }
+.lay { bottom: calc(var(--u) * -3); --cw: calc(var(--u) * 21); opacity: .96; }
+.lay-l { left: 1vw; transform: perspective(calc(var(--u) * 70)) rotateX(58deg) rotateZ(-16deg); }
+.lay-r { right: 1vw; transform: perspective(calc(var(--u) * 70)) rotateX(58deg) rotateZ(14deg); }
+#app:not([data-screen="title"]) .fly, #app:not([data-screen="title"]) .lay { opacity: 0; }
+
+/* ── picture card ─────────────────────────────────────────────────────────────────────────────────── */
+.card { position: relative; width: var(--cw, 24vh); aspect-ratio: .86; background: var(--cream);
+  border-radius: calc(var(--cw) * .1); border: calc(var(--cw) * .036) solid var(--edge, #f6b043);
+  box-shadow: 0 calc(var(--cw) * .045) calc(var(--cw) * .09) rgba(90,60,30,.2), inset 0 calc(var(--cw) * -.025) 0 rgba(170,130,90,.1);
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: calc(var(--cw) * .07) calc(var(--cw) * .07) calc(var(--cw) * .045); }
+.card .pic { min-height: 0; position: relative; }
+.card .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 calc(var(--cw) * .012) calc(var(--cw) * .015) rgba(0,0,0,.12)); }
+/* the word in black, its sound letter (b) in the orange point colour (user: "그림카드에 음가 포인트 컬러 말고 나머지 글씨도
+   검은색으로 해줘"; it was the brown --ink) */
+.card .word { font: 700 calc(var(--cw) * var(--wf, .19))/1.05 var(--font); text-align: center; color: #000; letter-spacing: .01em; white-space: nowrap; }
+.card .word b { color: #f27a1f; font-weight: 800; }
+/* listen again = ONE round speaker button (user: "카드에 다시듣기 버튼 m 빼고 그냥 스피커 버튼만 원버튼으로 넣어줘"; it was a
+   pill with an M circle + the speaker): the pill's orange, spot and height (2em = .24cw, on the target card .17cw), no
+   light band; the word's orange letter still shows the sound */
+.card .snd { position: absolute; left: 50%; bottom: calc(var(--cw) * -.14); transform: translateX(-50%); width: 2em; height: 2em;
+  display: grid; place-items: center; border-radius: 50%; font-size: calc(var(--cw) * .12); background: linear-gradient(#ffad66, #f67b2b);
+  box-shadow: 0 calc(var(--cw) * .03) calc(var(--cw) * .05) rgba(220,100,30,.3); pointer-events: auto; cursor: pointer; }
+.card .snd svg { width: 1.18em; height: 1.18em; fill: #fff; margin-left: .06em; }   /* the waves make the icon's ink sit left of its box */
+.card.has-snd { padding-bottom: calc(var(--cw) * .15); }
+.card.say-m .snd { animation: pillPulse .5s ease-in-out infinite alternate; }
+.card.say-m .word b { animation: ltrPop .5s ease-in-out infinite alternate; }
+/* inline-block only for the word's bold letter (an inline box can't scale). On the circle it replaced display:grid, and
+   the M jumped out of its circle while the sound played (user: "단어 카드에 m이 원 영역을 벗어놨다가 제자리로 돌아오던데") */
+.card.say-m .word b { display: inline-block; }
+.card.say-w .word { animation: wordGlow .9s ease-in-out; }
+@keyframes pillPulse { to { transform: translateX(-50%) scale(1.1); } }
+@keyframes ltrPop { to { transform: scale(1.22) rotate(-4deg); } }
+@keyframes wordGlow { 40% { transform: scale(1.12); color: #e05d12; } }
+
+/* landscape target card (top centre), like the reference prompt card */
+.card.tgt { aspect-ratio: 1.36; grid-template-rows: minmax(0, 1fr) auto; padding: calc(var(--cw) * .045) calc(var(--cw) * .06) calc(var(--cw) * .1); --edge: #f5b54a; }
+.card.tgt .word { font-size: calc(var(--cw) * var(--wf, .13)); }
+/* every drawing the same size on the top card (user: "상단 카드에 이미지 크기 제각각 인거 같은데 크기 통일되게 맞춰줘"): sized
+   by its DRAWN area (tools/card_boxes.py → --bx/--by/--bw/--bh, fractions of the 512×539 canvas), not the canvas with
+   its different empty margins: the same AREA as a square drawing 96 % of the box high (--q = 1/√aspect), so a wide map
+   isn't twice a man, and none is lost in its margins; capped at 96 % of the box's height and width; centred */
+.card.tgt .pic { container-type: size; }
+.card.tgt .pic img.fit { --hc: min(96cqh, 96cqh * var(--q), 96cqw / var(--r));   /* the drawing's height */
+  inset: auto; height: calc(var(--hc) / var(--bh)); width: calc(var(--hc) / var(--bh) * .9499); max-width: none; object-fit: fill;
+  left: calc(50cqw - var(--hc) / var(--bh) * .9499 * (var(--bx) + var(--bw) / 2)); top: calc(50cqh - var(--hc) / var(--bh) * (var(--by) + var(--bh) / 2)); }
+.card.tgt .snd { font-size: calc(var(--cw) * .085); bottom: calc(var(--cw) * -.07); }
+/* the trap word's badge = the game croc's own face with teeth showing (user: "이건 악어얼굴에서 입을 닫았을때 이빨을
+   보여주면"), CHOMPING in a loop (user: "여기 카드 위에 악어는 입을 계속 열었다 닫히는 모션"): an animated WebP that
+   tools/make_bite_badge.py renders from the 3D model. Only the face is drawn, down to the red lip, so no edge is cut
+   (user: "영역에 대한 그림자가 잘려서" — the body under the lip and the side walls used to be cut straight). The eyes stay
+   still and the jaw drops; the box (from the tool's print) keeps the closed face where the still one was. No sway on top
+   of it (it was the still badge's only motion). The white sticker outline and the soft shadow are drawn INTO the frames:
+   a CSS drop-shadow filter on the animated image went stale in Chrome as the jaw moved (user: "턱 움직일때 그림자
+   이상한거") — glow left from an earlier frame with a hard edge. So no filter here. */
+.bite { position: absolute; left: calc(var(--cw) * -.1353); top: calc(var(--cw) * -.0947); width: calc(var(--cw) * .3606); transform-origin: 50.1% 29.7%; }   /* make_bite_badge.py's box (the face with its green chin) */
+.bite img { width: 100%; height: auto; display: block; pointer-events: none; }
+
+/* ── title ────────────────────────────────────────────────────────────────────────────────────────── */
+.title { position: absolute; inset: 0; pointer-events: none; transition: opacity .5s; }
+/* top 4.2u (user: "로고도 지금보다 조금 내려줘"; was 1.2u): closer to the croc, still clear of its head at every size — 5u touched
+   it at 1280×800 (scratch pm/croco_logo.py) */
+.title .logo { position: absolute; left: 50%; top: calc(var(--u) * 4.2); width: min(44vw, calc(var(--u) * 50)); transform: translateX(-50%);
+  filter: drop-shadow(0 calc(var(--u) * 1.2) calc(var(--u) * 1.6) rgba(130,90,150,.25)); animation: logoBob 4.8s ease-in-out 2s infinite; }
+@keyframes logoBob { 50% { transform: translateX(-50%) translateY(calc(var(--u) * -1)) rotate(-1deg); } }
+.start { position: absolute; left: 50%; bottom: calc(var(--u) * 4.5); transform: translateX(-50%); pointer-events: auto;
+  display: flex; align-items: center; gap: calc(var(--u) * 1.4); padding: calc(var(--u) * 1.3) calc(var(--u) * 5.2) calc(var(--u) * 1.7);
+  font: 800 calc(var(--u) * 6.6)/1 var(--font); color: #fff; letter-spacing: .03em; border-radius: 999px;
+  background: linear-gradient(#ffb578, #ff8c3f 55%, #f27428);
+  text-shadow: 0 calc(var(--u) * .35) 0 rgba(185,75,15,.4);
+  /* no light band along the top (user: "버튼 위에 밝은 음영 들어간건 빼줘"): the inset white 0.6u band is gone — here and on .next */
+  box-shadow: inset 0 calc(var(--u) * -1) 0 rgba(195,80,20,.45), 0 calc(var(--u) * 1.4) calc(var(--u) * 2.4) rgba(220,100,30,.38);
+  animation: breathe 2.2s ease-in-out infinite; transition: opacity .3s, scale .3s; }
+.start svg { width: .72em; height: .72em; fill: #fff; filter: drop-shadow(0 calc(var(--u) * .35) 0 rgba(185,75,15,.4)); }
+.start:active { transform: translateX(-50%) scale(.95); }
+@keyframes breathe { 50% { transform: translateX(-50%) scale(1.05); } }
+/* START = Eye Catch's START GAME art (user 2026-12-02: "croco 스타트 버튼도 Eye Catch에 있는거 같이"): as wide as the old
+   pill, a little lower (2.4u) so the taller art stays clear of the front teeth; a light sweeps across it like Eye Catch's */
+.start.start-img { bottom: calc(var(--u) * 2.4); width: calc(var(--u) * 35); aspect-ratio: 1052 / 368; padding: 0; gap: 0; background: none;
+  box-shadow: none; border-radius: 999px; overflow: hidden; }
+.start.start-img img { width: 100%; height: 100%; display: block; pointer-events: none; }
+.start.start-img .shine { position: absolute; top: 10%; bottom: 14%; width: 14%; left: -25%; border-radius: 999px; transform: skewX(-18deg);
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.6), transparent); mix-blend-mode: soft-light; animation: startShine 3.4s ease-in-out 1.4s infinite; }
+@keyframes startShine { 0%, 55% { left: -25%; } 85%, 100% { left: 112%; } }
+#app:not([data-screen="title"]) .title { opacity: 0; }
+#app:not([data-screen="title"]) .title .start { pointer-events: none; }
+/* the level START plays — the saved one when the page opens (continue) — left of START, its middle on START's
+   (game.js placeLevelPick); a tap opens the levels (phonics-kit F1). The in-game level tag's look: a green number,
+   the lesson's letters in the cards' orange, a line chevron. */
+.lvpick { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: calc(var(--u) * 1.1);
+  height: calc(var(--u) * 7.6); padding: 0 calc(var(--u) * 1.5) 0 calc(var(--u) * .8); border-radius: 999px; background: rgba(255,255,255,.94);
+  box-shadow: 0 calc(var(--u) * .9) calc(var(--u) * 1.8) rgba(80,60,120,.22), inset 0 calc(var(--u) * -.45) 0 rgba(150,110,70,.13);
+  font: 800 calc(var(--u) * 4.6)/1 var(--font); color: #f27a1f; transition: opacity .3s, scale .3s; }
+.lvpick .n { display: grid; place-items: center; width: calc(var(--u) * 6); height: calc(var(--u) * 6); border-radius: 50%; padding-top: .08em;
+  font-size: calc(var(--u) * 3.6); color: #fff; background: linear-gradient(#93e38c, #4fbf5a); text-shadow: 0 calc(var(--u) * .2) 0 rgba(25,105,40,.4); }
+.lvpick b { font-weight: 800; padding-top: .06em; }
+.lvpick svg { width: calc(var(--u) * 3.2); height: calc(var(--u) * 3.2); fill: none; stroke: #6a4426; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round;
+  transition: rotate .25s; }
+.lvpick[aria-expanded="true"] svg { rotate: 180deg; }
+.lvpick:active { transform: scale(.95); }
+#app:not([data-screen="title"]) .lvpick, #app.howto .title .lvpick { opacity: 0; scale: .6; pointer-events: none; }
+/* the levels: a panel of letter tiles over the croc, above START (its tail points at the chip); a tap outside closes it.
+   Open = picked by a tap; locked = grey with a lock line icon; the current one has the gold ring of the win chips */
+.lvmenu { position: absolute; inset: 0; z-index: 35; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, visibility 0s .2s; }
+.lvmenu.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .2s; }
+.lm-panel { position: absolute; left: 50%; bottom: calc(var(--u) * 17); translate: -50% 0; display: grid; grid-template-columns: repeat(5, auto);
+  gap: calc(var(--u) * 1.5); padding: calc(var(--u) * 2.2); border-radius: calc(var(--u) * 3.4); background: #fffaf2;
+  box-shadow: 0 calc(var(--u) * 1.2) calc(var(--u) * 3) rgba(60,50,90,.28); transform-origin: 50% 100%; scale: .8; transition: scale .3s cubic-bezier(.2,.9,.3,1.4); }
+.lvmenu.show .lm-panel { scale: 1; }
+.lm-t { position: relative; width: calc(var(--u) * 11); height: calc(var(--u) * 11); display: grid; place-items: center; padding: 0; border-radius: calc(var(--u) * 2.4);
+  background: #fff; border: calc(var(--u) * .7) solid var(--edge); box-shadow: 0 calc(var(--u) * .5) calc(var(--u) * 1) rgba(120,80,40,.18);
+  font: 800 calc(var(--u) * 5)/1 var(--font); color: #f27a1f; }
+.lm-t b { font-weight: 800; padding-top: .08em; }
+.lm-t .n { position: absolute; left: calc(var(--u) * -1.2); top: calc(var(--u) * -1.2); width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); border-radius: 50%;
+  display: grid; place-items: center; padding-top: .08em; font-size: calc(var(--u) * 2.6); color: #fff; background: linear-gradient(#93e38c, #4fbf5a);
+  box-shadow: 0 calc(var(--u) * .3) calc(var(--u) * .6) rgba(25,105,40,.3); }
+.lm-t.cur { box-shadow: 0 0 0 calc(var(--u) * .55) #ffd34d, 0 calc(var(--u) * .5) calc(var(--u) * 1.4) rgba(176,110,20,.4); }
+.lm-t:not(.lock):active { transform: scale(.94); }
+.lm-t.lock { cursor: default; background: #f1ece6; border-color: #d8d0c6; color: #c9bfb4; box-shadow: none; }
+.lm-t.lock .n { background: #c9c0b6; box-shadow: none; }
+.lm-t.lock b { opacity: .45; }
+.lm-t.lock svg { position: absolute; right: calc(var(--u) * .6); bottom: calc(var(--u) * .6); width: calc(var(--u) * 3.6); height: calc(var(--u) * 3.6);
+  fill: none; stroke: #9d9286; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.lm-panel::after { content: ''; position: absolute; bottom: calc(var(--u) * -2); translate: -50% 0;
+  left: clamp(calc(var(--u) * 4.5), calc(var(--tx, 50vw) - 50vw + 50%), calc(100% - var(--u) * 4.5));   /* --tx = the chip's middle (screen px) */
+  border-style: solid; border-width: calc(var(--u) * 2.1) calc(var(--u) * 1.5) 0; border-color: #fffaf2 transparent transparent; }
+
+/* ── CHARACTERS (game.js charsShow): the cards kept are spent on clay kids for the players (Phonics Match's outfits in
+   this game's look): the cream panel, the title on Next Level's green pill over its top edge, the wallet (a card + the
+   number) inside the top right, a tab per player in the players' colours with the kid it plays now, the six kids as the
+   game's round avatars — "1" / "2" = who plays it (the tab's player's one glows), a locked one dimmed with a lock and its
+   price under it (first tap: the price grows with a gold ring); room under the last row */
+.chars { position: absolute; inset: 0; z-index: 45; display: grid; place-items: center; background: rgba(40,60,80,.4);
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, visibility 0s .2s; }
+.chars.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .2s; }
+.chars.show ~ #fx { z-index: 46; }                    /* the unlock's sparkles over the panel */
+.ch-panel { --pw: min(calc(var(--u) * 92), 94vw); --gx: calc(var(--u) * 6); --gy: calc(var(--u) * 6.5);
+  --cs: min(calc(var(--u) * 21), calc((var(--pw) - var(--u) * 8 - 2 * var(--gx)) / 3));
+  position: relative; width: var(--pw); display: grid; justify-items: center; gap: calc(var(--u) * 4);
+  padding: calc(var(--u) * 8.5) calc(var(--u) * 3) calc(var(--u) * 9.5); border-radius: calc(var(--u) * 4); background: #fffaf2;
+  border: calc(var(--u) * 1) solid #f6b043; box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 3.4) rgba(60,50,90,.3);
+  scale: .85; transition: scale .3s cubic-bezier(.2,.9,.3,1.4); }
+.chars.show .ch-panel { scale: 1; }
+.ch-title { position: absolute; left: 50%; top: 0; translate: -50% -55%; white-space: nowrap; padding: calc(var(--u) * 1.3) calc(var(--u) * 5) calc(var(--u) * 1.5);
+  border-radius: 999px; font: 800 calc(var(--u) * 6.2)/1 var(--font); color: #fff; letter-spacing: .03em;
+  background: linear-gradient(#93e38c, #55c25d 60%, #37a64a); text-shadow: 0 calc(var(--u) * .45) 0 #2b8a3c;
+  box-shadow: inset 0 calc(var(--u) * -.8) 0 rgba(30,120,45,.4), 0 calc(var(--u) * 1.2) calc(var(--u) * 2) rgba(40,150,60,.35); }
+/* a card (the picture cards' cream + orange rim, a star) — the wallet's and the prices' unit */
+.ci { display: block; flex: none; width: calc(var(--u) * 4.6); height: auto; overflow: visible; }
+.ci .bk { fill: #ffd9a8; stroke: #fff; stroke-width: 1.3; }
+.ci .bd { fill: #fff; stroke: #f6b043; stroke-width: 1.8; }
+.ci .st { fill: #f27a1f; }
+.ch-wallet { position: absolute; right: calc(var(--u) * 6.4); top: calc(var(--u) * 2.2); display: flex; align-items: center; gap: calc(var(--u) * .6);
+  height: calc(var(--u) * 6.2); padding: 0 calc(var(--u) * 2) 0 calc(var(--u) * 1.1); border-radius: 999px; background: #fff;
+  border: calc(var(--u) * .45) solid #f6b043; font: 800 calc(var(--u) * 4)/1 var(--font); color: #f27a1f;
+  box-shadow: 0 calc(var(--u) * .4) calc(var(--u) * .8) rgba(120,80,40,.16); }
+.ch-wallet b { padding-top: .12em; }
+.ch-tabs { display: flex; gap: calc(var(--u) * 1.6); }
+.ch-tab { --pc: var(--p1); display: flex; align-items: center; gap: calc(var(--u) * 1); height: calc(var(--u) * 7); padding: 0 calc(var(--u) * 2.6) 0 calc(var(--u) * .7);
+  border-radius: 999px; background: #fff; border: calc(var(--u) * .5) solid var(--pc); font: 800 calc(var(--u) * 3.4)/1 var(--font); color: var(--ink); white-space: nowrap;
+  box-shadow: 0 calc(var(--u) * .4) calc(var(--u) * .8) rgba(120,80,40,.16); transition: transform .15s; }
+.ch-tab[data-p="1"] { --pc: var(--p2); }
+.ch-tab > span:last-child { padding-top: .12em; }
+.ch-tab.cur { background: var(--pc); color: #fff; border-color: #fff; text-shadow: 0 calc(var(--u) * .2) 0 rgba(0,0,0,.15);
+  box-shadow: 0 0 0 calc(var(--u) * .45) var(--pc), 0 calc(var(--u) * .6) calc(var(--u) * 1.4) rgba(60,80,110,.25); transform: translateY(calc(var(--u) * -.3)); }
+.ch-tab:active { transform: scale(.94); }
+.ch-mini { display: block; width: calc(var(--u) * 5.2); height: calc(var(--u) * 5.2); border-radius: 50%; padding: calc(var(--u) * .3); background: #fff; }
+.ch-mini img, .ch-ava img { width: 100%; height: 100%; border-radius: 50%; display: block; scale: var(--fit, 1); translate: 0 var(--dy, 0); }
+.ch-grid { display: grid; grid-template-columns: repeat(3, var(--cs)); gap: var(--gy) var(--gx); padding-top: calc(var(--u) * 1.2); }
+.ch-c { position: relative; width: var(--cs); height: var(--cs); padding: 0; border-radius: 50%; background: none; transition: transform .15s; }
+.ch-c:active { transform: scale(.95); }
+.ch-c[data-who="1"] { --pc: var(--p1); } .ch-c[data-who="2"] { --pc: var(--p2); }
+.ch-ava { position: absolute; inset: 0; display: block; border-radius: 50%; padding: calc(var(--cs) * .05); background: #fff;
+  box-shadow: 0 calc(var(--u) * .8) calc(var(--u) * 1.8) rgba(60,80,110,.2), inset 0 calc(var(--u) * -.4) 0 rgba(0,0,0,.05); transition: box-shadow .3s; }
+.ch-c[data-who] .ch-ava { box-shadow: 0 0 0 calc(var(--u) * .75) var(--pc), 0 calc(var(--u) * .8) calc(var(--u) * 1.8) rgba(60,80,110,.2); }
+.ch-c.cur .ch-ava { box-shadow: 0 0 0 calc(var(--u) * .75) var(--pc), 0 0 calc(var(--u) * 3.4) var(--pc), 0 calc(var(--u) * .8) calc(var(--u) * 1.8) rgba(60,80,110,.2); }
+.ch-who { position: absolute; left: calc(var(--cs) * -.03); top: calc(var(--cs) * -.03); width: calc(var(--cs) * .28); height: calc(var(--cs) * .28); border-radius: 50%;
+  display: grid; place-items: center; padding-top: .1em; font: 800 calc(var(--cs) * .16)/1 var(--font); color: #fff; background: var(--pc);
+  border: calc(var(--u) * .5) solid #fff; box-shadow: 0 calc(var(--u) * .4) calc(var(--u) * .8) rgba(0,0,0,.18); text-shadow: 0 calc(var(--u) * .2) 0 rgba(0,0,0,.15); }
+.ch-c.lock .ch-ava img { filter: grayscale(.9) brightness(1.08); opacity: .5; }
+.ch-lock { position: absolute; left: 50%; top: 44%; translate: -50% -50%; width: calc(var(--cs) * .34); height: calc(var(--cs) * .34); border-radius: 50%;
+  display: grid; place-items: center; background: rgba(255,255,255,.92); box-shadow: 0 calc(var(--u) * .4) calc(var(--u) * .9) rgba(60,50,90,.2); pointer-events: none; }
+.ch-lock svg { width: 60%; height: 60%; fill: none; stroke: #8d7f72; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ch-price { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 45%); display: flex; align-items: center; gap: calc(var(--u) * .4);
+  height: calc(var(--u) * 6); padding: 0 calc(var(--u) * 1.9) 0 calc(var(--u) * .8); border-radius: 999px; white-space: nowrap; pointer-events: none;
+  font: 800 calc(var(--u) * 3.7)/1 var(--font); color: #fff; background: linear-gradient(#ffad66, #f67b2b); text-shadow: 0 calc(var(--u) * .25) 0 rgba(185,75,15,.4);
+  border: calc(var(--u) * .45) solid #fff; box-shadow: 0 calc(var(--u) * .4) calc(var(--u) * .9) rgba(90,60,30,.25); transition: scale .2s; }
+.ch-price b { padding-top: .12em; }
+.ch-price .ci { width: calc(var(--u) * 4.2); }
+.ch-c.ask .ch-price { scale: 1.25; box-shadow: 0 0 0 calc(var(--u) * .6) #ffd34d, 0 0 calc(var(--u) * 2.6) #ffd34d; animation: askPulse 1.1s ease-in-out .4s infinite; }
+.ch-c.ask .ch-ava { box-shadow: 0 0 0 calc(var(--u) * .75) #ffd34d, 0 0 calc(var(--u) * 3) #ffd34d; }
+.ch-c.ask .ch-ava img { filter: grayscale(.4); opacity: .8; }
+@keyframes askPulse { 50% { scale: 1.33; } }
+.ch-close { position: absolute; right: calc(var(--u) * -2.6); top: calc(var(--u) * -2.6); width: calc(var(--u) * 7.2); height: calc(var(--u) * 7.2);
+  background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ch-close svg { stroke-width: 3; }
+/* the players' avatars follow the picks (p3–p6: scaled so the coloured circle fills the ring like p1 / p2) */
+.player .ava img, #champImg { scale: var(--fit, 1); translate: 0 var(--dy, 0); }
+
+/* ── game HUD ─────────────────────────────────────────────────────────────────────────────────────── */
+.hud { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; }
+#app[data-screen="game"] .hud, #app[data-screen="result"] .hud { opacity: 1; }
+/* the intro's explanation (game.js runTutorial) on the title, kept plain (user: "너무 화면이 복잡하지? 로고도 가운데 정렬도
+   아니고. 건너뛰기 버튼은 우측 하단에"): the croc, its bubble, the trap card at the top centre (where it stays in the
+   game), Skip at the bottom right. The logo, START, the decor and the players step out. */
+#app.howto .hud { opacity: 1; }
+#app.howto .player { opacity: 0; translate: 0 8vh; }
+#app.howto .title .start { opacity: 0; scale: .6; pointer-events: none; }
+/* transform-origin x 0 = the logo's visual centre (left: 50% + translateX(-50%)): scaling about 50 % slid it to the right */
+.title .logo { transform-origin: 0 50%; transition: opacity .35s, translate .5s cubic-bezier(.2,.9,.3,1.1); }
+#app.howto .title .logo { opacity: 0; translate: 0 -8vh; }
+#app.howto .deco > * { opacity: 0 !important; }
+#app.howto .target { top: calc(var(--u) * 2.2); }
+#app.howto .target.intro { transform: translate(-50%, calc(var(--u) * 3.4)) scale(1.25); }
+/* settled during the explanation the card keeps the big card's bottom edge (user: "인트로에서 악어 위 상단 카드가 작어졌을때 악어와의 사이가 많이 벌어지니까 그냥 카드가 크게 유지되던지 아니면 좀 내려줘"):
+   it used to go back up to the top bar and the gap to the croc grew by 64 px at 1728×1117 — down by the big state's
+   3.4u + an eighth of the card's height (.734 cw), so it shrinks toward the top only */
+#app.howto .target:not(.intro):not(.hidden) { transform: translate(-50%, calc(var(--u) * 3.4 + var(--cw) * .092)); }
+/* the game's top bar: logo (left) + EN | 한, sound, home (right); the players sit at the bottom corners */
+.glogo { position: absolute; left: calc(var(--u) * 2.4); top: calc(var(--u) * 1.4); width: calc(var(--u) * 16); height: auto; pointer-events: none;
+  filter: drop-shadow(0 calc(var(--u) * .8) calc(var(--u) * 1.2) rgba(130,90,150,.22)); transition: opacity .4s; }
+#app[data-screen="title"] .glogo, #app[data-screen="result"] .glogo { opacity: 0; }
+.player { position: absolute; bottom: calc(var(--u) * 2.4); display: grid; justify-items: center; transition: transform .45s cubic-bezier(.2,.9,.3,1.3), opacity .4s, filter .4s, translate .5s cubic-bezier(.2,.9,.3,1.2); }
+.player.p1 { left: calc(var(--u) * 3.2); transform-origin: 0% 100%; }
+.player.p2 { right: calc(var(--u) * 3.2); transform-origin: 100% 100%; }
+.player .ava { width: calc(var(--u) * 17); height: calc(var(--u) * 17); border-radius: 50%; padding: calc(var(--u) * .85); background: #fff;
+  box-shadow: 0 calc(var(--u) * .8) calc(var(--u) * 1.8) rgba(60,80,110,.2), inset 0 calc(var(--u) * -.4) 0 rgba(0,0,0,.05); transition: box-shadow .4s; }
+.player .ava img { width: 100%; height: 100%; border-radius: 50%; display: block; }
+.player .name { margin-top: calc(var(--u) * -1.7); padding: calc(var(--u) * .35) calc(var(--u) * 2.4) calc(var(--u) * .55); border-radius: 999px; background: #fffaf2;
+  font: 700 calc(var(--u) * 3)/1.1 var(--font); color: var(--ink); white-space: nowrap;
+  box-shadow: 0 calc(var(--u) * .5) calc(var(--u) * 1) rgba(60,80,110,.16), inset 0 calc(var(--u) * -.35) 0 rgba(150,110,70,.12); position: relative; }
+#app[data-screen="game"] .player:not(.on) { opacity: .62; filter: saturate(.6); transform: scale(.86); }
+.player.on .ava { box-shadow: 0 0 0 calc(var(--u) * .75) var(--pc), 0 0 calc(var(--u) * 3.4) var(--pc), 0 calc(var(--u) * .8) calc(var(--u) * 1.8) rgba(60,80,110,.2); animation: hop 1.8s ease-in-out infinite; }
+.player.on .name { background: var(--pc); color: #fff; text-shadow: 0 calc(var(--u) * .2) 0 rgba(0,0,0,.15); }
+.p1 { --pc: var(--p1); } .p2 { --pc: var(--p2); }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 12% { transform: translateY(calc(var(--u) * -1.2)); } 24% { transform: translateY(0); } }
+.player.win .ava { box-shadow: 0 0 0 calc(var(--u) * .8) #ffd34d, 0 0 calc(var(--u) * 5) #ffd34d; }
+/* the winner's crown: the 3D crown from Magic Block (assets/img/crown.webp), dropped on with a bounce */
+.player.win::before { content: ''; position: absolute; left: 50%; top: calc(var(--u) * -2.1); width: calc(var(--u) * 8.8); height: calc(var(--u) * 8.2);
+  transform: translateX(-50%) rotate(-8deg); z-index: 2; background: no-repeat center/contain url(../assets/img/crown.webp);
+  filter: drop-shadow(0 calc(var(--u) * .55) calc(var(--u) * .7) rgba(176,110,20,.45)); animation: crown 1.15s cubic-bezier(.3,1.6,.5,1) .2s both; }
+@keyframes crown { 0% { transform: translateX(-50%) translateY(calc(var(--u) * -7)) scale(.25) rotate(-18deg); opacity: 0; }
+  62% { transform: translateX(-50%) translateY(calc(var(--u) * .35)) scale(1.08) rotate(0deg); opacity: 1; } }
+.player.win .ava { animation: none; }
+.player.lose .ava { animation: dizzy 1.2s ease-in-out; filter: grayscale(.25); }
+@keyframes dizzy { 20% { transform: rotate(-10deg); } 40% { transform: rotate(8deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }
+
+/* collected cards next to each player */
+.stack { position: absolute; top: calc(var(--u) * 2.5); width: calc(var(--u) * 11); height: calc(var(--u) * 12); }
+.p1 .stack { left: calc(100% + var(--u) * 2.2); }
+.p2 .stack { right: calc(100% + var(--u) * 2.2); }
+.stack .mini { position: absolute; left: 0; top: 0; --cw: calc(var(--u) * 10); transform: translate(calc(var(--i) * var(--u) * .9), calc(var(--i) * var(--u) * -.25)) rotate(calc(var(--rot) * 1deg)); transform-origin: 50% 90%;
+  animation: miniIn .45s cubic-bezier(.2,.9,.3,1.4) both; }
+.p2 .stack .mini { left: auto; right: 0; transform: translate(calc(var(--i) * var(--u) * -.9), calc(var(--i) * var(--u) * -.25)) rotate(calc(var(--rot) * 1deg)); }
+.stack .mini .card { padding: calc(var(--cw) * .07); }
+.stack .count { position: absolute; top: calc(var(--u) * -1.2); width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); border-radius: 50%; display: grid; place-items: center; z-index: 5;
+  font: 800 calc(var(--u) * 2.7)/1 var(--font); color: #fff; background: var(--pc); box-shadow: 0 calc(var(--u) * .4) calc(var(--u) * .8) rgba(0,0,0,.18), inset 0 calc(var(--u) * -.3) 0 rgba(0,0,0,.12); padding-top: .1em; }
+.p1 .stack .count { left: calc(var(--u) * 8); } .p2 .stack .count { right: calc(var(--u) * 8); }
+/* the trap's cost over the bitten player's pile (game.js penalty): "−2" pops up like the count badge, then floats off */
+.cards .minus { position: absolute; transform: translate(-50%, -100%); z-index: 6; pointer-events: none; white-space: nowrap;
+  padding: .12em .42em .04em; border-radius: 999px; font: 800 calc(var(--u) * 5.6)/1 var(--font); color: #fff; background: #f2545b;
+  border: calc(var(--u) * .5) solid #fff; box-shadow: 0 calc(var(--u) * .5) calc(var(--u) * 1.2) rgba(0,0,0,.22), inset 0 calc(var(--u) * -.35) 0 rgba(0,0,0,.14); }
+/* wins, level by level (game.js renderWins; user: "레벨별 누적 승리 표시도 플레이어한테"): beside the name plate under the
+   card pile, a chip per level — its letter, a crown, the count — growing toward the middle; the current level outlined */
+.player .wins { position: absolute; bottom: 0; display: flex; flex-wrap: wrap-reverse; gap: calc(var(--u) * .7); width: max-content;
+  max-width: min(calc(var(--u) * 33), calc(50vw - var(--u) * 26)); pointer-events: none; }   /* never past the middle: the other player's chips */
+.p1 .wins { left: calc(100% + var(--u) * 2.2); }
+.p2 .wins { right: calc(100% + var(--u) * 2.2); flex-direction: row-reverse; }
+/* a chip = the name plate's height on the name plate's line (user: "플레이어명 나오는 크기 그리드에 맞게 왕관갯수 영역도 높이
+   키워줘"): 4.2u tall like .name (3u × 1.1 + .9u padding), the same 3u type, bottoms on the same line (.wins bottom 0) */
+.wchip { display: flex; align-items: center; gap: calc(var(--u) * .6); box-sizing: border-box; height: calc(var(--u) * 4.2);
+  padding: 0 calc(var(--u) * 1.5) 0 calc(var(--u) * 1.2);
+  border-radius: 999px; background: #fffaf2; font: 800 calc(var(--u) * 3)/1 var(--font); color: #5a4636;
+  box-shadow: 0 calc(var(--u) * .3) calc(var(--u) * .9) rgba(60,80,110,.2); }
+.wchip b { color: #f27a1f; font-weight: 800; }
+.wchip img { width: calc(var(--u) * 3.3); height: auto; }
+.wchip em { font-style: normal; min-width: .62em; text-align: center; }
+.wchip.cur { box-shadow: 0 0 0 calc(var(--u) * .35) #ffd34d, 0 calc(var(--u) * .3) calc(var(--u) * .9) rgba(60,80,110,.2); }
+.wchip.zero img, .wchip.zero em { opacity: .4; }
+@keyframes miniIn { from { transform: scale(.3); opacity: 0; } }
+
+.target { position: absolute; left: 50%; top: calc(var(--u) * 2.2); --cw: calc(var(--u) * 30); transform: translateX(-50%);
+  transition: transform .7s cubic-bezier(.2,.9,.28,1.12); z-index: 6; pointer-events: auto; }
+.target .card { width: var(--cw); }
+.target.intro { transform: translate(-50%, calc(var(--u) * 26)) scale(1.5); }
+.target.hidden, #app[data-screen="result"] .target { transform: translateX(-50%) translateY(-60vh); }
+.target.alarm .card { animation: alarm .32s ease-in-out infinite alternate; }
+.target.alarm::before, .target.alarm::after { content: ''; position: absolute; inset: calc(var(--u) * -1); border-radius: calc(var(--cw) * .12); border: calc(var(--u) * .7) solid #ff5a6b; animation: wave 1s ease-out infinite; pointer-events: none; }
+.target.alarm::after { animation-delay: .5s; }
+@keyframes alarm { to { box-shadow: 0 0 0 calc(var(--u) * .9) #ff5a6b, 0 0 calc(var(--u) * 4) #ff5a6b; transform: rotate(-1.5deg) scale(1.03); } }
+@keyframes wave { from { transform: scale(1); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
+
+/* the turn mark sits ON the active player (user: "위에 player한테 직접 너의 턴이라는 표시가 확실히"): a tag in the player's
+   colour right above the avatar, its tail on the face; it pops up there each turn and floats gently. --tx = the tail's
+   distance from the tag's near edge = the avatar's centre (3.2u + 17u / 2) − the tag's inset (1.6u) */
+.turn { position: absolute; bottom: calc(var(--u) * 24.8); left: calc(var(--u) * 1.6); --pc: var(--p1); --tx: calc(var(--u) * 10.1);
+  display: flex; align-items: center; padding: calc(var(--u) * 1.25) calc(var(--u) * 2.8) calc(var(--u) * 1.5);
+  background: var(--pc); border: calc(var(--u) * .55) solid #fff; border-radius: 999px; white-space: nowrap; pointer-events: none;
+  font: 800 calc(var(--u) * 4.6)/1 var(--font); color: #fff; text-shadow: 0 calc(var(--u) * .3) 0 rgba(0,0,0,.2);
+  box-shadow: 0 calc(var(--u) * .9) calc(var(--u) * 2) rgba(60,80,110,.28), 0 0 calc(var(--u) * 3.2) color-mix(in srgb, var(--pc) 70%, transparent);
+  opacity: 0; transform-origin: var(--tx) calc(100% + var(--u) * 2.4); transition: opacity .2s; z-index: 6; }
+.turn .t { word-break: keep-all; }                     /* Korean wraps at spaces, not inside a word */
+.turn .hand-ico { display: none; }
+.turn::before, .turn::after { content: ''; position: absolute; top: 100%; left: var(--tx); translate: -50% 0; width: 0; height: 0; border-style: solid; }
+.turn::before { border-width: calc(var(--u) * 2.5) calc(var(--u) * 1.9) 0; border-color: #fff transparent transparent; }
+.turn::after { margin-top: calc(var(--u) * -.2); border-width: calc(var(--u) * 1.75) calc(var(--u) * 1.25) 0; border-color: var(--pc) transparent transparent; }
+#app[data-turn="1"] .turn { left: auto; right: calc(var(--u) * 1.6); --pc: var(--p2); transform-origin: calc(100% - var(--tx)) calc(100% + var(--u) * 2.4); }
+#app[data-turn="1"] .turn::before, #app[data-turn="1"] .turn::after { left: auto; right: var(--tx); translate: 50% 0; }
+.turn.show { opacity: 1; animation: turnFloat 1.8s ease-in-out .5s infinite; }
+@keyframes turnFloat { 50% { translate: 0 calc(var(--u) * -.7); } }
+@keyframes point { 50% { transform: translateX(calc(var(--u) * .9)); } }
+@keyframes point2 { 50% { transform: translateX(calc(var(--u) * -.9)); } }
+
+/* idle hint: the white glove from the other phonics games (Halli Galli / Magic Block / Phonics Match), fingertip on the
+   tooth (the tip sits 37.8 % across, 0.6 % down the picture) */
+.hint { position: absolute; width: 0; height: 0; opacity: 0; transition: opacity .3s; z-index: 7; pointer-events: none; }
+.hint img { position: absolute; left: 0; top: 0; width: calc(var(--u) * 10); height: auto; translate: -37.8% -0.6%;
+  transform-origin: 37.8% 0.6%; filter: drop-shadow(0 calc(var(--u) * .8) calc(var(--u) * .7) rgba(70, 40, 120, .32));
+  animation: hand-tap 1.2s ease-in-out infinite; }
+.hint.show { opacity: 1; }
+.hint.on-mic { z-index: 9; }   /* over the say-it mic (z 8) when it shows where to tap */
+@keyframes hand-tap {
+  0%, 100% { transform: translate(calc(var(--u) * 1.1), calc(var(--u) * 2.6)) rotate(-6deg); }
+  42%, 58% { transform: translate(0, 0) scale(.94); }
+}
+
+/* the croc tutor's speech bubble + Skip (first game only: game.js runTutorial) */
+/* no green outline (user: "게임설명하는 말풍선에 초록색 라인은 빼줘"): --bd = the fill's cream, so the border and the tail's
+   outer triangle melt into it and the bubble keeps its size and tail (placeBubble measures it); the soft shadow sets it off */
+.bubble { position: absolute; left: 0; top: 0; max-width: calc(var(--u) * 36); z-index: 9; pointer-events: none; --bd: #fffaf2;
+  padding: calc(var(--u) * 1.9) calc(var(--u) * 2.8) calc(var(--u) * 2.1); background: #fffaf2; border: calc(var(--u) * .6) solid var(--bd);
+  border-radius: calc(var(--u) * 3.2); box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 2.4) rgba(50,80,60,.22);   /* no inner band at the bottom: next to it the cream border read as a white line (user: "설명 말풍선에도 흰색 선은 삭제해줘") */
+  opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+.bubble.show { opacity: 1; visibility: visible; transition: opacity .2s; }
+.bubble[data-tail="l"] { transform-origin: 0% 62%; }
+.bubble[data-tail="r"] { transform-origin: 100% 62%; }
+.bubble[data-tail="b"] { transform-origin: 50% 100%; }
+/* the tutor's lines in black (user: "안내 문구들 텍스트 검은색으로 수정해"; they were the brown --ink) */
+.bubble p { margin: 0; font: 800 calc(var(--u) * 3.7)/1.2 var(--font); color: #000; word-break: keep-all; }
+.bubble.narrow { padding: calc(var(--u) * 1.6) calc(var(--u) * 2.2) calc(var(--u) * 1.8); }
+.bubble.narrow p { font-size: calc(var(--u) * 3.2); }
+.bubble[data-tail="t"] { transform-origin: 50% 0%; }
+.bubble::before, .bubble::after { content: ''; position: absolute; width: 0; height: 0; border-style: solid; }
+.bubble[data-tail="l"]::before { left: calc(var(--u) * -2.6); top: 62%; transform: translateY(-50%); border-width: calc(var(--u) * 1.5) calc(var(--u) * 2.4) calc(var(--u) * 1.5) 0; border-color: transparent var(--bd) transparent transparent; }
+.bubble[data-tail="l"]::after { left: calc(var(--u) * -1.55); top: 62%; transform: translateY(-50%); border-width: calc(var(--u) * 1.05) calc(var(--u) * 1.7) calc(var(--u) * 1.05) 0; border-color: transparent #fffaf2 transparent transparent; }
+.bubble[data-tail="r"]::before { right: calc(var(--u) * -2.6); top: 62%; transform: translateY(-50%); border-width: calc(var(--u) * 1.5) 0 calc(var(--u) * 1.5) calc(var(--u) * 2.4); border-color: transparent transparent transparent var(--bd); }
+.bubble[data-tail="r"]::after { right: calc(var(--u) * -1.55); top: 62%; transform: translateY(-50%); border-width: calc(var(--u) * 1.05) 0 calc(var(--u) * 1.05) calc(var(--u) * 1.7); border-color: transparent transparent transparent #fffaf2; }
+.bubble[data-tail="b"]::before { bottom: calc(var(--u) * -2.6); left: 50%; transform: translateX(-50%); border-width: calc(var(--u) * 2.4) calc(var(--u) * 1.5) 0; border-color: var(--bd) transparent transparent; }
+.bubble[data-tail="t"]::before { top: calc(var(--u) * -2.6); left: 50%; transform: translateX(-50%); border-width: 0 calc(var(--u) * 1.5) calc(var(--u) * 2.4); border-color: transparent transparent var(--bd); }
+.bubble[data-tail="t"]::after { top: calc(var(--u) * -1.55); left: 50%; transform: translateX(-50%); border-width: 0 calc(var(--u) * 1.05) calc(var(--u) * 1.7); border-color: transparent transparent #fffaf2; }
+.bubble[data-tail="b"]::after { bottom: calc(var(--u) * -1.55); left: 50%; transform: translateX(-50%); border-width: calc(var(--u) * 1.7) calc(var(--u) * 1.05) 0; border-color: #fffaf2 transparent transparent; }
+/* the bubble is off screen (user 2026-12-02 "말풍선 필요없으면 빼" — the croc explains by voice, like Ring Ding Dong's bell):
+   its words stay for screen readers only (aria-live). Delete this rule to bring the bubble back. */
+#bubble, #bubble.show { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important;
+  overflow: hidden !important; clip-path: inset(50%) !important; border: 0 !important; box-shadow: none !important; }
+#bubble::before, #bubble::after { display: none !important; }
+/* text only (user: "건너뛰기 skip 뒤에 >> 화살표는 삭제해"), even padding left and right; black like the bubble text (user:
+   "건너뛰기 컬러도 검은색으로 해줘") */
+.skip { position: absolute; right: calc(var(--u) * 3); bottom: calc(var(--u) * 3.4); z-index: 41; display: flex; align-items: center;
+  padding: calc(var(--u) * 1.3) calc(var(--u) * 3) calc(var(--u) * 1.45); border: 0; border-radius: 999px; cursor: pointer;
+  font: 800 calc(var(--u) * 3.6)/1 var(--font); color: #000;
+  /* a see-through WHITE button with no white line (user: "건너뛰기에 흰색 선 없애지구 건너뛰기 버튼 흰색배경에 투명도 주라는거였어"):
+     plain white at 55 %, no rim, no inner band, no blur/saturate (that tinted it cream); a soft shadow keeps it a button */
+  background: rgba(255,255,255,.55);
+  box-shadow: 0 calc(var(--u) * .5) calc(var(--u) * 1.3) rgba(60,80,110,.14);
+  opacity: 0; transform: translateY(3vh); pointer-events: none; transition: opacity .3s, transform .4s cubic-bezier(.2,.9,.3,1.3); }
+.skip.show { opacity: 1; transform: none; pointer-events: auto; }
+.skip.show:active { transform: scale(.94); }
+
+/* flying cards (reveal / collect / bite) */
+.cards { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+.cards .flyer { position: absolute; left: 0; top: 0; will-change: transform; }
+.cards .flyer .card { pointer-events: auto; cursor: pointer; }
+/* Halli Galli-like flights (game.js flyer): lift toward the viewer, turn over (front/back faces), a shadow that drops away */
+.cards .flyer .lift { position: relative; perspective: calc(var(--cw, 24vh) * 3.4); transform-origin: 50% 60%; }
+.cards .flyer .flip { position: relative; transform-style: preserve-3d; }
+.cards .flyer .flip > .card, .cards .flyer .cback { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cards .flyer .cback { position: absolute; inset: 0; transform: rotateY(180deg); border-radius: calc(var(--cw) * .1);
+  border: calc(var(--cw) * .036) solid #fffaf0; background: radial-gradient(circle at 32% 26%, #9ad596, #63ad64 62%, #4f9552);
+  box-shadow: 0 calc(var(--cw) * .045) calc(var(--cw) * .09) rgba(40,70,30,.25); display: grid; place-items: center; overflow: hidden; }
+.cards .flyer .cback::before { content: ''; position: absolute; inset: calc(var(--cw) * .045); border-radius: calc(var(--cw) * .07);
+  border: calc(var(--cw) * .014) dashed rgba(255,255,255,.6); }
+.cards .flyer .cback b { font: 800 calc(var(--cw) * .52)/1 var(--font); color: #fff; text-shadow: 0 calc(var(--cw) * .03) 0 rgba(40,90,40,.35); margin-top: -.08em; }
+.cards .flyer .fshadow { position: absolute; left: 12%; right: 12%; bottom: -2%; height: 14%; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(60,45,80,.45), rgba(60,45,80,0)); filter: blur(calc(var(--cw) * .025)); }
+/* the "say it" mic: in the middle of the screen on the croc's lower jaw (user: "마이크는 화면 가운데 악어 아래 턱에 겹쳐서";
+   game.js placeMic → Stage view jawScreen). --lv = voice level, --cd = the no-mic countdown */
+.mic { position: absolute; left: 50%; top: 80%; --ms: calc(var(--u) * 12.5); width: var(--ms); height: var(--ms); margin: calc(var(--ms) * -.5) 0 0 calc(var(--ms) * -.5);
+  border-radius: 50%; background: #fff; display: grid; place-items: center; z-index: 8; pointer-events: none; --lv: 0;
+  box-shadow: 0 calc(var(--u) * .9) calc(var(--u) * 2) rgba(60,80,110,.3), inset 0 calc(var(--u) * -.5) 0 rgba(255,140,60,.16);
+  transform: scale(0); transition: transform .35s cubic-bezier(.2,.9,.3,1.4); }
+.mic svg { width: 54%; height: 54%; fill: #ff7d2e; position: relative; z-index: 2; }
+.mic::before { content: ''; position: absolute; inset: calc(var(--ms) * -.08); border-radius: 50%; border: calc(var(--ms) * .07) solid #ff9a4d;
+  transform: scale(calc(1 + var(--lv) * .5)); opacity: calc(.35 + var(--lv) * .65); transition: transform .08s, opacity .08s; }
+.mic::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: calc(var(--ms) * .05) solid rgba(255,154,77,.6); animation: listenRing 1.2s ease-out infinite; }
+.mic.listen { transform: scale(1); }
+/* (no microphone: the say turn is skipped with no card — phonics-kit rule F3; the old tap-the-mic button is gone) */
+/* JUMP (phonics-kit rule F0, 2026-11-22): skip saying this word — no card for it. Phonics Match's say-card button: a green
+   circle (#a6ea6f → #4fbf43, a #339132 rim at the bottom), the white 'jumping child' line icon, jump-in as the turn starts
+   and a hop when the guide's glove taps it (.poke). It perches on the reveal card's top corner toward the croc (game.js
+   placeJump). No light band at the top (this game's buttons lost theirs: "버튼 위에 밝은 음영 들어간건 빼줘"). opacity /
+   scale / translate for in, out and the hops, so :active (transform) still presses it. Over the cards (z 20). */
+.jump { position: absolute; left: 0; top: 0; z-index: 21; --js: calc(var(--u) * 10.5); width: var(--js); height: var(--js);
+  margin: calc(var(--js) * -.5) 0 0 calc(var(--js) * -.5); padding: 0; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(180deg, #a6ea6f, #4fbf43);
+  box-shadow: inset 0 calc(var(--js) * -.085) 0 #339132, 0 calc(var(--js) * .1) calc(var(--js) * .15) rgba(60,40,50,.25);
+  opacity: 0; scale: .4; pointer-events: none; transition: opacity .2s, scale .3s cubic-bezier(.2,1.6,.4,1), transform .12s ease; }
+.jump.show { opacity: 1; scale: 1; pointer-events: auto; animation: jump-in .62s cubic-bezier(.3,.7,.4,1) both; }
+.jump.show.poke { animation: jump-in .62s cubic-bezier(.3,.7,.4,1) both, jump-hop .52s ease-out; }
+.jump:active { transform: scale(.92); }
+.jump svg { width: 62%; height: 62%; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 calc(var(--js) * .025) 0 rgba(0,0,0,.15)); }
+.jump svg circle { fill: #fff; stroke: none; }
+@keyframes jump-in { 0% { opacity: 0; translate: 0 calc(var(--js) * .51); scale: .5; } 18% { opacity: 1; translate: 0 calc(var(--js) * .22); scale: 1.08 .9; }
+  50% { translate: 0 calc(var(--js) * -.34); scale: .94 1.07; } 78% { translate: 0 0; scale: 1.1 .9; } 100% { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes jump-hop { 0% { translate: 0 0; scale: 1; } 18% { translate: 0 calc(var(--js) * .04); scale: 1.1 .9; } 50% { translate: 0 calc(var(--js) * -.3); scale: .94 1.07; }
+  80% { translate: 0 0; scale: 1.1 .9; } 100% { translate: 0 0; scale: 1; } }
+.hint.on-jump { z-index: 22; }   /* the glove over JUMP (z 21) while the croc shows it */
+@keyframes listenRing { from { transform: scale(1); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+.card .ok { position: absolute; right: calc(var(--cw) * -.08); top: calc(var(--cw) * -.08); width: calc(var(--cw) * .26); height: calc(var(--cw) * .26); border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #8ff0a6, #34c46a 65%); display: grid; place-items: center; transform: scale(0); transition: transform .4s cubic-bezier(.2,.9,.3,1.6);
+  box-shadow: 0 calc(var(--cw) * .02) calc(var(--cw) * .04) rgba(30,120,60,.35), inset 0 calc(var(--cw) * -.015) 0 rgba(0,90,30,.25); }
+.card .ok svg { width: 62%; height: 62%; fill: none; stroke: #fff; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.card.good .ok { transform: scale(1); }
+.card.boom { box-shadow: 0 0 0 calc(var(--cw) * .03) #fff, 0 0 calc(var(--cw) * .25) #b46cff, 0 calc(var(--cw) * .05) calc(var(--cw) * .1) rgba(60,20,90,.3); }
+.rays { position: absolute; left: 50%; top: 50%; width: 260%; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255,236,150,.85) 0 10deg, rgba(255,255,255,0) 10deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 62%); mask: radial-gradient(circle, #000 18%, transparent 62%); animation: spin 9s linear infinite; }
+@keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+/* ── result ───────────────────────────────────────────────────────────────────────────────────────── */
+.result { position: absolute; inset: 0; z-index: 25; pointer-events: none; opacity: 0; transition: opacity .4s; }
+#app[data-screen="result"] .result { opacity: 1; }
+#app[data-screen="result"] .result .again { pointer-events: auto; }
+/* the hidden Play Again button shares .start (pointer-events: auto): off screen-wide until the result shows, or it
+   swallows the START tap on the title (the round then started without the camera move / mic / BGM) */
+#app:not([data-screen="result"]) .result .again { pointer-events: none; }
+/* the result banner, 3D like the logo (user: "좀더 3d 느낌 살게 로고처럼 깨져보이지 않게 만들어줘"): a thick band with soft
+   round shading (no light band or line) and its own side; the tails behind it — elements BEFORE the band, so the band
+   paints over their inner ends (the old ::before/::after tails had z-index −1 in the ribbon's own stacking context and
+   were drawn OVER the band, cutting its rounded ends off); the text = baked puffy letters on a deep-orange plate like
+   the logo's (tools/make_banner_text.py → rb_<lang>_<n>.webp) laid over the transparent live text (which sizes it) */
+.ribbon { position: absolute; left: 50%; top: calc(var(--u) * 3); transform: translateX(-50%); z-index: 2; white-space: nowrap;
+  font: 800 calc(var(--u) * 6.2)/1 var(--font); color: #fff; }
+.rb-band { position: relative; display: block; padding: calc(var(--u) * 1.5) calc(var(--u) * 6) calc(var(--u) * 1.8); border-radius: calc(var(--u) * 2.6);
+  background: linear-gradient(180deg, #ffc560 0%, #ffad3a 46%, #f9971f 82%, #f18b1b 100%);
+  box-shadow: inset 0 calc(var(--u) * -1.3) calc(var(--u) * 1.6) rgba(200,92,10,.36), inset 0 0 calc(var(--u) * 2.4) rgba(205,100,14,.34),
+    0 calc(var(--u) * .8) 0 #d7761b, 0 calc(var(--u) * 2) calc(var(--u) * 2.4) rgba(150,70,15,.34); }   /* round from darker soft edges, no lighter glow */
+.rb-txt { position: relative; display: inline-block; }
+.rb-txt #rbText { color: transparent; }
+.rb-txt img { position: absolute; left: 50%; top: -0.2em; height: 1.6em; width: auto; transform: translateX(-50%); pointer-events: none; -webkit-user-drag: none; }
+.ribbon.noimg .rb-txt #rbText { color: #fff; text-shadow: 0 calc(var(--u) * .45) 0 #d9811b; }   /* a text the tool hasn't baked */
+.ribbon.noimg .rb-txt img { display: none; }
+/* tails: tucked within the band's height (hung lower, their inner ends showed under the band as cut paper), a V cut
+   at the end, shaded darker where they go under the band */
+.rb-tail { position: absolute; top: calc(var(--u) * 2.6); height: calc(100% - var(--u) * 1.9); width: calc(var(--u) * 10.5); border-radius: calc(var(--u) * .6);
+  background: linear-gradient(90deg, rgba(140,58,6,0) 42%, rgba(140,58,6,.42) 74%), linear-gradient(180deg, #f9a23a, #e57f1a);
+  box-shadow: inset 0 calc(var(--u) * -.9) calc(var(--u) * 1) rgba(160,66,8,.3);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 27% 50%); }
+.rb-tail.l { left: calc(var(--u) * -5.8); }
+.rb-tail.r { right: calc(var(--u) * -5.8); transform: scaleX(-1); }
+#app[data-screen="result"] .ribbon { animation: ribbonIn .7s cubic-bezier(.2,.9,.3,1.35) both; }
+@keyframes ribbonIn { from { transform: translateX(-50%) translateY(-14vh) scale(.6); } }
+.podium { display: none; }
+/* bottom 8.4u: above the players' win chips (which sit beside the name plates at the bottom edge) */
+.r-btns { position: absolute; left: 50%; bottom: calc(var(--u) * 8.4); transform: translateX(-50%); display: flex; flex-direction: row-reverse;
+  align-items: center; gap: calc(var(--u) * 2.4); white-space: nowrap; }
+.again { position: relative; left: auto; bottom: auto; transform: none; font-size: calc(var(--u) * 5.2); padding: calc(var(--u) * 1.2) calc(var(--u) * 4.4) calc(var(--u) * 1.5); animation: none; }
+#app[data-screen="result"] .again { animation: againIn .6s cubic-bezier(.2,.9,.3,1.4) 1.1s both, breathe2 2.2s ease-in-out 2s infinite; }
+.again:active { transform: scale(.95); }
+@keyframes againIn { from { transform: translateY(14vh) scale(.6); opacity: 0; } }
+/* Play Again = a round icon button (user 2026-12-02: "이 버튼도 그냥 아이콘 원형버튼으로"): the same orange, the replay arrow only */
+.again.round { width: calc(var(--u) * 10.5); height: calc(var(--u) * 10.5); padding: 0; justify-content: center; border-radius: 50%; }
+.again.round svg { width: 56%; height: 56%; }
+/* Next Level (user: "다시하기가 있고 다음레벨로 넘어가는 버튼이 있어야"): croc green, right of Play Again; gone on the last level */
+.next { background: linear-gradient(#93e38c, #55c25d 55%, #37a64a); text-shadow: 0 calc(var(--u) * .35) 0 rgba(25,105,40,.45);
+  box-shadow: inset 0 calc(var(--u) * -1) 0 rgba(30,120,45,.45), 0 calc(var(--u) * 1.4) calc(var(--u) * 2.4) rgba(40,150,60,.35); }
+.next svg { filter: drop-shadow(0 calc(var(--u) * .35) 0 rgba(25,105,40,.45)); }
+#app[data-screen="result"] .next { animation-delay: 1.25s, 2.1s; }
+/* shown only after a round done well (game.js planNext): the next step of the lesson or the next lesson — gone on the
+   last level's last step */
+#app:not(.go-next) .next { display: none; }
+/* (no tag on the button: every good round reads "Next Level" — user 2026-11-23 "레벨업 라벨 나오는거 어색한데") */
+
+/* the level (= FPR K lesson) under the game logo: 1.1u (8 px at 720 high) under it (user 2026-12-28: "로고와 너무 붙어있는거
+   아닌지" → "다 맞추고", like Magic Block's — it was 13.2u, 4 px; the logo ends at 1.4 + 11.25 = 12.65u) */
+.lvtag { position: absolute; left: calc(var(--u) * 2.4); top: calc(var(--u) * 13.75); display: flex; align-items: center; gap: calc(var(--u) * .9);
+  padding: calc(var(--u) * .45) calc(var(--u) * 1.4) calc(var(--u) * .45) calc(var(--u) * .45); border-radius: 999px; background: rgba(255,255,255,.92);
+  box-shadow: 0 calc(var(--u) * .4) calc(var(--u) * 1.1) rgba(80,60,120,.16); font: 800 calc(var(--u) * 2.5)/1 var(--font); color: #5a4636;
+  pointer-events: none; transition: opacity .4s; }
+/* no level picking (user 2026-11-22: "꼭 레벨 선택이 들어가지 않고 lessen1이 끝나면 lessen2가 이어지게" → "고르기 없이 이어 하기만"):
+   START continues at the saved level, Next Level leads on lesson by lesson; this tag only shows the level. The title's
+   chip is hidden. */
+.lvpick { display: none !important; }
+.lvtag .n { padding: calc(var(--u) * .5) calc(var(--u) * 1.2) calc(var(--u) * .6); border-radius: 999px; color: #fff;
+  background: linear-gradient(#93e38c, #4fbf5a); text-shadow: 0 calc(var(--u) * .2) 0 rgba(25,105,40,.4); }
+#app[data-screen="title"] .lvtag, #app[data-screen="result"] .lvtag { opacity: 0; }
+
+/* level up: between rounds, a banner with the new level and its letter (its sound is said) */
+.lvup { position: absolute; left: 50%; top: 42%; z-index: 30; display: grid; justify-items: center; gap: calc(var(--u) * 1.4); pointer-events: none;
+  opacity: 0; transform: translate(-50%, -50%) scale(.4); transition: opacity .25s, transform .5s cubic-bezier(.2,.9,.3,1.4); }
+.lvup.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.lvup .lv-rb { padding: calc(var(--u) * 1.2) calc(var(--u) * 5) calc(var(--u) * 1.5); border-radius: calc(var(--u) * 1.6); white-space: nowrap;
+  font: 800 calc(var(--u) * 6.2)/1 var(--font); color: #fff; background: linear-gradient(#93e38c, #55c25d 60%, #37a64a);
+  text-shadow: 0 calc(var(--u) * .45) 0 #2b8a3c; box-shadow: inset 0 calc(var(--u) * -.8) 0 rgba(30,120,45,.4), inset 0 calc(var(--u) * .5) 0 rgba(255,255,255,.45), 0 calc(var(--u) * 1.2) calc(var(--u) * 2) rgba(40,150,60,.35); }
+.lvup .lv-ltr { width: calc(var(--u) * 24); height: calc(var(--u) * 20); display: grid; place-items: center; border-radius: calc(var(--u) * 4);
+  background: var(--cream); border: calc(var(--u) * 1) solid #f6b043; box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 2.6) rgba(120,80,40,.25); }
+.lvup .lv-ltr b { font: 800 calc(var(--u) * 13)/1 var(--font); color: #f27a1f; text-shadow: 0 calc(var(--u) * .6) 0 #f6c58a; margin-top: calc(var(--u) * -1.2); }
+.lvup.say .lv-ltr b { animation: ltrPop .5s ease-in-out infinite alternate; }
+.lvup .lv-sub { font: 800 calc(var(--u) * 3.4)/1 var(--font); color: #5a4636; background: #fff; border-radius: 999px; padding: calc(var(--u) * .8) calc(var(--u) * 2.4); }
+.lvup .lv-sub:empty { display: none; }
+@keyframes breathe2 { 50% { transform: scale(1.05); } }
+
+/* ── system buttons (sound, home) ─────────────────────────────────────────────────────────────────── */
+.sys { position: absolute; top: calc(var(--u) * 2); right: calc(var(--u) * 2); display: flex; align-items: center; gap: calc(var(--u) * 1.2); z-index: 40; }
+/* EN | 한 (game.js applyLang): Magic Block's toggle — two round flags, the one in use fills the white knob */
+.lang-tog { position: relative; flex: none; display: flex; align-items: center; gap: calc(var(--u) * .32); height: calc(var(--u) * 6.2); padding: 0 calc(var(--u) * .32);
+  border: 0; border-radius: 999px; background: linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,.45)); cursor: pointer; overflow: hidden;
+  box-shadow: 0 calc(var(--u) * .6) calc(var(--u) * 1.4) rgba(60,80,110,.2), inset 0 calc(var(--u) * -.35) 0 rgba(120,140,170,.15);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3); transition: transform .08s; }
+.lang-tog .knob { position: absolute; top: calc(var(--u) * .36); left: calc(var(--u) * .32); width: calc(var(--u) * 5.48); height: calc(var(--u) * 5.48);
+  border-radius: 50%; background: #fff; box-shadow: 0 calc(var(--u) * .2) calc(var(--u) * .45) rgba(70,50,120,.18); transition: transform .32s cubic-bezier(.3,1.5,.5,1); }
+.lang-tog[data-l="ko"] .knob { transform: translateX(calc(var(--u) * 5.8)); }
+.lang-tog .flag { position: relative; z-index: 1; display: grid; place-items: center; width: calc(var(--u) * 5.48); height: calc(var(--u) * 5.48); }
+.lang-tog .flag svg { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 calc(var(--u) * .13) rgba(0,0,0,.1); transition: transform .25s ease, opacity .25s ease, filter .25s ease; }
+.lang-tog .flag:not(.on) svg { transform: scale(.62); opacity: .55; filter: grayscale(.4); }
+.lang-tog:active { transform: scale(.96); }
+.sysbtn { width: calc(var(--u) * 6.2); height: calc(var(--u) * 6.2); border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(rgba(255,255,255,.82), rgba(255,255,255,.55)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 calc(var(--u) * .6) calc(var(--u) * 1.4) rgba(60,80,110,.2), inset 0 calc(var(--u) * -.35) 0 rgba(120,140,170,.15); transition: transform .15s; }
+.sysbtn:active { transform: scale(.9); }
+.sysbtn svg { width: 56%; height: 56%; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.sysbtn .spk { fill: var(--ink); stroke: none; }
+.sysbtn .x { display: none; stroke: #f0484e; }
+#app.muted .sysbtn .wave { display: none; }
+#app.muted .sysbtn .x { display: block; }
+/* phonics-api key (title with START only, top left): a teacher enters it once per device; the dot = green when the
+   company server checks the word, grey when it can't (no key / offline: the say turn is skipped, no card) */
+.sys.sys-left { right: auto; left: calc(var(--u) * 2); }
+#app:not([data-screen="title"]) #btnKey, #app.howto #btnKey,
+#app:not([data-screen="title"]) #btnChars, #app.howto #btnChars { display: none; }   /* CHARACTERS: on the title with START only, like the key */
+#btnKey { position: relative; }
+#btnKey .dot { position: absolute; right: 4%; top: 4%; width: 26%; height: 26%; border-radius: 50%; background: #b9b2c9;
+  box-shadow: 0 0 0 calc(var(--u) * .3) #fff; pointer-events: none; transition: background .2s; }
+#btnKey[data-api="on"] .dot { background: #34c98a; }
+
+.loading { position: absolute; inset: 0; z-index: 50; background: #cfe7ee; display: grid; place-items: center; transition: opacity .5s; }
+.loading i { width: calc(var(--u) * 7); height: calc(var(--u) * 7); border-radius: 50%; border: calc(var(--u) * 1) solid #fff; border-top-color: #5cbd5e; animation: spin2 .8s linear infinite; }
+.loading.done { opacity: 0; pointer-events: none; }
+@keyframes spin2 { to { transform: rotate(360deg); } }
+
+/* portrait / narrow */
+@media (max-aspect-ratio: 1/1) {
+  :root { --u: min(1vh, .95vw); }
+  .ribbon { top: calc(var(--u) * 10.5); }
+  /* Play Again + Next Level side by side covered the players' avatars at the bottom corners: stacked here */
+  .r-btns { flex-direction: column; gap: calc(var(--u) * 1.8); }
+  .r-btns .again { font-size: calc(var(--u) * 4.2); }          /* narrower: clear of the card piles beside the avatars */
+  .wchip { gap: calc(var(--u) * .45); padding: 0 calc(var(--u) * 1.1) 0 calc(var(--u) * .9); }   /* the name plate's height here too */
+  .wchip img { width: calc(var(--u) * 3); }
+  .target { top: calc(var(--u) * 24); }
+  .fly { top: 44%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ── top bar on the Toy Catch standard (user 2026-11-20: "상단 버튼들 크기도 제각각 같은데 Toy-Catch 기준으로 다 바꿔볼까?" → "응")
+   Toy Catch: button 7.6 tu, 3 tu from the top and the side, 0.17 button apart, tu = min(1vh, 100vw / 177.78). This game's
+   own --u (min(1vh, .62vw)) is redefined inside the bars so every part (the toggle's knob and flags too) keeps its shape:
+   6.2 local u = 7.6 tu. Landscape only — portrait keeps the game's own sizes. */
+@media (min-aspect-ratio: 1/1) {
+  .sys { --tu: min(1vh, calc(100vw / 177.78)); --u: calc(var(--tu) * 7.6 / 6.2);
+    top: calc(3 * var(--tu)); right: calc(3 * var(--tu)); gap: calc(.17 * 7.6 * var(--tu)); }
+  .sys.sys-left { right: auto; left: calc(3 * var(--tu)); }
+}
+
+/* ── the language toggle in Toy Catch's form (user 2026-11-20: "토글 형태는 이렇게 안에 그림자가 있는 형태로 통일해야해. 물론
+   컬러는 게임별로 조금씩 달라도"): a pill with a side (thickness), a groove pressed into it (inner shadow), a white knob
+   under the flag in use, the other flag small and dimmed — Toy Catch's proportions (shares of the button --hb), this game's colours. */
+.lang-tog { --hb: calc(var(--u) * 6.2); --e: calc(.09 * var(--hb)); overflow: visible; translate: 0 calc(-.5 * var(--e));
+  gap: calc(.03 * var(--hb)); padding: 0 calc(.08 * var(--hb)); border-radius: 999px; -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: radial-gradient(130% 80% at 50% -6%, rgba(255,255,255,.9) 0 40%, rgba(255,255,255,0) 52%), linear-gradient(#ffffff, #e3eef1); box-shadow: inset 0 0 calc(.05 * var(--hb)) #c3d8df, 0 var(--e) 0 0 #b5ccd4, 0 calc(var(--e) + .06 * var(--hb)) calc(.15 * var(--hb)) rgba(30,70,90,.28); }
+.lang-tog::before { content: ''; position: absolute; inset: calc(.07 * var(--hb)); border-radius: 999px; pointer-events: none;
+  background: linear-gradient(#d0e1e7, #e6f0f3); box-shadow: inset 0 calc(.05 * var(--hb)) calc(.08 * var(--hb)) rgba(30,80,100,.28); }
+.lang-tog .knob { position: absolute; top: calc(.1 * var(--hb)); left: calc(.1 * var(--hb)); width: calc(.8 * var(--hb)); height: calc(.8 * var(--hb));
+  margin: 0; border-radius: 50%; background: #fff; box-shadow: 0 calc(.03 * var(--hb)) calc(.07 * var(--hb)) rgba(30,70,90,.32); transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+.lang-tog[data-l="ko"] .knob { transform: translateX(calc(.87 * var(--hb))); }
+.lang-tog .flag { position: relative; z-index: 1; display: grid; place-items: center; width: calc(.84 * var(--hb)); height: calc(.84 * var(--hb)); }
+.lang-tog .flag svg { width: 86%; height: 86%; border-radius: 50%; box-shadow: none; filter: none; transition: transform .25s ease, opacity .25s ease, filter .25s ease; }
+.lang-tog .flag:not(.on) svg { transform: scale(.68); opacity: .6; filter: grayscale(.3); }
+
+/* the language is chosen on the intro (title) screen only, in every phonics game (user 2026-11-20: "국기선택은 인트로에만 넣어") */
+#app:not([data-screen="title"]) .lang-tog { display: none; }
+
+/* ── phones held sideways (2026-11-26): the --u sizes left buttons at 17–34 px and labels at 9–11 px on a ~340 px-tall
+   screen. Only here: bigger tap targets (bars 42.6 px, listen / Skip / JUMP ≥ 40, START / Play Again / Next ≥ 52), labels
+   ≥ 12 px, edge HUD inside the notch (env safe-area). Tablets (≥ 768 tall) and PCs (fine pointer) never match. */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  /* top bars: Toy Catch's proportions on a 5.6 px unit (button 7.6 tu = 42.6 px), close to the edges */
+  /* edges (round 2): 12 px off the top / sides, 14 px off the bottom (+ the safe areas), buttons 8 px apart */
+  .sys { --tu: 5.6px; top: calc(14px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); gap: 8px; }
+  .sys.sys-left { right: auto; left: calc(12px + env(safe-area-inset-left)); }
+  /* START 64 px tall (round 2), 16 from the bottom (≥ 14 at its breathing's peak); the title croc a little smaller so the
+     front teeth's letters stay clear of it (game.js FRAME.titlePhone) */
+  .title .start { font-size: 30px; padding: 16px 32px 18px; gap: 9px; bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .title .start.start-img { width: 183px; padding: 0; gap: 0; }   /* Eye Catch's phone START: 183 × 64 */
+  /* (≥ 12 px off the top at its bob's peak; 8 % smaller, so the croc's head under it stays clear of it) */
+  .title .logo { top: calc(var(--u) * 4.2 + 2px + env(safe-area-inset-top)); width: min(40.5vw, calc(var(--u) * 46)); }
+  .skip { right: calc(12px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); min-height: 42px; padding: 0 22px; font-size: 17px; }
+  /* the target card 12 px off the top, its croc badge tucked into its top-left corner (it stuck up .0947 cw) — the croc
+     keeps its size and place under it */
+  .target, #app.howto .target { top: calc(12px + env(safe-area-inset-top)); }
+  .target .bite { top: 0; }
+  .ribbon { top: calc(12px + env(safe-area-inset-top)); }
+  /* listen-again buttons on the cards: 64 px (round 2; target card 17 px, reveal card 31 px at first) — the reveal card's
+     hangs under the card's middle as before (game.js revealSlot nudges the card so it clears the "Your turn!" pill) */
+  .card .snd { font-size: 32px; bottom: -44px; }
+  /* the target card's speaker beside the card, on its right edge at mid-height: hanging under the card it reached
+     down over the croc's head */
+  .card.tgt .snd { font-size: 32px; left: calc(100% - var(--cw) * .05); top: 50%; bottom: auto; transform: translateY(-50%); }
+  .card.tgt.say-m .snd { animation-name: pillPulseSide; }
+  .jump { --js: 64px; }        /* JUMP on the reveal card's top corner toward the croc, as before */
+  .mic { --ms: 52px; }
+  /* HUD labels */
+  .glogo { left: calc(14px + env(safe-area-inset-left)); top: calc(14px + env(safe-area-inset-top)); }   /* (14: out of the rounded corner) */
+  .lvtag { left: calc(14px + env(safe-area-inset-left)); top: calc(14px + env(safe-area-inset-top) + var(--u) * 11.25 + 6px); font-size: 12.5px; }   /* 6 px under the logo (16u wide = 11.25u high), was 2 px */
+  .player { bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .player.p1 { left: calc(12px + env(safe-area-inset-left)); }
+  .player.p2 { right: calc(12px + env(safe-area-inset-right)); }
+  .turn { left: calc(12px + env(safe-area-inset-left)); bottom: calc(var(--u) * 24.8 + 6px + env(safe-area-inset-bottom)); }
+  #app[data-turn="1"] .turn { left: auto; right: calc(12px + env(safe-area-inset-right)); }
+  .player .name { font-size: 12.5px; }
+  .wchip { font-size: 12.5px; height: calc(12.5px * 1.1 + var(--u) * .9); }
+  .wchip img { width: 13px; }
+  .stack .count { width: 20px; height: 20px; font-size: 12px; }
+  .bubble.narrow p { font-size: 12.5px; }
+  .lvup .lv-sub { font-size: 12.5px; }
+  /* result: Play Again / Next Level */
+  /* result: Play Again / Next Level under the bitten card as before, as tall as fits between it and the 14 px bottom
+     margin (54-58 px); the win chips wrap upward before they reach the buttons */
+  .r-btns { gap: 18px; bottom: calc(16px + env(safe-area-inset-bottom)); }   /* (16: ≥ 14 at their breathing's peak) */
+  .player .wins { max-width: calc(var(--u) * 28); }
+  /* as tall as fits between the bitten card (bottom .53 H + 24.6 u) + 8 px and the bottom margin: 53 px on iPhone 13,
+     57 on Pixel 7 at rest */
+  .again { font-size: 22px; padding: 0 24px 2px; height: clamp(48px, calc(47vh - var(--u) * 24.6 - 24px), 64px); }
+  .again.round { width: clamp(48px, calc(47vh - var(--u) * 24.6 - 24px), 64px); height: clamp(48px, calc(47vh - var(--u) * 24.6 - 24px), 64px); padding: 0; }
+  /* CHARACTERS */
+  .ch-panel { padding-top: calc(var(--u) * 8); padding-bottom: calc(var(--u) * 7); gap: calc(var(--u) * 3.4); }
+  .ch-tab { height: 40px; font-size: 14px; gap: 6px; padding: 0 14px 0 5px; }
+  .ch-mini { width: 30px; height: 30px; }
+  .ch-who { font-size: 13px; }
+  .ch-close { width: 42px; height: 42px; right: -14px; top: -14px; }
+  .ch-wallet { right: 34px; }
+}
+
+@keyframes pillPulseSide { to { transform: translateY(-50%) scale(1.1); } }   /* (the phone's side speaker, above) */
+@keyframes pillPulseFlat { to { transform: scale(1.1); } }                    /* (the phone's say-turn card speaker) */
+
+/* rotate hint: phones held upright only (tablets / PCs never match) */
+.rotate-hint { display: none; }
+@media (orientation: portrait) and (max-width: 500px) and (pointer: coarse) {
+  .rotate-hint { --rh-bg: rgba(44, 86, 58, .9);
+    display: flex; position: fixed; inset: 0; z-index: 2147483647; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; padding: 24px; background: var(--rh-bg); color: #fff; text-align: center; pointer-events: auto; touch-action: none;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .rotate-hint svg { width: 112px; height: 112px; display: block; }
+  .rotate-hint .rh-phone { transform-origin: 48px 48px; animation: rhTurn 2s ease-in-out infinite; }
+  .rotate-hint p { margin: 0; font: 800 20px/1.3 var(--font, system-ui), system-ui, sans-serif; letter-spacing: .02em; }
+}
+@keyframes rhTurn { 0%, 18% { transform: rotate(0deg); } 50%, 78% { transform: rotate(90deg); } 100% { transform: rotate(0deg); } }

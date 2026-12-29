@@ -1,0 +1,17 @@
+# With-Ready games
+
+These are With-Ready's own copies of four G-Learning games (2026-12-29). They are changed here for the Poly Phonics
+pre-school curriculum. The original game repos are left alone, and a change here does not reach them (or the other way round).
+
+| Folder | Copied from | Commit |
+|---|---|---|
+| `puzzle/` | jinilee-hue/Phonics-Puzzle | b022342 |
+| `croco/` | jinilee-hue/Croco-Phonics | 620e905 |
+| `toy-catch/` | jinilee-hue/Toy-Catch | 61bd2bb |
+| `eye-catch/` | jinilee-hue/Eye-Catch | 023f7ba |
+
+- The copies contain each repo's tracked files only. The local `design/` folders and the `실행.command` launchers were not copied.
+- Weeks: `tools/build_data.mjs` (`PLAY`) places the games following slide 11 of the curriculum deck.
+- Links: the app opens `games/<folder>/?week=N`. Puzzle, Croco and Eye Catch also get `&lesson=N`.
+- Live: https://jinilee-hue.github.io/With-Ready/games/puzzle/ (and so on). Locally: http://127.0.0.1:5471/games/puzzle/
+- The games' build tools still read the shared `phonics-kit` from `~/Documents/Jini/2026/Phonics/phonics-kit`.

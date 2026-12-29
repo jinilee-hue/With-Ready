@@ -1,0 +1,658 @@
+/* Eye Catch — layout on a 2400 x 1792 stage (the mockups' own pixel grid), scaled to fit the window.
+   Colours live here as tokens; components only use var(--…). */
+:root {
+  --k: 0.5;
+  --font: 'Baloo 2', 'Jua', 'Apple SD Gothic Neo', sans-serif;
+  --cream: #fff6e6;
+  --cream-2: #f6e2c4;
+  --cream-edge: #ddb68f;
+  --cream-shadow: rgba(150, 96, 56, 0.35);
+  --ink: #6b3f22;
+  --ink-soft: rgba(107, 63, 34, 0.55);
+  --ink-black: #1d1b22;          /* the result card's words: black, no brown (user) */
+  --p1: #4f9ff0;
+  --p1-deep: #2f76d4;
+  --p1-ink: #1d4f96;
+  --p1-glow: rgba(79, 159, 240, 0.65);
+  --p2: #ff7fb4;            /* Player 2 = pink, like the pink card (user) */
+  --p2-deep: #e8508f;
+  --p2-ink: #a6285d;
+  --p2-glow: rgba(255, 127, 180, 0.65);
+  --rim-sky: #84d2f2;
+  --rim-sky-hi: #d6f4ff;
+  --rim-sky-deep: #3d9bcf;
+  --rim-gold: #f8c94a;
+  --rim-gold-hi: #fff2b8;
+  --rim-gold-deep: #d58f22;
+  --halo-sky: rgba(140, 208, 255, 1);
+  --halo-gold: rgba(255, 232, 160, 0.92);
+  --rim-pink: #ff9ec4;
+  --rim-pink-hi: #ffe2ee;
+  --rim-pink-deep: #e46a98;
+  --halo-pink: rgba(255, 150, 200, 1);
+  --tile: #ffe07a;
+  --tile-hi: #fff3bf;
+  --tile-edge: #f2bf35;
+  --tile-glow: rgba(255, 196, 46, 0.85);
+  --tile-ray: rgba(255, 214, 90, 0.75);
+  --halo-fade: rgba(255, 255, 255, 0.3);
+  --halo-core: rgba(255, 255, 255, 0.98);
+  --sel-core: rgba(255, 255, 252, 0.85);
+  --sel-mid: rgba(255, 248, 225, 0.35);
+  --sel-bloom: rgba(255, 224, 140, 0.6);
+  --sel-ring: rgba(255, 255, 255, 0.95);
+  --sel-ring-glow: rgba(255, 214, 120, 0.95);
+  --sel-spark: #fff6c8;
+  --spark-1: #fffbe8;
+  --spark-2: #ffe27a;
+  --spark-3: #ffc4de;
+  --spark-4: #bfeaff;
+  --label: #4e4a5a;
+  --wc-frame-lo: #eceef3;
+  --wc-edge: #d5d9e2;
+  --wc-line: rgba(30, 40, 70, 0.08);
+  --skip-bg: rgba(255, 255, 255, 0.42);
+  --skip-glass-hi: rgba(255, 255, 255, 0.58);   /* the quiet white-glass SKIP pill (top to bottom) */
+  --skip-glass-lo: rgba(255, 255, 255, 0.3);
+  --skip-shade: rgba(60, 40, 80, 0.18);
+  --skip-ink-shadow: rgba(90, 70, 120, 0.45);
+  --word-ink: #1f1d24;
+  --mic-gloss: rgba(255, 255, 255, 0.8);
+  --mic-on: #3fd98f;
+  --mic-on-deep: #18a865;
+  --skip-yel: #f4d885;        /* the tutor's horns as they look lit on screen (COL.horn #ecd682) */
+  --skip-yel-hi: #f8eab0;
+  --skip-yel-deep: #dcbd62;
+  --skip-yel-ink: #9a7420;
+  --skip-icon: #5e3d12;      /* dark brown: a white icon vanished on the yellow (user: "검은색이나 갈색으로") */
+  --mic-shade: rgba(20, 30, 70, 0.28);
+  --locked-filter: grayscale(1) brightness(1.06) contrast(.82);
+  /* system buttons: the tutor's lilac, so they read apart from the orange START (user: "조금 다른 컬러로"); lighter, the
+     tutor's own body colour, so they sit with the pastel room (user 2026-11-19 picked ② "튜터 몸색 연한 라일락") */
+  --btn-top: #eadcf3;
+  --btn-mid: #d4b6e2;
+  --btn-bot: #bf9bd0;
+  --btn-gloss: rgba(255, 250, 255, 0.75);
+  --btn-ring: #faf4fc;
+  --btn-drop: rgba(120, 80, 140, 0.24);
+  --btn-edge: #eeb37c;
+  --btn-edge-deep: #c9714a;
+  --btn-inner-shade: rgba(170, 60, 20, 0.35);
+  --btn-ink: #ffffff;
+  --btn-ink-shadow: rgba(105, 60, 130, 0.6);   /* stronger on the light lilac: the white icons stay readable */
+  --btn-chip-shade: rgba(150, 110, 170, 0.32);
+  --tin: #f2a6b4;
+  --tin-hi: #f9c3cc;
+  --tin-lo: #e08fa2;
+  --tin-shade: rgba(170, 70, 90, 0.3);
+  --tin-star: #fdd5dd;
+  --tin-wash: rgba(255, 240, 244, 0.14);
+  --tin-in-lo: #e6d3d6;
+  --tin-in: #fdf4f4;
+  --tin-letter: #fff0cf;
+  --tin-lid: #dd9ba1;
+  --card-stack: #f7f1e8;
+  --ray: rgba(255, 220, 120, 0.85);
+  --ray-core: rgba(255, 250, 225, 0.95);
+  --amb-ray: rgba(255, 255, 255, 0.7);       /* the light behind the deck: white, no yellow (user) */
+  --amb-ray-core: rgba(255, 255, 255, 0.95);
+  --ribbon-a: #7ff3ff;
+  --ribbon-b: #ff8ad8;
+  --ribbon-c: #ffe680;
+  --rim-l: #ffd42a;
+  --rim-l-deep: #f2b705;
+  --crown-gold: #ffcf3a;      /* the 3D crown on the result card (js/crown3d.js) */
+  --crown-gold-deep: #f0a21c;
+  --crown-pearl: #fff6e6;
+  --crown-gem-1: #ff6fa8;
+  --crown-gem-2: #4f9ff0;
+  --crown-gem-3: #3fd98f;
+  --rim-r: #ff9a3c;
+  --rim-r-deep: #ef6f1c;
+  --card: #fffdf8;
+  --card-face: #ffffff;
+  --card-edge: #f1e7d8;
+  --card-shadow: rgba(80, 60, 40, 0.28);
+  --glow: rgba(255, 246, 200, 0.95);
+  --glow-soft: rgba(255, 236, 160, 0.0);
+  --orange: #ff8a3d;
+  --orange-deep: #f0612a;
+  --pink: #ff5fa2;
+  --mint: #7fd8b8;
+  --api-off: #cdbba8;
+  --shade: rgba(60, 30, 20, 0.18);
+  --white-a60: rgba(255, 255, 255, 0.6);
+  --white-a30: rgba(255, 255, 255, 0.3);
+  --dim: rgba(40, 24, 18, 0.38);
+  --slot-bg: #f4f5f9;          /* CHARACTERS: a locked face's frame, the player tab not chosen; --slot-line: an unearned result star */
+  --slot-line: #ccd1dd;
+  --slot-ink: #b3b9c8;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--cream-2); font-family: var(--font); user-select: none; -webkit-user-select: none; }
+button { font: inherit; border: 0; background: none; padding: 0; cursor: pointer; color: inherit; }
+img { -webkit-user-drag: none; user-select: none; }
+
+/* the room fills the whole window (cover); the play area (stage) is fitted inside it, and the things that belong at the
+   screen edges (plates, buttons, sys, result dim) move out to the real edges by --ex / --ey (set in game.js fit()) */
+#backdrop { position: fixed; inset: 0; background: url(../assets/img/bg.webp?v=63245d8c) center / cover no-repeat; }
+#stage { position: absolute; left: 50%; top: 50%; width: 2400px; height: 1792px; transform: translate(-50%, -50%) scale(var(--k)); transform-origin: 50% 50%; overflow: visible; --ex: 0px; --ey: 0px; }
+#stage > .bg { display: none; }
+.layer { position: absolute; inset: 0; pointer-events: none; }
+.layer.back { z-index: 2; }
+#gl { position: absolute; left: 0; top: 0; width: 2400px; height: 1792px; z-index: 5; pointer-events: none; }
+.layer.front { z-index: 8; }
+.layer button { pointer-events: auto; }
+
+#stage[data-screen="title"] .game-el, #stage[data-screen="game"] .title-el { display: none !important; }
+
+/* ── title ─────────────────────────────────────────────────────────────── */
+.logo { position: absolute; left: 775px; top: 14px; width: 850px;   /* 1.25x (user) */   /* two lines, centred, clear of the tutor's horns */ transform-origin: 50% 70%; }
+.logo.drop { animation: logoDrop 1.1s cubic-bezier(.2, 1.4, .4, 1) both; }
+.logo.float { animation: logoFloat 4.2s ease-in-out infinite; }
+@keyframes logoDrop { 0% { transform: translateY(-520px) scale(.6) rotate(-6deg); opacity: 0; } 55% { opacity: 1; transform: translateY(18px) scale(1.04, .94); } 75% { transform: translateY(-10px) scale(.98, 1.03); } 100% { transform: none; } }
+@keyframes logoFloat { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-12px) rotate(-.4deg); } }
+.start { position: absolute; left: 779px; top: 1395px; width: 842px; height: 294px; border-radius: 147px; overflow: hidden; transform-origin: 50% 60%; }   /* 0.8x and a little lower: clear of the tutor's feet (user: "스타트 버튼이 좀 작게 …", "조금 내려") */
+.start img { width: 100%; height: 100%; display: block; }
+.start.in { animation: startIn .7s cubic-bezier(.2, 1.5, .4, 1) both, breathe 2.4s ease-in-out .9s infinite; }
+.start:active { transform: scale(.95) translateY(8px); animation: none; }
+.start .shine { position: absolute; top: 10%; bottom: 14%; width: 120px; left: -200px; background: linear-gradient(100deg, transparent, var(--white-a60), transparent); transform: skewX(-18deg); animation: shine 3.4s ease-in-out 1.4s infinite; border-radius: 40px; mix-blend-mode: soft-light; }
+@keyframes startIn { 0% { transform: scale(.2) rotate(-8deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+@keyframes shine { 0%, 55% { left: -200px; } 85%, 100% { left: 940px; } }
+
+/* ── cards are 3D (js/card3d.js); the "match!" tag stays HTML, on the card's top rim ── */
+.match-tag { position: absolute; width: 340px; transform: translate(-50%, -100%); pointer-events: none; animation: tagIn .5s cubic-bezier(.2, 1.6, .4, 1) both; filter: drop-shadow(0 6px 6px var(--cream-shadow)); z-index: 3; }
+@keyframes tagIn { 0% { transform: translate(-50%, -60%) scale(.3); opacity: 0; } 100% { transform: translate(-50%, -100%) scale(1); opacity: 1; } }
+/* light ribbons swirling round a card, golden ray burst (the reference video) */
+.ribbon { position: absolute; pointer-events: none; overflow: visible; }
+.ribbon path { fill: none; stroke-linecap: round; stroke-width: 14; filter: drop-shadow(0 0 10px var(--c)); stroke: var(--c); stroke-dasharray: var(--len) var(--len); stroke-dashoffset: var(--len); animation: ribbonDraw 1.2s cubic-bezier(.3, .6, .3, 1) forwards; }
+.ribbon path.thin { stroke-width: 6; animation-delay: .12s; }
+@keyframes ribbonDraw { 60% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: calc(var(--len) * -1); opacity: 0; } }
+.rays { position: absolute; width: var(--r); height: var(--r); margin: calc(var(--r) / -2) 0 0 calc(var(--r) / -2); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle closest-side, var(--ray-core) 0 18%, transparent 70%), repeating-conic-gradient(from 0deg, var(--ray) 0 6deg, transparent 6deg 15deg);
+  -webkit-mask: radial-gradient(circle closest-side, #000 30%, transparent 100%); mask: radial-gradient(circle closest-side, #000 30%, transparent 100%);
+  animation: rays 1.4s ease-out both; }
+@keyframes rays { 0% { transform: scale(.2) rotate(0); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1.25) rotate(40deg); opacity: 0; } }
+
+/* ── player plates ─────────────────────────────────────────────────────── */
+/* ── player pads (bottom corners): the score capsule and the big face button are ONE unit (user: "하나는 상태값이고
+   하나는 버튼인건 알겠는데 이걸 같이 묶을 수 있는 방법이 있을까? 위치는 아래가 맞는거 같고"). The capsule runs from under the
+   button toward the middle; the button sits on its outer end. Capsule: name + a mini card + the number of cards won. */
+.plate { position: absolute; top: calc(1490px + var(--ey)); height: 190px; width: 560px; border-radius: 95px; display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  border: 0; box-shadow: 0 16px 22px var(--cream-shadow), inset 0 -12px 0 var(--shade);   /* no cream / tan lines (user) */
+  color: var(--cream); font-weight: 800; line-height: 1; transition: filter .25s, opacity .25s; }
+.plate.p1 { left: calc(215px - var(--ex)); padding: 0 40px 0 200px; align-items: flex-start; background: linear-gradient(180deg, var(--p1), var(--p1-deep)); text-shadow: 0 5px 0 var(--p1-ink); }
+.plate.p2 { right: calc(215px - var(--ex)); padding: 0 200px 0 40px; align-items: flex-end; background: linear-gradient(180deg, var(--p2), var(--p2-deep)); text-shadow: 0 5px 0 var(--p2-ink); }
+.plate .pname { font-size: 50px; padding-top: 8px; white-space: nowrap; opacity: .92; }
+.plate .tally { display: flex; align-items: center; gap: 18px; }
+.plate .score { font-size: 100px; padding-top: 10px; min-width: 60px; display: inline-block; }
+.plate .score.bump { animation: scoreBump .7s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes scoreBump { 0% { transform: scale(1); } 35% { transform: scale(1.6) rotate(-6deg); } 100% { transform: scale(1); } }
+.plate .score.drop { animation: scoreDrop .6s ease-out; }   /* a card given back (game.js loseCard) */
+@keyframes scoreDrop { 0%, 100% { transform: none; } 20% { transform: translateY(14px) scale(.8); } 40% { transform: translateX(-12px); } 60% { transform: translateX(10px); } 80% { transform: translateX(-5px); } }
+/* a won card, small: the card back's sunburst + cream middle */
+/* the won-card icon = the real card back (user: "실제 카드 뒷면컬러로"): sunburst in the deck's colours with the deep
+   centre — Player 1 the sky back, Player 2 the pink back */
+.mini-card { width: 74px; height: 74px; border-radius: 50%; flex: none; border: 5px solid var(--mc);
+  background: radial-gradient(circle closest-side, var(--mc-deep) 0 56%, transparent 58%), repeating-conic-gradient(from 0deg, var(--mc) 0 12deg, var(--mc-hi) 12deg 24deg);
+  box-shadow: 0 5px 0 var(--mc-deep), 0 8px 10px var(--shade); }
+.plate.p1 .mini-card { --mc: var(--rim-sky); --mc-hi: var(--rim-sky-hi); --mc-deep: var(--rim-sky-deep); }
+.plate.p2 .mini-card { --mc: var(--rim-pink); --mc-hi: var(--rim-pink-hi); --mc-deep: var(--rim-pink-deep); }
+.plate.turn { animation: plateTurn 1s ease-in-out infinite; }
+.plate.p1.turn { box-shadow: 0 0 60px 18px var(--p1-glow), inset 0 -12px 0 var(--shade); }
+.plate.p2.turn { box-shadow: 0 0 60px 18px var(--p2-glow), inset 0 -12px 0 var(--shade); }
+@keyframes plateTurn { 50% { transform: scale(1.03); } }
+/* a locked player: the whole pad dims, not only the button */
+/* a locked player: the whole pad turns a SOLID soft grey — no transparency, which let the capsule show through the
+   button and the table through both (user: "영역이 비활성화되면서 겹쳐서 복잡해 보이는데") */
+#stage:has(#buzz1.locked) #plate1, #stage:has(#buzz2.locked) #plate2 { filter: var(--locked-filter); }
+
+/* ── buzzers: the pad's button (on the capsule's outer end) ───────────────────────────────── */
+.buzzer { position: absolute; top: calc(1428px + var(--ey)); width: 314px; height: 314px; border-radius: 50%; background: none; box-shadow: 0 26px 30px var(--cream-shadow); transition: transform .12s; }   /* no cream ring / tan edge (user) */
+.buzzer.p1 { left: calc(58px - var(--ex)); --c: var(--p1); --cd: var(--p1-deep); --glowc: var(--p1-glow); }
+.buzzer.p2 { right: calc(58px - var(--ex)); --c: var(--p2); --cd: var(--p2-deep); --glowc: var(--p2-glow); }
+.buzzer .dome { position: absolute; inset: 0;   /* the glow starts right at its edge */ border-radius: 50%; background: radial-gradient(circle at 38% 30%, var(--white-a60) 0 12%, transparent 30%), radial-gradient(circle at 50% 50%, var(--c) 0 55%, var(--cd) 100%);
+  box-shadow: inset 0 -18px 0 var(--shade), 0 12px 0 var(--cd); display: grid; place-items: center; transition: transform .1s, box-shadow .1s; }
+.buzzer .dome img { width: 66%; height: 66%; object-fit: contain; filter: drop-shadow(0 6px 4px var(--shade)); }
+.buzzer:active .dome, .buzzer.down .dome { transform: translateY(10px); box-shadow: inset 0 -8px 0 var(--shade), 0 2px 0 var(--cd); }
+.buzzer.ready { animation: buzzReady 1.6s ease-in-out infinite; }
+@keyframes buzzReady { 0%, 100% { box-shadow: 0 26px 30px var(--cream-shadow); } 50% { box-shadow: 0 0 70px 26px var(--glowc); } }
+.buzzer.locked { filter: var(--locked-filter); }
+.buzzer.chance { animation: buzzReady .9s ease-in-out infinite; }
+.buzzer .ring { position: absolute; inset: -38px; border-radius: 50%; border: 12px solid var(--c); opacity: 0; transform: scale(.9); pointer-events: none; }
+.buzzer.listen .ring { animation: ringOut 1.1s ease-out infinite; }
+.buzzer.listen .ring { --lv: 0; }
+@keyframes ringOut { 0% { opacity: .9; transform: scale(.92); } 100% { opacity: 0; transform: scale(1.32); } }
+/* the mic badge: a glossy candy ball in the player's colour (user: "마이크 버튼도 3d 볼륨감 있게") — top gloss, a darker
+   rim low down, an inner bottom shade, a cream ring and a soft drop shadow; the mic in white with a coloured shadow */
+/* placed in the player plate's empty space next to the card tally (user 2026-11-22: "마이크 버튼들이 플레이어 영역에 획득카드 옆에
+   빈영역에 들어가게"): the plate is 560×190 at buzzer-relative (157, 62), its text block starts 200 px in, so the mic's
+   centre sits at plate x 485 / mid-height — inside the plate's round end, clear of a two-digit score. Mirrored for P2.
+   pointer-events none: it lives inside the buzzer button, and a tap on the plate must not press it. */
+.buzzer .mic { position: absolute; left: 582px; top: 97px; width: 120px; height: 120px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(70% 45% at 46% 20%, var(--mic-gloss) 0 38%, transparent 70%), radial-gradient(circle at 50% 38%, var(--mic-on) 0 48%, var(--mic-on-deep) 100%);
+  box-shadow: 0 12px 18px var(--shade), inset 0 -10px 12px var(--mic-shade), inset 0 5px 6px var(--white-a30);   /* no white ring (user) */
+  display: grid; place-items: center; opacity: 0; transform: scale(.3); transition: opacity .2s, transform .3s cubic-bezier(.2, 1.6, .4, 1); }
+.buzzer.p2 .mic { left: auto; right: 582px; }
+.buzzer .mic svg { width: 64px; height: 64px; fill: none; stroke: var(--card-face); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 3px 0 var(--mic-on-deep)); }
+.buzzer.listen .mic { opacity: 1; transform: scale(calc(1 + var(--lv, 0) * .35)); }
+.buzzer.thinking .mic { opacity: 1; transform: scale(1); animation: think 0.8s linear infinite; }
+@keyframes think { 50% { transform: scale(.9); } }
+
+/* "press here": a white hand taps the button, a ripple on each tap (user: "플레이어들 버튼 누르라고 좀더 강조 … 손가락이나
+   화살표"). Shown on .cue (a player who hasn't pressed yet this game, or nobody pressed for a while) and .chance (the
+   rule demo, a second chance). The hand reaches in from the pad's side, finger on the dome */
+.buzzer .cue { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.buzzer.cue .cue, .buzzer.chance .cue { opacity: 1; }
+.buzzer.locked .cue, .buzzer.down .cue, .buzzer.listen .cue, .buzzer.thinking .cue { opacity: 0; }
+/* the hand is a 3D cartoon glove rendered once per player (js/hand3d.js, user: "3d 손가락으로", "만화 장갑"); --tx/--ty =
+   its fingertip in the box. It points UP at the button from below (user: "아래에서 위로"), the cuff running off the screen's
+   bottom edge, and taps along its finger */
+.buzzer .hand { position: absolute; left: calc(var(--ax) - var(--tx, 80px)); top: calc(50% - var(--ty, 10px)); width: 270px; height: 316px;
+  transform-origin: var(--tx, 80px) var(--ty, 10px); transform: rotate(var(--rot)) translateY(56px); filter: drop-shadow(0 12px 10px var(--shade)); }
+.buzzer.p1 .hand { --ax: 56%; --rot: -14deg; }
+.buzzer.p2 .hand { --ax: 44%; --rot: 14deg; }
+.buzzer.cue .hand, .buzzer.chance .hand { animation: tapHand 1.2s ease-in-out infinite; }
+@keyframes tapHand { 0%, 100% { transform: rotate(var(--rot)) translateY(56px); } 35%, 50% { transform: rotate(var(--rot)) translateY(0) scale(.94); } }
+/* each tap sends a ring out from the button's edge, white with the player's colour round it */
+.buzzer .ripple { position: absolute; inset: 0; border-radius: 50%; border: 12px solid var(--card-face); box-shadow: 0 0 0 6px var(--c), 0 0 24px 6px var(--glowc);
+  opacity: 0; transform: scale(.98); }
+.buzzer.cue .ripple, .buzzer.chance .ripple { animation: tapRipple 1.2s ease-out .42s infinite; }
+@keyframes tapRipple { 0% { opacity: .95; transform: scale(.98); } 70%, 100% { opacity: 0; transform: scale(1.32); } }
+
+/* the game screen's logo: EYE over CATCH, centred, letters clear of each other.
+   saturation is baked into logo-game.webp */
+.game-logo { position: absolute; left: 50%; top: calc(84px - var(--ey)); width: 520px;   /* bigger (user); a little lower (user: "게임화면에서는 로고 밑으로 조금 내려줘") */ transform: translateX(-50%); pointer-events: none; filter: drop-shadow(0 8px 10px var(--cream-shadow)); }
+
+/* the level (game.js LEVELS), display only: a small capsule in the top buttons' lilac right under the logo — "LEVEL n".
+   SKIP takes the same spot while the rules are explained, so the tag steps aside then.
+   20 stage px (8 px at 720 high) under the logo, which ends at 484 (user 2026-12-28: "로고와 너무 붙어있는거 아닌지" → "다 맞추고",
+   like Magic Block's — at 482 it touched the logo's rim) */
+.lv-tag { position: absolute; left: 50%; translate: -50% 0; top: calc(504px - var(--ey)); height: 74px; padding: 6px 30px 0 32px; border-radius: 37px;
+  display: flex; align-items: center; gap: 12px; pointer-events: none; color: var(--btn-ink); font-weight: 800; line-height: 1;
+  text-shadow: 0 3px 0 var(--btn-ink-shadow); background: linear-gradient(180deg, var(--btn-top), var(--btn-mid) 55%, var(--btn-bot));
+  box-shadow: 0 8px 14px var(--btn-drop), inset 0 4px 0 var(--btn-gloss); transition: opacity .3s; }
+.lv-tag span { font-size: 36px; letter-spacing: .08em; }
+.lv-tag b { font-size: 52px; }
+/* the lesson (js/cards.js, FPR K 1-10): "LESSON 2 Aa · LEVEL 3" — the letter pair, a dot between lesson and level */
+.lv-tag em { font-style: normal; font-size: 44px; margin-left: 2px; }
+.lv-tag .sep { width: 10px; height: 10px; border-radius: 50%; background: currentColor; margin: 0 8px; flex: none; }
+.skip-btn.show ~ .lv-tag { opacity: 0; }
+
+/* the word, big, after a match: under the small logo, above the cards (the tutor stands at the bottom) */
+.wordpop { position: absolute; left: 50%; top: 900px; z-index: 3; opacity: 0; pointer-events: none; transform: translate(-50%, -50%); }
+/* the word as a picture card, like the other phonics games' cards (Croco Phonics): the picture on top, the word under it
+   with its first sound in the point colour, a round speaker to hear it again; the edge in the winner's colour */
+.word-card { --cw: 430px; width: var(--cw); aspect-ratio: .86; display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  padding: calc(var(--cw) * .09) calc(var(--cw) * .09) calc(var(--cw) * .17); border-radius: calc(var(--cw) * .11); position: relative; isolation: isolate;
+  /* volume (user: "가운데 이미지 카드 자체도 볼륨감이"), white frame (user: "테두리 흰색이 나을거 같은데"): a white frame
+     shading to a light grey at the bottom, its own bottom border as the thickness (no seam), a soft drop shadow */
+  background: linear-gradient(180deg, var(--card-face) 0%, var(--card-face) 60%, var(--wc-frame-lo) 100%);
+  border-bottom: calc(var(--cw) * .035) solid var(--wc-edge);   /* the thickness = its own bottom border: no seam */
+  box-shadow: 0 calc(var(--cw) * .05) calc(var(--cw) * .08) var(--card-shadow), inset 0 calc(var(--cw) * .012) 0 var(--white-a60); }
+.word-card::before { content: ''; position: absolute; inset: calc(var(--cw) * .045); border-radius: calc(var(--cw) * .075); background: var(--card-face); z-index: -1;
+  box-shadow: inset 0 0 0 calc(var(--cw) * .004) var(--wc-line); }
+.word-card .pic { position: relative; min-height: 0; }
+.word-card .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.word-card .word { font: 700 calc(var(--cw) * var(--wf, .19))/1.05 var(--font); min-width: 0; overflow: visible; text-align: center; color: var(--word-ink); letter-spacing: .01em; white-space: nowrap; }
+.word-card .word b { color: var(--pink); font-weight: 800; }
+.word-card .snd { position: absolute; left: 50%; bottom: calc(var(--cw) * -.12); transform: translateX(-50%); width: calc(var(--cw) * .24); height: calc(var(--cw) * .24);
+  border-radius: 50%; display: grid; place-items: center; pointer-events: auto; cursor: pointer;
+  background: radial-gradient(70% 45% at 46% 20%, var(--mic-gloss) 0 38%, transparent 70%), radial-gradient(circle at 50% 38%, var(--edge) 0 48%, var(--edge-deep) 100%);
+  box-shadow: 0 0 0 7px var(--card-face), 0 10px 16px var(--shade), inset 0 -8px 10px var(--mic-shade); }
+.word-card .snd svg { width: 56%; height: 56%; fill: none; stroke: var(--card-face); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.word-card .snd:active { transform: translateX(-50%) scale(.92); }
+.wordpop.show { animation: popIn .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+.wordpop.hide { animation: popOut .3s ease-in both; }
+@keyframes popIn { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(-12deg); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); } }
+@keyframes popOut { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } }
+
+/* ── system buttons ────────────────────────────────────────────────────── */
+.sys { position: absolute; right: calc(60px - var(--ex)); top: calc(46px - var(--ey)); display: flex; gap: 18px; }   /* closer (user: "버튼 사이에 여백이 너무 넓은거 같고") */
+#stage[data-screen="game"] #btnLang { display: none; }   /* the language is chosen on the title only (user) */
+/* phonics-api key (title only): a teacher enters it once per device; the dot = mint when the company server judges
+   the words, sand when the on-device recogniser does (no key / offline) */
+#stage[data-screen="game"] #btnKey { display: none; }
+.sys.sys-left { right: auto; left: calc(60px - var(--ex)); }   /* away from the logo and the kids' buttons */
+#btnKey .dot { position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; border-radius: 50%; background: var(--api-off);
+  box-shadow: 0 0 0 6px var(--btn-ring); transition: background .2s; }
+#btnKey[data-api="on"] .dot { background: var(--mint); }
+/* the system buttons: a glossy candy body like START (user: "스타트 버튼처럼 느낌 비슷하게 이질감 없이") but lilac, ONE light
+   ring and a soft drop shadow — no outer edge and no solid band under it (user: "두께로 된게 너무 많아 … 맨 밑에 그림자형태로
+   면으로 들어간 라인은 삭제") */
+.sys-btn { width: 128px; height: 128px; border-radius: 50%; display: grid; place-items: center; position: relative;
+  background: radial-gradient(90% 55% at 50% 16%, var(--btn-gloss) 0 40%, transparent 72%), linear-gradient(180deg, var(--btn-top) 0%, var(--btn-mid) 55%, var(--btn-bot) 100%);
+  box-shadow: 0 10px 18px 4px var(--btn-drop), inset 0 6px 8px var(--white-a30); }   /* no white ring, shadow only (user) */
+.sys-btn svg { width: 56%; height: 56%; fill: none; stroke: var(--btn-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 3px 0 var(--btn-ink-shadow)); }
+.sys-btn:active { transform: translateY(3px) scale(.95); box-shadow: 0 5px 10px 2px var(--btn-drop); }
+#btnSound .off { display: none; }
+#btnSound[aria-pressed="false"] .on { display: none; }
+#btnSound[aria-pressed="false"] .off { display: inline; }
+.sys-btn.lang { width: auto; padding: 0 14px; border-radius: 64px; display: flex; gap: 10px; align-items: center; position: relative; }
+/* the language: round flags like the other phonics games (user: "파닉스 게임들 다 국기로 통일하자"); a white knob slides
+   under the chosen one (Croco Phonics / Magic Block) */
+.sys-btn.lang .knob { position: absolute; left: 14px; top: 50%; width: 96px; height: 96px; margin-top: -48px; border-radius: 50%; background: var(--btn-ring);
+  box-shadow: 0 4px 8px var(--btn-drop); transition: transform .28s cubic-bezier(.3, 1.4, .5, 1); }
+.sys-btn.lang[data-l="ko"] .knob { transform: translateX(106px); }
+.sys-btn.lang .flag { position: relative; z-index: 1; display: grid; place-items: center; width: 96px; height: 96px; }
+.sys-btn.lang .flag svg { width: 76px; height: 76px; border-radius: 50%; filter: none; stroke: none; box-shadow: 0 0 0 3px var(--shade); transition: transform .25s ease, opacity .25s ease, filter .25s ease; }
+.sys-btn.lang .flag:not(.on) svg { transform: scale(.7); opacity: .7; filter: grayscale(.3); }
+
+/* ── result ────────────────────────────────────────────────────────────── */
+.result { z-index: 6; position: absolute; inset: calc(-1 * var(--ey)) calc(-1 * var(--ex)); display: none; place-items: center; background: var(--dim); pointer-events: auto; }
+.result.show { display: grid; animation: fadeIn .4s both; }
+@keyframes fadeIn { from { opacity: 0; } }
+.res-card { width: 1300px; padding: 86px 96px 96px; border-radius: 120px; background: var(--card-face); box-shadow: 0 40px 60px var(--shade);   /* white, no tan frame (user: "배경색 흰색 … 갈색 테두리 선은 빼자") */ text-align: center; animation: popCard .7s cubic-bezier(.2, 1.5, .4, 1) both; }
+@keyframes popCard { 0% { transform: scale(.4) rotate(-6deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.res-faces { display: flex; justify-content: center; gap: 160px; }
+.res-p { position: relative; width: 300px; height: 300px; border-radius: 50%; display: grid; place-items: center; }
+.res-p.p1 { background: linear-gradient(180deg, var(--p1), var(--p1-deep)); } .res-p.p2 { background: linear-gradient(180deg, var(--p2), var(--p2-deep)); }
+.res-p img { width: 76%; }
+/* cards won = the in-game tally (a card back + the number) in a puffy capsule of the player's colour, like the pads;
+   white number, no brown lines or brown words (user: "카드 뒷면이랑 숫자 나오는구조로 역시 볼륨감 있는 박스에 … 갈색 선과
+   갈색 글씨 쓰지마") */
+.res-count { position: absolute; bottom: -76px; left: 50%; transform: translateX(-50%); height: 124px; padding: 0 40px 0 24px; border-radius: 62px;
+  display: flex; align-items: center; gap: 18px; color: var(--card-face); font-weight: 800;
+  box-shadow: 0 14px 20px var(--shade), inset 0 -11px 0 var(--shade), inset 0 9px 0 var(--white-a30); }
+.res-p.p1 .res-count { background: linear-gradient(180deg, var(--p1), var(--p1-deep)); text-shadow: 0 5px 0 var(--p1-ink); }
+.res-p.p2 .res-count { background: linear-gradient(180deg, var(--p2), var(--p2-deep)); text-shadow: 0 5px 0 var(--p2-ink); }
+.res-count b { font-size: 92px; line-height: 1; padding-top: 10px; min-width: 52px; }
+/* stars 0–3 by the cards won (game.js finish), under the count: gold like the crown, an unearned one a light grey */
+.res-stars { position: absolute; top: calc(100% + 100px); left: 50%; transform: translateX(-50%); display: flex; gap: 14px; }
+.res-stars i { position: relative; width: 88px; height: 88px; }
+.res-stars i::before { content: ''; position: absolute; inset: 0; background: var(--slot-line);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.res-stars i.on { filter: drop-shadow(0 6px 0 var(--rim-l-deep)) drop-shadow(0 10px 8px var(--shade)); }
+.res-stars i.on::before { background: linear-gradient(180deg, var(--rim-gold-hi) 0 14%, var(--rim-l) 42%, var(--rim-l-deep)); }
+.result.show .res-stars i.on { animation: starIn .55s cubic-bezier(.2, 1.6, .4, 1) .7s both; }
+.result.show .res-stars i.on:nth-child(2) { animation-delay: .9s; }
+.result.show .res-stars i.on:nth-child(3) { animation-delay: 1.1s; }
+@keyframes starIn { from { transform: scale(.2) rotate(-40deg); opacity: 0; } }
+.res-count .mini-card { width: 76px; height: 76px; }
+.res-p.p1 .mini-card { --mc: var(--rim-sky); --mc-hi: var(--rim-sky-hi); --mc-deep: var(--rim-sky-deep); }
+.res-p.p2 .mini-card { --mc: var(--rim-pink); --mc-hi: var(--rim-pink-hi); --mc-deep: var(--rim-pink-deep); }
+.res-p.win:not(.c3d)::before { content: ''; position: absolute; top: -118px; left: 50%; width: 170px; height: 120px; transform: translateX(-50%) rotate(-8deg); background: var(--rim-l);
+  clip-path: polygon(0 100%, 0 25%, 25% 60%, 50% 0, 75% 60%, 100% 25%, 100% 100%); filter: drop-shadow(0 6px 0 var(--rim-l-deep)); animation: crown .8s cubic-bezier(.2, 1.6, .4, 1) .3s both; }
+/* the 3D crown (js/crown3d.js): its own little WebGL canvas sitting on the winner's face, dropping in */
+.res-p .crown3d { position: absolute; top: -205px; left: 50%; width: 330px; height: 270px; transform: translateX(-50%); pointer-events: none; animation: crown .8s cubic-bezier(.2, 1.6, .4, 1) .3s both; }
+@keyframes crown { from { transform: translateX(-50%) translateY(-80px) scale(.2); opacity: 0; } }
+.res-p.win { animation: winBob 1.2s ease-in-out infinite; }
+@keyframes winBob { 50% { transform: translateY(-14px) scale(1.04); } }
+.res-title { margin: 228px 0 50px; /* room for the stars */ font-size: 120px; font-weight: 800; color: var(--ink-black); line-height: 1.05; }
+/* LEVEL UP! (game.js finish, the next game is one level up): the words in the logo's candy colours (like CHARACTERS) and
+   the new level on a gold medal, popping in after the stars, the medal glowing */
+.res-level { display: none; align-items: center; justify-content: center; gap: 34px; margin: -12px 0 58px; }
+.result.up .res-level { display: flex; animation: lvUp .7s cubic-bezier(.2, 1.6, .4, 1) 1.4s both; }
+.res-level .lu { font-size: 108px; font-weight: 800; line-height: 1; padding-top: 12px; letter-spacing: .02em; }
+.res-level .lu span { color: var(--c); text-shadow: 0 8px 0 var(--cd), 0 14px 16px var(--shade); }
+.res-level .medal { width: 150px; height: 150px; border-radius: 50%; display: grid; place-content: center; flex: none; color: var(--card-face);
+  background: linear-gradient(180deg, var(--rim-l) 0 30%, var(--rim-l-deep) 70%, var(--crown-gold-deep));   /* no pale top: white "LEVEL" reads */
+  box-shadow: 0 0 0 9px var(--card-face), 0 0 0 15px var(--rim-l), 0 16px 20px var(--shade), inset 0 -9px 0 var(--shade), inset 0 7px 0 var(--white-a30);
+  text-shadow: 0 4px 0 var(--orange-deep); line-height: .9; font-weight: 800; }
+.result.up .res-level .medal { animation: lvGlow 1.6s ease-in-out 2.1s infinite; }
+.res-level .medal small { font-size: 32px; letter-spacing: .08em; text-shadow: 0 3px 0 var(--orange-deep); }
+.res-level .medal b { font-size: 84px; padding-top: 4px; }
+.res-level.lesson .medal small { font-size: 27px; letter-spacing: .04em; }   /* "LESSON" (next lesson) inside the same medal */
+@keyframes lvUp { from { transform: scale(.2) rotate(-8deg); opacity: 0; } }
+@keyframes lvGlow { 50% { filter: drop-shadow(0 0 24px var(--tile-glow)); scale: 1.06; } }
+.res-btns { display: flex; justify-content: center; gap: 50px; }
+.pill { display: flex; align-items: center; gap: 22px; height: 160px; padding: 10px 64px 0 50px; border-radius: 80px; font-size: 72px; font-weight: 800; color: var(--card-face);
+  box-shadow: 0 18px 20px var(--shade), inset 0 -11px 0 var(--shade), inset 0 12px 0 var(--white-a30); text-shadow: 0 4px 0 var(--shade); }   /* no tan rings, no brown shadow (user) */
+.pill svg { width: 74px; height: 74px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; margin-top: -8px; }
+.pill.again { background: linear-gradient(180deg, var(--orange), var(--orange-deep)); }
+.pill.home { background: linear-gradient(180deg, var(--p1), var(--p1-deep)); }
+.pill:active { transform: scale(.95); }
+
+/* ── CHARACTERS (title): the cards won buy player faces (game.js renderChars). The result card's white panel; the title in
+   the logo's candy colours; the wallet (a card back + the cards to spend) top right; the two player tabs in the players'
+   colours; the six faces in round frames — lilac when free, the player's colour with a "1" / "2" badge when in use, grey
+   with a lock and a price chip when locked (the chip lights on the first tap, the second tap buys) ── */
+#stage[data-screen="game"] #btnChars { display: none; }   /* title only */
+.chars { z-index: 6; position: absolute; inset: calc(-1 * var(--ey)) calc(-1 * var(--ex)); display: none; place-items: center; background: var(--dim); pointer-events: auto; }
+.chars.show { display: grid; animation: fadeIn .3s both; }
+#stage:has(.chars.show) .fx { z-index: 7; }   /* the unlock sparkles over the panel */
+.chars-card { position: relative; width: 1960px; padding: 70px 90px 150px; border-radius: 120px; background: var(--card-face); box-shadow: 0 40px 60px var(--shade);
+  animation: popCard .6s cubic-bezier(.2, 1.5, .4, 1) both; }
+.chars-title { display: flex; justify-content: center; gap: 4px; margin-bottom: 56px; font-size: 130px; font-weight: 800; line-height: 1; padding-top: 14px; }
+.chars-title span { color: var(--c); text-shadow: 0 9px 0 var(--cd), 0 16px 18px var(--shade); }
+/* the wallet: the result's count capsule in orange, clear of the close button on the corner */
+.wallet { position: absolute; top: 78px; right: 180px; height: 124px; padding: 0 40px 0 22px; border-radius: 62px; display: flex; align-items: center; gap: 16px;
+  color: var(--card-face); font-weight: 800; background: linear-gradient(180deg, var(--orange), var(--orange-deep)); text-shadow: 0 5px 0 var(--shade);
+  box-shadow: 0 14px 20px var(--shade), inset 0 -11px 0 var(--shade), inset 0 9px 0 var(--white-a30); }
+.wallet b { font-size: 84px; line-height: 1; padding-top: 10px; min-width: 50px; text-align: center; }
+.wallet .mini-card, .ch .price .mini-card { --mc: var(--rim-sky); --mc-hi: var(--rim-sky-hi); --mc-deep: var(--rim-sky-deep); }
+/* the player choosing: Player 1 blue / Player 2 pink, the chosen tab filled, each with its face */
+.chars-tabs { display: flex; justify-content: center; gap: 44px; margin-bottom: 80px; }
+.ptab { display: flex; align-items: center; gap: 22px; height: 140px; padding: 0 60px 0 16px; border-radius: 70px; font-size: 64px; font-weight: 800; line-height: 1;
+  background: var(--slot-bg); box-shadow: inset 0 -9px 0 var(--slot-line); transition: transform .15s; }
+.ptab > span:last-child { padding-top: 10px; }
+.ptab.p1 { color: var(--p1-deep); --c: var(--p1); --cd: var(--p1-deep); --ci: var(--p1-ink); }
+.ptab.p2 { color: var(--p2-deep); --c: var(--p2); --cd: var(--p2-deep); --ci: var(--p2-ink); }
+.ptab .face { width: 108px; height: 108px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, var(--c), var(--cd)); }
+.ptab .face img { width: 80%; height: 80%; object-fit: contain; }
+.ptab.on { color: var(--card-face); background: linear-gradient(180deg, var(--c), var(--cd)); text-shadow: 0 5px 0 var(--ci); transform: scale(1.06);
+  box-shadow: 0 14px 20px var(--shade), inset 0 -11px 0 var(--shade), inset 0 9px 0 var(--white-a30); }
+.ptab.on .face { background: var(--card-face); box-shadow: inset 0 4px 8px var(--wc-line); }
+/* the faces: a glossy ring round a white face (like the 3D cards' rims) */
+.chars-grid { display: grid; grid-template-columns: repeat(6, 260px); gap: 44px; justify-content: center; }
+.ch { position: relative; width: 260px; height: 260px; border-radius: 50%; --rc: var(--btn-mid); --rc-hi: var(--btn-top); --rc-deep: var(--btn-bot);
+  background: linear-gradient(180deg, var(--rc-hi), var(--rc) 38%, var(--rc-deep)); box-shadow: 0 10px 0 var(--rc-deep), 0 18px 22px var(--shade); transition: transform .15s; }
+.ch img { position: absolute; left: 16px; top: 16px; width: 228px; height: 228px; padding: 16px; border-radius: 50%; object-fit: contain; display: block;
+  background: var(--card-face); box-shadow: inset 0 6px 10px var(--wc-line); }
+.ch:active { scale: .95; }
+.ch[data-who="1"] { --rc: var(--p1); --rc-hi: var(--rim-sky-hi); --rc-deep: var(--p1-deep); }
+.ch[data-who="2"] { --rc: var(--p2); --rc-hi: var(--rim-pink-hi); --rc-deep: var(--p2-deep); }
+.ch.mine, .ch.ask { transform: translateY(-14px); }   /* the tab player's face, the locked face asked about */
+.ch[data-who="1"].mine { box-shadow: 0 10px 0 var(--rc-deep), 0 0 50px 14px var(--p1-glow); }
+.ch[data-who="2"].mine { box-shadow: 0 10px 0 var(--rc-deep), 0 0 50px 14px var(--p2-glow); }
+.ch .who, .ch .lock { position: absolute; right: -10px; top: -10px; width: 92px; height: 92px; border-radius: 50%; display: none; place-items: center;
+  box-shadow: 0 0 0 7px var(--card-face), 0 8px 12px var(--shade); }
+.ch .who { padding-top: 10px; font-size: 62px; font-weight: 800; line-height: 1; color: var(--card-face); text-shadow: 0 4px 0 var(--shade); background: linear-gradient(180deg, var(--rc), var(--rc-deep)); }
+.ch[data-who="1"] .who, .ch[data-who="2"] .who { display: grid; }
+.ch.locked { --rc: var(--slot-line); --rc-hi: var(--slot-bg); --rc-deep: var(--slot-ink); }
+.ch.locked img { filter: var(--locked-filter); opacity: .5; }
+.ch .lock { background: linear-gradient(180deg, var(--btn-top), var(--btn-mid) 55%, var(--btn-bot)); }
+.ch .lock svg { width: 56%; height: 56%; fill: none; stroke: var(--btn-ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 0 var(--btn-ink-shadow)); }
+.ch.locked .lock { display: grid; }
+/* the price under a locked face: quiet until asked, then the wallet's orange, bigger, glowing */
+.ch .price { position: absolute; left: 0; right: 0; width: fit-content; margin: 0 auto; bottom: -46px; height: 96px; padding: 0 32px 0 12px; border-radius: 48px; display: none; align-items: center; gap: 12px;
+  color: var(--label); font-weight: 800; background: var(--card-face); box-shadow: 0 0 0 6px var(--slot-line), 0 10px 14px var(--shade); transition: scale .2s; }
+.ch .price b { font-size: 64px; line-height: 1; padding-top: 8px; }
+.ch .price .mini-card { width: 62px; height: 62px; border-width: 4px; }
+.ch.locked .price { display: flex; }
+.ch.ask .price { color: var(--card-face); background: linear-gradient(180deg, var(--orange), var(--orange-deep)); text-shadow: 0 4px 0 var(--shade); scale: 1.18;
+  box-shadow: 0 0 0 7px var(--card-face), 0 10px 14px var(--shade), inset 0 -8px 0 var(--shade), inset 0 7px 0 var(--white-a30); animation: askGlow 1.1s ease-in-out infinite; }
+@keyframes askGlow { 50% { filter: drop-shadow(0 0 22px var(--tile-glow)); } }
+/* not enough cards: the price and the wallet shake; the other player's face shakes; a bought / chosen face pops */
+.ch .price.shake, .wallet.shake, .ch.shake { animation: nudge .5s ease-out; }
+@keyframes nudge { 20% { translate: -16px 0; } 40% { translate: 14px 0; } 60% { translate: -9px 0; } 80% { translate: 5px 0; } }
+.ch.pop, .wallet b.pop { animation: chPop .55s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes chPop { 40% { scale: 1.16; } 70% { scale: .96; } }
+/* close: a lilac system button with an X on the panel's corner, the top bar's size (Toy Catch standard, below) */
+.chars-close { position: absolute; right: -30px; top: -30px; --tu: calc(min(1vh, calc(100vw / 177.78)) / var(--k)); width: calc(7.6 * var(--tu)); height: calc(7.6 * var(--tu)); }
+.chars-close svg { stroke-width: 3; }
+/* avatar3–6 (512², room round the head) beside avatar1 / 2 (cut to the head): drawn bigger so the heads match (game.js showPicks) */
+.buzzer .dome img.loose, .res-p img.loose, .ptab .face img.loose { scale: 1.25; }
+.ch img.loose { padding: 2px; }
+
+/* ── fx ────────────────────────────────────────────────────────────────── */
+.fx { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 2; }
+.spark { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); background: var(--c);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: spark var(--t, .9s) cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes spark { 0% { transform: translate(0, 0) scale(.2) rotate(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(160deg); opacity: 0; } }
+.confetti { position: absolute; top: -60px; width: var(--w); height: var(--h); background: var(--c); border-radius: 6px; animation: fall var(--t) linear var(--delay) both; }
+@keyframes fall { 0% { transform: translate(0, 0) rotate(0); } 100% { transform: translate(var(--dx), 1950px) rotate(var(--r)); } }
+.burst { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; box-shadow: 0 0 0 0 var(--c); animation: burst .7s ease-out both; }
+@keyframes burst { 0% { box-shadow: 0 0 0 0 var(--c); opacity: 1; } 100% { box-shadow: 0 0 0 var(--r) var(--c); opacity: 0; } }
+.firework { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--c); animation: fw var(--t, 1.2s) cubic-bezier(.15, .7, .3, 1) both; }
+@keyframes fw { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(var(--dx), calc(var(--dy) + 60px)) scale(.4); opacity: 0; } }
+/* "−1" over a player's count when a wrong word gives a card back (FX.minus): a cream pill in the player's colour */
+.minus { position: absolute; padding: 4px 34px 0; border-radius: 70px; background: var(--cream); color: var(--c); font: 800 96px/1.15 var(--font);
+  box-shadow: 0 8px 0 var(--shade), 0 14px 22px var(--cream-shadow); white-space: nowrap; animation: minusUp 1.6s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes minusUp { 0% { transform: translate(-50%, -30%) scale(.3); opacity: 0; } 18% { transform: translate(-50%, -100%) scale(1.15); opacity: 1; }
+  70% { transform: translate(-50%, -125%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -190%) scale(.9); opacity: 0; } }
+.tap-guard { display: none; }
+
+/* a picture flying to a plate / the bubble on the tutor */
+.flyer { position: absolute; z-index: 30; pointer-events: none; }
+
+
+/* SKIP the explanation = a quiet white-glass pill with the word SKIP, centred just under the game logo
+   (user 2026-11-22: "게임설명에 skip 버튼은 흰색바탕에 투명하게 넣어줘. 너무 잘보이지 않아도 되고" → "로고 밑으로 옮겨줘"; it must not
+   look like the say turn's yellow round JUMP: "모양이 같으면 안돼"). The other games' SKIP look: white see-through glass, white
+   letters with a soft purple-grey shadow, no arrow. The logo is 520 × 401 at top 84 (bottom 485); the card pile below it
+   starts near 744, so the pill sits in that gap. Shown only while the tutor explains (#btnSkip.show, game.js teach()). */
+.skip-btn { position: absolute; left: 50%; translate: -50% 0; top: calc(512px - var(--ey)); height: 100px; padding: 0 46px;
+  border-radius: 999px; display: flex; align-items: center; justify-content: center; z-index: 3;
+  font: 800 46px/1 'Baloo 2', var(--font); letter-spacing: .08em; color: var(--card-face);
+  text-shadow: 0 2px 5px var(--skip-ink-shadow);
+  background: linear-gradient(180deg, var(--skip-glass-hi), var(--skip-glass-lo));
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 8px 16px var(--skip-shade);
+  opacity: 0; pointer-events: none; transition: opacity .3s; }
+.skip-btn span { translate: 0 2px; }
+.skip-btn.show { opacity: 1; pointer-events: auto; }
+.skip-btn:active { transform: scale(.94); }
+
+/* JUMP in the say turn (phonics-kit README "공통 규칙" 2): Phonics Match's button as is — green, the white jumping child,
+   jumps in when the turn starts, hops when the guide's glove taps it. Jump = skip this word: nobody gets the card.
+   Beside the tutor's mouth on the SPEAKING player's side (p2 = the rules' SKIP spot, p1 its mirror): in reach of the
+   child who pressed, between the tutor and that pad, clear of both pads and both cards */
+.jump-btn { position: absolute; top: 1646px; width: 124px; height: 124px; border-radius: 50%; display: grid; place-items: center; z-index: 2;
+  /* the tutor's horn yellow with a dark-brown icon — this game's own jump button colour, as the user set it (11-20:
+     "skip 버튼 컬러 캐릭터 뿔처럼 노란색으로", "검은색이나 갈색으로"; 2026-11-22: "발화점프 버튼 내가 노란색으로 수정했던거 왜 초록으로
+     바뀌었어?") — not Phonics Match's green */
+  background: radial-gradient(70% 45% at 46% 20%, var(--skip-yel-hi) 0 38%, transparent 70%), radial-gradient(circle at 50% 38%, var(--skip-yel) 0 48%, var(--skip-yel-deep) 100%);
+  box-shadow: 0 12px 20px var(--shade), inset 0 -12px 14px var(--skip-yel-deep);
+  opacity: 0; scale: .4; pointer-events: none; transition: opacity .2s, scale .3s cubic-bezier(.2, 1.6, .4, 1), transform .12s ease; }
+.jump-btn.p1 { left: 818px; }
+.jump-btn.p2 { left: 1458px; }
+.jump-btn.show { opacity: 1; scale: 1; pointer-events: auto; animation: jump-in .62s cubic-bezier(.3, .7, .4, 1) both; }
+.jump-btn.show.poke { animation: jump-in .62s cubic-bezier(.3, .7, .4, 1) both, jump-hop .52s ease-out; }
+.jump-btn:active { transform: scale(.92); }
+.jump-btn svg { width: 64%; height: 64%; fill: none; stroke: var(--skip-icon); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 0 var(--skip-yel-hi)); }
+.jump-btn svg circle { fill: var(--skip-icon); stroke: none; }
+@keyframes jump-in { 0% { opacity: 0; translate: 0 60px; scale: .5; } 18% { opacity: 1; translate: 0 26px; scale: 1.08 .9; }
+  50% { translate: 0 -40px; scale: .94 1.07; } 78% { translate: 0 0; scale: 1.1 .9; } 100% { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes jump-hop { 0% { translate: 0 0; scale: 1; } 18% { translate: 0 5px; scale: 1.1 .9; } 50% { translate: 0 -36px; scale: .94 1.07; }
+  80% { translate: 0 0; scale: 1.1 .9; } 100% { translate: 0 0; scale: 1; } }
+/* the guide (once a game, the first quiet say turn): the speaking player's 3D glove (js/hand3d.js, copied from their
+   button) reaches in from that player's side and a little above, finger down onto it (from below, or flat from the
+   side, the glove was off the screen's bottom edge), and taps JUMP twice, the fingertip just under the button's centre (x 880 / 1520, y 1715); a sibling, not a child, so
+   the button's hops don't carry the hand */
+.jump-hand { position: absolute; left: calc(var(--cx) - var(--tx, 80px)); top: calc(1715px - var(--ty, 10px)); width: 270px; height: 316px; z-index: 3;
+  transform-origin: var(--tx, 80px) var(--ty, 10px); scale: .7; opacity: 0; pointer-events: none; filter: drop-shadow(0 12px 10px var(--shade)); }
+.jump-hand.p1 { --cx: 880px; --rot: 120deg; }
+.jump-hand.p2 { --cx: 1520px; --rot: -120deg; }
+.jump-hand.guide { animation: jumpPoke 2.4s ease-in-out both; }
+@keyframes jumpPoke { 0% { opacity: 0; transform: rotate(var(--rot)) translateY(170px); } 24% { opacity: 1; transform: rotate(var(--rot)) translateY(0); }
+  34% { transform: rotate(var(--rot)) translateY(0) scale(.86); } 46% { transform: rotate(var(--rot)) translateY(0); }
+  56% { transform: rotate(var(--rot)) translateY(0) scale(.86); } 74% { opacity: 1; transform: rotate(var(--rot)) translateY(0); }
+  100% { opacity: 0; transform: rotate(var(--rot)) translateY(150px); } }
+
+/* ── top bars on the Toy Catch standard (user 2026-11-20: "상단 버튼들 크기도 제각각 같은데 Toy-Catch 기준으로 다 바꿔볼까?" → "응")
+   Toy Catch: button 7.6 tu, 3 tu from the top and the side, 0.17 button apart, tu = min(1vh, 100vw / 177.78) on the
+   SCREEN. This stage is 2400×1792 design px scaled by --k, so the sizes are the screen sizes ÷ --k (and the toggle's
+   parts are shares of the button, as in Toy Catch) — the same size on screen as Toy Catch's at any window. */
+.sys { --tu: calc(min(1vh, calc(100vw / 177.78)) / var(--k)); --hb: calc(7.6 * var(--tu));
+  right: calc(3 * var(--tu) - var(--ex)); top: calc(3 * var(--tu) - var(--ey)); gap: calc(.17 * var(--hb)); }
+.sys.sys-left { right: auto; left: calc(3 * var(--tu) - var(--ex)); }
+.sys .sys-btn { width: var(--hb); height: var(--hb); }
+.sys .sys-btn.lang { width: auto; padding: 0 calc(.11 * var(--hb)); gap: calc(.078 * var(--hb)); border-radius: calc(.5 * var(--hb)); }
+.sys .sys-btn.lang .knob { left: calc(.11 * var(--hb)); width: calc(.75 * var(--hb)); height: calc(.75 * var(--hb)); margin-top: calc(-.375 * var(--hb)); }
+.sys .sys-btn.lang[data-l="ko"] .knob { transform: translateX(calc(.828 * var(--hb))); }
+.sys .sys-btn.lang .flag { width: calc(.75 * var(--hb)); height: calc(.75 * var(--hb)); }
+.sys .sys-btn.lang .flag svg { width: calc(.594 * var(--hb)); height: calc(.594 * var(--hb)); }
+
+/* ── the language toggle in Toy Catch's form (user 2026-11-20: "토글 형태는 이렇게 안에 그림자가 있는 형태로 통일해야해. 물론
+   컬러는 게임별로 조금씩 달라도"): a pill with a side (thickness), a groove pressed into it (inner shadow), a white knob
+   under the flag in use, the other flag small and dimmed — Toy Catch's proportions (shares of the button --hb), this game's colours. */
+.sys .sys-btn.lang { padding: 0 calc(.08 * var(--hb)); gap: calc(.03 * var(--hb)); }
+.sys .sys-btn.lang::before { content: ''; position: absolute; inset: calc(.07 * var(--hb)); border-radius: 999px; pointer-events: none;
+  background: linear-gradient(#cfb5de, #e6d6ef); box-shadow: inset 0 calc(.05 * var(--hb)) calc(.08 * var(--hb)) rgba(105, 60, 130, .34); }
+.sys .sys-btn.lang .knob { top: calc(.1 * var(--hb)); left: calc(.1 * var(--hb)); width: calc(.8 * var(--hb)); height: calc(.8 * var(--hb)); margin-top: 0;
+  background: #fff; box-shadow: 0 calc(.03 * var(--hb)) calc(.07 * var(--hb)) rgba(105, 60, 130, .34); }
+.sys .sys-btn.lang[data-l="ko"] .knob { transform: translateX(calc(.87 * var(--hb))); }
+.sys .sys-btn.lang .flag { width: calc(.84 * var(--hb)); height: calc(.84 * var(--hb)); }
+.sys .sys-btn.lang .flag svg { width: 86%; height: 86%; box-shadow: none; }
+.sys .sys-btn.lang .flag:not(.on) svg { transform: scale(.68); opacity: .6; filter: grayscale(.3); }
+
+/* ── phones held sideways (2026-11-26, "모바일 용을 고친다고 태블릿이나 pc버전이 깨지면 안돼"): only a short screen with a finger
+   pointer gets these rules — tablets (≥ 768 tall) and PCs (mouse) never match, so they stay exactly as above. A phone
+   shows the stage at ~0.19, so the top buttons came out 26 px, SKIP 19 px, JUMP 24 px and the names 9 px. Sizes here are
+   SCREEN px (÷ --k): 44 px buttons, 12 px+ words; same parts, same colours, same places — just bigger, re-spaced to fit. ── */
+:root { --rotate-bg: rgba(70, 40, 92, 0.92); }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  /* the gloves' cuffs run off the screen's bottom edge on purpose: clip them here so the page itself never scrolls */
+  body { position: fixed; inset: 0; overscroll-behavior: none; }
+  /* edges (user 2026-11-26: "너무 좌우 상하 여백없이 붙어있는건 아닌지"): every button keeps 12 px from the top and the sides and
+     14 px from the bottom; buttons side by side keep 8 px apart */
+  /* top corners: 44 px buttons, 8 px apart, 12 px from the top and the sides */
+  .sys { --hb: calc(44px / var(--k)); right: calc(12px / var(--k) - var(--ex)); top: calc(12px / var(--k) - var(--ey)); gap: calc(8px / var(--k)); }
+  .sys.sys-left { right: auto; left: calc(12px / var(--k) - var(--ex)); }
+  .chars-close { width: calc(44px / var(--k)); height: calc(44px / var(--k)); }
+  /* SKIP: 44 px high, 19 px word, still in the gap under the logo */
+  .skip-btn { height: calc(44px / var(--k)); padding: 0 calc(18px / var(--k)); font-size: calc(19px / var(--k)); }
+  /* LESSON n Xx · LEVEL n under the logo: 11 px labels, 15 px numbers — tighter than the big screens' so the longer tag
+     ("LESSON 10 Dd · LEVEL 6") stays clear of both cards' rims */
+  .lv-tag { height: calc(24px / var(--k)); padding: calc(2px / var(--k)) calc(8px / var(--k)) 0; gap: calc(3px / var(--k)); border-radius: calc(12px / var(--k)); }
+  .lv-tag { top: calc(484px + 6px / var(--k) - var(--ey)); }   /* 6 px under the logo on every phone */
+  .lv-tag span { font-size: calc(11px / var(--k)); letter-spacing: .04em; }
+  .lv-tag b { font-size: calc(15px / var(--k)); }
+  .lv-tag em { font-size: calc(12.5px / var(--k)); }
+  .lv-tag .sep { width: calc(3px / var(--k)); height: calc(3px / var(--k)); margin: 0 calc(2px / var(--k)); }
+  /* the pads: the player's name 12.5 px */
+  .plate .pname { font-size: calc(12.5px / var(--k)); }
+  /* each player's pad (score capsule + face button) grows as one, from its screen corner, so the button is 88 px
+     (5-year-old thumbs, ~1.5 cm — round 2), 16 px from the side and 14 px from the bottom; its insides (face, mic badge,
+     glove) keep their shares */
+  .buzzer, .plate { scale: calc(.28025 / var(--k)); }   /* 88 px ÷ (314 stage px × k) */
+  .buzzer.p1 { transform-origin: -58px 364px; }
+  .buzzer.p2 { transform-origin: 372px 364px; }
+  .plate.p1 { transform-origin: -215px 302px; }
+  .plate.p2 { transform-origin: 775px 302px; }
+  /* JUMP in the say turn: 64 px, its centre where it was across, 14 px up from the screen's bottom; the guide's glove follows */
+  .jump-btn { width: calc(64px / var(--k)); height: calc(64px / var(--k)); top: calc(1792px + var(--ey) - 78px / var(--k)); }
+  .jump-btn.p1 { left: calc(880px - 32px / var(--k)); }
+  .jump-btn.p2 { left: calc(1520px - 32px / var(--k)); }
+  .jump-hand { top: calc(1792px + var(--ey) - 46px / var(--k) + 7px - var(--ty, 10px)); }
+  /* the word card (round 3, "모바일에서 게임하기 편한 ui 구조로"): play waits while it shows (game.js win / nobody: phase 'reveal',
+     the buttons don't race), so on a phone it is a big card in the middle of the screen over a dimmed table — the picture
+     ~113 px, the word up to 32 px, the speaker 64 px hanging under it; LEVEL n steps aside meanwhile */
+  .wordpop { top: calc(896px + var(--ey) - 16px / var(--k)); }
+  .wordpop::before { content: ''; position: absolute; left: 50%; top: 50%; width: 30000px; height: 30000px; translate: -50% -50%; z-index: -1;
+    background: var(--dim); pointer-events: none; }
+  .word-card { --cw: calc(170px / var(--k)); padding-bottom: calc(38px / var(--k)); }
+  .word-card .snd { width: calc(64px / var(--k)); height: calc(64px / var(--k)); bottom: calc(-32px / var(--k)); }
+  #stage:has(.wordpop.show) .lv-tag { opacity: 0; }
+  /* result: Play again / Home 64 px high, 160 px+ wide, one line each (the card widens to hold them), LEVEL on the medal 12 px */
+  .res-card { width: auto; min-width: 1300px; }
+  .pill { white-space: nowrap; justify-content: center; min-width: calc(160px / var(--k)); height: calc(64px / var(--k)); gap: calc(8px / var(--k));
+    padding: calc(3px / var(--k)) calc(20px / var(--k)) 0 calc(16px / var(--k)); border-radius: calc(32px / var(--k)); font-size: calc(26px / var(--k)); }
+  .pill svg { width: calc(28px / var(--k)); height: calc(28px / var(--k)); }
+  /* START 64 px high (183 px wide), its centre where it was */
+  .start { width: calc(183px / var(--k)); height: calc(64px / var(--k)); left: calc(1200px - 91.5px / var(--k)); top: calc(1542px - 32px / var(--k)); border-radius: calc(32px / var(--k)); }
+  .res-level .medal { width: calc(46px / var(--k)); height: calc(46px / var(--k)); }
+  .res-level .medal small { font-size: calc(12px / var(--k)); }
+  .res-level.lesson .medal small { font-size: calc(10px / var(--k)); }
+  .res-level .medal b { font-size: calc(20px / var(--k)); }
+  /* CHARACTERS: the player tabs 42 px high, 14 px names; the prices 13 px */
+  .ptab { height: calc(42px / var(--k)); gap: calc(5px / var(--k)); padding: 0 calc(14px / var(--k)) 0 calc(4px / var(--k)); border-radius: calc(21px / var(--k)); font-size: calc(14px / var(--k)); }
+  .ptab .face { width: calc(34px / var(--k)); height: calc(34px / var(--k)); }
+  .chars-tabs { gap: calc(14px / var(--k)); }   /* 8 px+ apart with the chosen tab drawn 6 % bigger */
+  .ch .who, .ch .lock { width: calc(22px / var(--k)); height: calc(22px / var(--k)); }
+  .ch .who { font-size: calc(13px / var(--k)); }
+  .ch .price b { font-size: calc(13px / var(--k)); }
+}
+
+/* phones held upright: a full-screen card asks to turn the phone (the game is made for the wide screen) */
+.rotate-hint { display: none; }
+@media (orientation: portrait) and (max-width: 500px) and (pointer: coarse) {
+  .rotate-hint { position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    padding: 24px; color: var(--card-face); background: var(--rotate-bg); text-align: center; touch-action: none; }
+  .rotate-hint svg { width: 132px; height: 132px; overflow: visible; filter: drop-shadow(0 3px 6px var(--shade)); }
+  .rotate-hint .rh-dev { transform-box: view-box; transform-origin: 50% 50%; animation: rhTurn 2s ease-in-out infinite; }
+  .rotate-hint p { margin: 0; font: 800 22px / 1.2 var(--font); letter-spacing: .02em; }
+}
+@keyframes rhTurn { 0%, 15% { transform: rotate(0); } 55%, 85% { transform: rotate(90deg); } 100% { transform: rotate(0); } }

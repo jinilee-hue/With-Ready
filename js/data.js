@@ -93,10 +93,17 @@ window.WR_DATA = {
     },
     {
      "cat": "game",
-     "name": "Toy Catch",
+     "name": "Phonics Puzzle",
      "sub": "POLY Game",
-     "url": "https://jinilee-hue.github.io/Toy-Catch/",
-     "thumb": "996aded9a9d1.webp"
+     "url": "games/puzzle/?week=1&lesson=1",
+     "thumb": "48c8c971cc0b.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Croco Phonics",
+     "sub": "POLY Game",
+     "url": "games/croco/?week=1&lesson=1",
+     "thumb": "6f92ab943476.webp"
     }
    ]
   },
@@ -184,10 +191,24 @@ window.WR_DATA = {
     },
     {
      "cat": "game",
-     "name": "Croco Phonics",
+     "name": "Phonics Puzzle",
      "sub": "POLY Game",
-     "url": "https://jinilee-hue.github.io/Croco-Phonics/?lesson=2",
-     "thumb": "6f92ab943476.webp"
+     "url": "games/puzzle/?week=2&lesson=2",
+     "thumb": "48c8c971cc0b.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Toy Catch",
+     "sub": "POLY Game",
+     "url": "games/toy-catch/?week=2",
+     "thumb": "996aded9a9d1.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Eye Catch",
+     "sub": "POLY Game",
+     "url": "games/eye-catch/?week=2&lesson=2",
+     "thumb": "555f48dac0a0.webp"
     }
    ]
   },
@@ -275,10 +296,17 @@ window.WR_DATA = {
     },
     {
      "cat": "game",
-     "name": "Eye Catch",
+     "name": "Toy Catch",
      "sub": "POLY Game",
-     "url": "https://jinilee-hue.github.io/Eye-Catch/?lesson=3",
-     "thumb": "555f48dac0a0.webp"
+     "url": "games/toy-catch/?week=3",
+     "thumb": "996aded9a9d1.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Croco Phonics",
+     "sub": "POLY Game",
+     "url": "games/croco/?week=3&lesson=3",
+     "thumb": "6f92ab943476.webp"
     }
    ]
   },
@@ -366,10 +394,17 @@ window.WR_DATA = {
     },
     {
      "cat": "game",
-     "name": "Magic Block",
+     "name": "Phonics Puzzle",
      "sub": "POLY Game",
-     "url": "https://jinilee-hue.github.io/Magic-Block/?lesson=4",
-     "thumb": "631091c06975.webp"
+     "url": "games/puzzle/?week=4&lesson=4",
+     "thumb": "48c8c971cc0b.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Eye Catch",
+     "sub": "POLY Game",
+     "url": "games/eye-catch/?week=4&lesson=4",
+     "thumb": "555f48dac0a0.webp"
     }
    ]
   },
@@ -452,8 +487,22 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Phonics Puzzle",
      "sub": "POLY Game",
-     "url": "https://jinilee-hue.github.io/Phonics-Puzzle/?lesson=5",
+     "url": "games/puzzle/?week=5&lesson=5",
      "thumb": "48c8c971cc0b.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Toy Catch",
+     "sub": "POLY Game",
+     "url": "games/toy-catch/?week=5",
+     "thumb": "996aded9a9d1.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Croco Phonics",
+     "sub": "POLY Game",
+     "url": "games/croco/?week=5&lesson=5",
+     "thumb": "6f92ab943476.webp"
     }
    ]
   },
@@ -526,10 +575,17 @@ window.WR_DATA = {
     },
     {
      "cat": "game",
-     "name": "Phonics Run",
+     "name": "Toy Catch",
      "sub": "POLY Game",
-     "url": "https://jinilee-hue.github.io/Phonics-Run/?lesson=6",
-     "thumb": "0d2d3648bfef.webp"
+     "url": "games/toy-catch/?week=6",
+     "thumb": "996aded9a9d1.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Eye Catch",
+     "sub": "POLY Game",
+     "url": "games/eye-catch/?week=6&lesson=6",
+     "thumb": "555f48dac0a0.webp"
     }
    ]
   },
@@ -595,10 +651,17 @@ window.WR_DATA = {
     },
     {
      "cat": "game",
-     "name": "Phonics Match",
+     "name": "Phonics Puzzle",
      "sub": "POLY Game",
-     "url": "https://jinilee-hue.github.io/Phonics-Match/?tutor=3d",
-     "thumb": "e66610fa2b2b.webp"
+     "url": "games/puzzle/?week=7&lesson=7",
+     "thumb": "48c8c971cc0b.webp"
+    },
+    {
+     "cat": "game",
+     "name": "Croco Phonics",
+     "sub": "POLY Game",
+     "url": "games/croco/?week=7&lesson=7",
+     "thumb": "6f92ab943476.webp"
     }
    ]
   }

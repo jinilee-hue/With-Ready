@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#cfe7ee">
+<title>Croco Phonics</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%8A%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/font.css">
+<link rel="stylesheet" href="css/font-ko.css">
+<link rel="stylesheet" href="css/style.css">
+<!-- the "turn your phone sideways" hint is for phones only: an iPad's narrow Split View / Slide Over pane looks like an
+     upright phone to the CSS query, so a screen whose short side is over 500 px (every tablet) never shows it -->
+<style>.not-phone .rotate-hint { display: none !important; }</style>
+<script>try { if (Math.min(screen.width, screen.height) > 500) document.documentElement.classList.add('not-phone'); } catch (e) { /* no screen info */ }</script>
+</head>
+<body>
+<div id="app" data-screen="title" data-turn="0">
+  <!-- playroom backdrop (the user's croco_phonics_bg2.png → assets/img/bg.webp, tools/import_art.py) + floating sparkles -->
+  <div class="room" aria-hidden="true">
+    <i class="mote" style="--x:31%;--y:13%;--c:#ff9fc4;--d:0s"></i><i class="mote" style="--x:63%;--y:11%;--c:#b3a2ff;--d:-1.2s"></i>
+    <i class="mote" style="--x:73%;--y:24%;--c:#ff9fc4;--d:-2.4s"></i><i class="mote" style="--x:24%;--y:29%;--c:#8fe0b6;--d:-.6s"></i>
+    <i class="mote" style="--x:69%;--y:35%;--c:#ffc36b;--d:-3.1s"></i><i class="mote" style="--x:38%;--y:40%;--c:#8fd6ff;--d:-1.7s"></i>
+    <i class="mote" style="--x:58%;--y:31%;--c:#8fe0b6;--d:-2.9s"></i><i class="mote" style="--x:27%;--y:46%;--c:#b3a2ff;--d:-.9s"></i>
+  </div>
+
+  <!-- the title's letters go round the croc (game.js orbitFrame): the back half under the croc's canvas, the front over it -->
+  <div class="orbit orbit-back" aria-hidden="true"></div>
+  <canvas id="croc" aria-label="Crocodile — tap a tooth"></canvas>
+  <div class="orbit orbit-front" aria-hidden="true"></div>
+
+  <!-- picture cards (decor, title only; no floating letters in the game — user: "게임화면에 떠있는 m 핑크색 알파벳은 빼줘") -->
+  <div class="deco" aria-hidden="true">
+    <div class="fly fly-l" data-word="monkey"></div>
+    <div class="fly fly-r" data-word="map"></div>
+    <div class="lay lay-l" data-word="mouse"></div>
+    <div class="lay lay-r" data-word="moon"></div>
+  </div>
+
+  <!-- title -->
+  <section class="title">
+    <img class="logo" src="assets/img/logo.webp" alt="Croco Phonics" draggable="false">
+    <button id="start" class="start start-img" aria-label="START"><img src="assets/img/start.webp" alt="" draggable="false"><i class="shine" aria-hidden="true"></i></button>
+    <!-- the level START plays (the saved one = continue) and the levels to pick from (game.js levelMenu; phonics-progress.js) -->
+    <button id="lvPick" class="lvpick" aria-haspopup="true" aria-expanded="false" aria-label="Level 1"><span class="n">1</span><b>Mm</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 14.5 12 9l5.5 5.5"/></svg></button>
+  </section>
+  <div class="lvmenu" id="lvMenu" aria-hidden="true"><div class="lm-panel" role="dialog" aria-label="Levels"></div></div>
+  <!-- CHARACTERS: the cards kept by saying the word buy clay kids for the players (game.js charsShow; localStorage
+       croco.wallet.v1 / croco.owned.v1 / croco.pick.v1) -->
+  <div class="chars" id="chars" aria-hidden="true">
+    <div class="ch-panel" role="dialog" aria-labelledby="chTitle">
+      <div class="ch-title" id="chTitle" data-i18n="chars">CHARACTERS</div>
+      <div class="ch-wallet" aria-label="Cards"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect class="bk" x="8.2" y="2.2" width="12" height="16" rx="2.4" transform="rotate(12 14.2 10.2)"/><g transform="rotate(-7 10 13)"><rect class="bd" x="4" y="5" width="12" height="16" rx="2.4"/><path class="st" d="M10 9.4l.88 2.39 2.54.1-1.99 1.57.69 2.45L10 14.5l-2.12 1.41.69-2.45-1.99-1.57 2.54-.1z"/></g></svg><b class="ch-n">0</b></div>
+      <div class="ch-tabs" role="tablist">
+        <button class="ch-tab" role="tab" data-p="0"><span class="ch-mini"><img alt="" draggable="false"></span><span data-i18n="p1">Player 1</span></button>
+        <button class="ch-tab" role="tab" data-p="1"><span class="ch-mini"><img alt="" draggable="false"></span><span data-i18n="p2">Player 2</span></button>
+      </div>
+      <div class="ch-grid"></div>
+      <button class="sysbtn ch-close" aria-label="Close" data-i18n-aria="a_close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+    </div>
+  </div>
+
+  <!-- game HUD -->
+  <section class="hud">
+    <img class="glogo" src="assets/img/logo.webp" alt="" draggable="false">
+    <div class="lvtag" id="lvTag" aria-live="polite"><span class="n">Level 1</span><span class="s">Mm</span></div>
+    <div class="lvup" id="lvUp" aria-live="polite"><div class="lv-rb"><span class="t">Level 1!</span></div><div class="lv-ltr"><b>Mm</b></div><div class="lv-sub"></div></div>
+    <div class="player p1" data-p="0">
+      <div class="ava"><img src="assets/img/p1.webp" alt="" draggable="false"></div>
+      <div class="name" data-i18n="p1">Player 1</div>
+      <div class="stack" aria-label="Player 1 cards"></div>
+      <div class="wins"></div>
+    </div>
+    <div class="player p2" data-p="1">
+      <div class="ava"><img src="assets/img/p2.webp" alt="" draggable="false"></div>
+      <div class="name" data-i18n="p2">Player 2</div>
+      <div class="stack" aria-label="Player 2 cards"></div>
+      <div class="wins"></div>
+    </div>
+    <div class="target" id="target" aria-live="polite"></div>
+    <div class="turn" id="turn"><span class="t">Player 1's Turn!</span><span class="hand-ico" aria-hidden="true"></span></div>
+    <div class="hint" id="hint" aria-hidden="true"><img src="assets/img/hand.webp" alt="" draggable="false"></div>
+    <div class="bubble" id="bubble" aria-live="polite"><p></p></div>
+    <div class="mic" id="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0" fill="none" stroke="#ff7d2e" stroke-width="2.2" stroke-linecap="round"/><path d="M12 17.5V21" stroke="#ff7d2e" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+  </section>
+  <button id="skip" class="skip" aria-label="Skip the explanation" data-i18n-aria="a_skip"><span data-i18n="skip">Skip</span></button>
+  <div class="cards" id="cards"></div>
+  <!-- JUMP: skip saying this word (no card for it) — Phonics Match's say-card button (phonics-kit rule F0) -->
+  <button id="jump" class="jump" type="button" aria-label="Jump" data-i18n-aria="a_jump"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12 12.2) scale(1.12) translate(-12 -12)"><circle cx="15.4" cy="4.1" r="2.45"/><path d="M14.1 7.1 11.2 12"/><path d="M13.6 8.3 18.3 6.2"/><path d="M13.6 8.3 9.3 6.5"/><path d="M11.2 12 14.8 13.5 13 16.5"/><path d="M11.2 12 8 14.3 5 12.9"/><path d="M7.8 20.9h9.8"/></g></svg></button>
+
+  <!-- result -->
+  <section class="result" id="result" aria-live="polite">
+    <div class="ribbon"><i class="rb-tail l"></i><i class="rb-tail r"></i><div class="rb-band"><span class="rb-txt"><span id="rbText">Player 1 Wins!</span><img id="rbImg" alt="" draggable="false"></span></div></div>
+    <div class="podium">
+      <div class="champ"><div class="crown" aria-hidden="true"></div><div class="ava"><img id="champImg" src="assets/img/p1.webp" alt=""></div></div>
+    </div>
+    <div class="r-btns">
+      <button id="next" class="start again next"><span class="nl" data-i18n="next">Next Level</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h13.5M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="again" class="start again round" aria-label="Play Again" data-i18n-aria="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 7.75 10h-2.1A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35A7.96 7.96 0 0 0 12 4z"/></svg></button>
+    </div>
+  </section>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <div class="sys sys-left">
+    <button id="btnKey" class="sysbtn" aria-label="발음 인식 서버 키" data-api="unknown"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="3.6"/><path d="M11.6 12H20.5M17.6 12v3.2M20.5 12v2.4"/></svg><i class="dot"></i></button>
+    <button id="btnChars" class="sysbtn" aria-label="Characters" data-i18n-aria="a_chars"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20.2c.8-3.9 3.8-6.3 7.4-6.3s6.6 2.4 7.4 6.3"/></svg></button>
+  </div>
+  <div class="sys">
+    <button id="btnLang" class="lang-tog" data-l="en" aria-label="Language: English or Korean" data-i18n-aria="a_lang" aria-pressed="false">
+        <span class="knob"></span>
+        <span class="flag on" data-l="en"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="flag-en"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#flag-en)"><rect width="24" height="24" fill="#fff"/><rect y="0" width="24" height="1.85" fill="#b22234"/><rect y="3.69" width="24" height="1.85" fill="#b22234"/><rect y="7.38" width="24" height="1.85" fill="#b22234"/><rect y="11.08" width="24" height="1.85" fill="#b22234"/><rect y="14.77" width="24" height="1.85" fill="#b22234"/><rect y="18.46" width="24" height="1.85" fill="#b22234"/><rect y="22.15" width="24" height="1.85" fill="#b22234"/><rect width="12" height="12.92" fill="#3c3b6e"/><g fill="#fff"><circle cx="1.6" cy="1.8" r=".7"/><circle cx="4.5" cy="1.8" r=".7"/><circle cx="7.4" cy="1.8" r=".7"/><circle cx="10.3" cy="1.8" r=".7"/><circle cx="3.05" cy="3.7" r=".7"/><circle cx="5.95" cy="3.7" r=".7"/><circle cx="8.85" cy="3.7" r=".7"/><circle cx="1.6" cy="5.6" r=".7"/><circle cx="4.5" cy="5.6" r=".7"/><circle cx="7.4" cy="5.6" r=".7"/><circle cx="10.3" cy="5.6" r=".7"/><circle cx="3.05" cy="7.5" r=".7"/><circle cx="5.95" cy="7.5" r=".7"/><circle cx="8.85" cy="7.5" r=".7"/><circle cx="1.6" cy="9.4" r=".7"/><circle cx="4.5" cy="9.4" r=".7"/><circle cx="7.4" cy="9.4" r=".7"/><circle cx="10.3" cy="9.4" r=".7"/><circle cx="3.05" cy="11.3" r=".7"/><circle cx="5.95" cy="11.3" r=".7"/><circle cx="8.85" cy="11.3" r=".7"/></g></g></svg></span>
+        <span class="flag" data-l="ko"><svg viewBox="-12 -12 24 24" aria-hidden="true"><defs><clipPath id="flag-ko"><circle r="12"/></clipPath></defs><g clip-path="url(#flag-ko)"><rect x="-18" y="-12" width="36" height="24" fill="#fff"/><g transform="rotate(33.69)"><path d="M-6 0a6 6 0 0 1 12 0 3 3 0 0 0-6 0 3 3 0 0 1-6 0z" fill="#cd2e3a"/><path d="M-6 0a6 6 0 0 0 12 0 3 3 0 0 0-6 0 3 3 0 0 1-6 0z" fill="#0047a0"/></g><g fill="#151515"><g transform="rotate(33.69) translate(-10.2 0)"><rect x="-1.55" y="-2.8" width=".9" height="5.6"/><rect x="-.15" y="-2.8" width=".9" height="5.6"/><rect x="1.25" y="-2.8" width=".9" height="5.6"/></g><g transform="rotate(33.69) translate(10.2 0)"><rect x="-2.2" y="-2.8" width=".9" height="2.5"/><rect x="-2.2" y=".3" width=".9" height="2.5"/><rect x="-.75" y="-2.8" width=".9" height="2.5"/><rect x="-.75" y=".3" width=".9" height="2.5"/><rect x=".7" y="-2.8" width=".9" height="2.5"/><rect x=".7" y=".3" width=".9" height="2.5"/></g><g transform="rotate(-33.69) translate(10.2 0)"><rect x="-2.2" y="-2.8" width=".9" height="2.5"/><rect x="-2.2" y=".3" width=".9" height="2.5"/><rect x="-.75" y="-2.8" width=".9" height="5.6"/><rect x=".7" y="-2.8" width=".9" height="2.5"/><rect x=".7" y=".3" width=".9" height="2.5"/></g><g transform="rotate(-33.69) translate(-10.2 0)"><rect x="-1.55" y="-2.8" width=".9" height="5.6"/><rect x="-.15" y="-2.8" width=".9" height="2.5"/><rect x="-.15" y=".3" width=".9" height="2.5"/><rect x="1.25" y="-2.8" width=".9" height="5.6"/></g></g></g></svg></span>
+      </button>
+    <button id="btnSound" class="sysbtn" aria-label="Sound on/off" data-i18n-aria="a_sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5v5a1 1 0 0 0 1 1h3l4.3 3.6a.8.8 0 0 0 1.3-.6V5.5a.8.8 0 0 0-1.3-.6L8 8.5H5a1 1 0 0 0-1 1z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
+    <button id="btnHome" class="sysbtn" aria-label="Exit" data-i18n-aria="a_exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H13"/><path d="M10 12h10"/><path d="M16.5 8.5 20 12l-3.5 3.5"/></svg></button>
+  </div>
+  <div class="loading" id="loading"><i></i></div>
+</div>
+<!-- phones held upright: ask for landscape (CSS shows it only under the portrait-phone query) -->
+<div class="rotate-hint" aria-live="polite"><svg viewBox="0 0 96 96" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><g class="rh-phone"><rect x="34" y="22" width="28" height="52" rx="5.5"/><path d="M44 28.5h8"/></g><path d="M54.3 12.5A36 36 0 0 1 81.8 35.7"/><path d="M74.7 30.8 81.8 35.7 84.1 27.4"/></g></svg><p>Turn your phone sideways</p></div>
+
+<script src="js/words.js"></script>
+<script src="js/card-boxes.js"></script>
+<script src="js/rb-text.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/voice-data.js"></script>
+<script src="js/bgm-data.js"></script>
+<script src="js/bgm-game-data.js"></script>
+<script src="vendor/three.iife.js"></script>
+<script src="js/sdf.js"></script>
+<script src="js/croc.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/phonics-api.js?v=242b00eb"></script>
+<script src="js/phonemes.js"></script>
+<script src="js/stt.js"></script>
+<script src="js/phonics-progress.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

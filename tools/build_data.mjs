@@ -3,8 +3,8 @@
 // Schedule (draft, 2026-12-22 — the user hasn't fixed which item goes in which week yet):
 //   7 weeks from Mon 2027-01-11 (Mon–Fri weeks). Each list is cut into 7 nearly equal parts in order, extras to the early weeks.
 //   Letter Song = Phonics Letter Sound Chant (A type) a→z · Alphabet Song = 'Alphabet Song' + 'Dance with ABC' songs (no Live xmas)
-//   Chant = the Star Jelly / Puzzle / Word Family / In Context chants · G-Learning = ONLY the user's own 7 phonics games, one a week
-//   (?lesson=week) — the Constella G-Learning shelf is out (user 2026-12-22: "내가 만든 파닉스 게임 7개 정도만")
+//   Chant = the Star Jelly / Puzzle / Word Family / In Context chants · G-Learning = the user's own games only (the Constella
+//   G-Learning shelf is out, user 2026-12-22) — since 2026-12-29 four of them on the curriculum's days, see below
 import { PLAN } from '../../With-Family/js/plan.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,13 +37,26 @@ const chantName = x => {
 };
 const chantOrder = x => /^Lesson 1/.test(x.label) ? 0 : /Star Jelly Stage/.test(x.label) ? 1 : /Star Jelly All/.test(x.label) ? 2 : /Puzzle/.test(x.label) ? 3 : /Word Family/.test(x.label) ? 4 : 5;
 const chants = [...C.chants].sort((a, b) => chantOrder(a) - chantOrder(b)).map(x => { const [n, s] = chantName(x); return item('chant', x, n, s); });
-// G-Learning: the user's 7 POLY games, one a week (lesson games get ?lesson=<week>)
-const POLY = ['Toy Catch', 'Croco Phonics', 'Eye Catch', 'Magic Block', 'Phonics Puzzle', 'Phonics Run', 'Phonics Match'];
-const polyGames = POLY.map((name, w) => { const x = C.games.find(g => g.label === name);
-  const url = /\?lesson=\d+/.test(x.url) ? x.url.replace(/\?lesson=\d+/, '?lesson=' + (w + 1)) : x.url;
-  return item('game', x, name, 'POLY Game', url); });
+// G-Learning (user 2026-12-29): only 4 games, played from With-Ready's own copies in games/ (copied from the game repos — see
+// games/README.md) and placed as the curriculum deck says ("Poly Phonics_Curriculum.pptx" slide 11: Day 1–2 · Day 3–4 · Day 5;
+// Picture Reveal and Picture Match there are not ours). ?week=N keeps each week's card its own (done/stamp go by url);
+// the lesson games also get ?lesson=N as before.
+const GAMES = { 'Phonics Puzzle': 'puzzle', 'Croco Phonics': 'croco', 'Toy Catch': 'toy-catch', 'Eye Catch': 'eye-catch' };
+const LESSON = new Set(['Phonics Puzzle', 'Croco Phonics', 'Eye Catch']);
+const PLAY = [                                        // each week's games in day order
+  ['Phonics Puzzle', 'Croco Phonics'],                // W1  Puzzle C D · Croco A–D
+  ['Phonics Puzzle', 'Toy Catch', 'Eye Catch'],       // W2  Puzzle E F · Toy Catch G H · Eye Catch E–H
+  ['Toy Catch', 'Croco Phonics'],                     // W3  Toy Catch I J · Croco I–L
+  ['Phonics Puzzle', 'Eye Catch'],                    // W4  Puzzle O P · Eye Catch M–P
+  ['Phonics Puzzle', 'Toy Catch', 'Croco Phonics'],   // W5  Puzzle Q R · Toy Catch S T · Croco Q–T
+  ['Toy Catch', 'Eye Catch'],                         // W6  Toy Catch U V · Eye Catch U–X
+  ['Phonics Puzzle', 'Croco Phonics'],                // W7  Puzzle A–M, N–Z · Croco A–Z
+];
+const game = (name, w) => item('game', C.games.find(g => g.label === name), name, 'POLY Game',
+  `games/${GAMES[name]}/?week=${w}` + (LESSON.has(name) ? `&lesson=${w}` : ''));
+const polyGames = PLAY.map((list, w) => list.map(name => game(name, w + 1)));
 
-const parts = { letter: split(letters), abc: split(abc).map((a, w) => [...a, ...split(dance)[w]]), chant: split(chants), game: polyGames.map(g => [g]) };
+const parts = { letter: split(letters), abc: split(abc).map((a, w) => [...a, ...split(dance)[w]]), chant: split(chants), game: polyGames };
 const day = (d, n) => { const t = new Date(d + 'T00:00:00'); t.setDate(t.getDate() + n); return t; };
 const md = t => `${t.getMonth() + 1}/${t.getDate()}`;
 const iso = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;   // local date (toISOString would shift a day in KST)

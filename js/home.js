@@ -38,6 +38,10 @@ window.WRHome = (() => {
   const isOpen = n => n <= cur;
   const done = () => get(DONE, {});
   const seen = x => !!done()[x.url];
+  // 메뉴별 lists a menu's items; a G-Learning game comes back in several weeks (curriculum schedule, user 2026-12-29), so there
+  // it shows once — the copy for its latest open week, or its first week (locked) before that
+  const menuItems = k => k !== 'game' ? ALL.filter(x => x.cat === k)
+    : [...new Set(ALL.filter(x => x.cat === 'game').map(x => x.name))].map(n => { const xs = ALL.filter(x => x.cat === 'game' && x.name === n); return xs.filter(x => isOpen(x.w)).pop() || xs[0]; });
   // which boxes were opened: in demo mode only for this visit (user 2026-12-22: "2주차까지 열어놓고 3주차 열게끔" — every reload shows
   // week 3 still tied up, ready to be opened again); otherwise kept in wr.opened
   const openedNow = {};
@@ -275,7 +279,7 @@ window.WRHome = (() => {
       const w = D.weeks[s.n - 1], lts = `<span class="sh-lts" aria-label="${w.letters.map(l => l[0]).join(' ')}">${w.letters.map(l => `<img src="assets/img/letters/${l[0].toLowerCase()}.webp" alt="" draggable="false">`).join('')}</span>`;
       return head(WEEKC[w.n - 1], `Week ${w.n}`, w.label, 'w' + w.n, w.items, lts);
     }
-    const c = CAT[s.k], items = ALL.filter(x => x.cat === s.k);
+    const c = CAT[s.k], items = menuItems(s.k);
     return head(c.c, c.name, `${items.length}개`, s.k, items);
   }
   const sheetKey = () => sheet ? (sheet.kind === 'week' ? 'w' + sheet.n : sheet.k) : '';
@@ -509,7 +513,7 @@ window.WRHome = (() => {
     // Letter Song: one row of letter-character cards like Chant / G-Learning (user 2026-12-22 — was the A–Z block board)
     // every menu (Chant · Alphabet Song · Letter Song · G-Learning) = ONE plain row swiped sideways, like 주차별 — no stage / shelf / TV
     // (user 2026-12-22: "틀에 넣으니까 이상해", then "Alphabet Song도 다른 ui와 통일")
-    return `<div class="rail" id="hRail" data-k="${selCat}">${ALL.filter(x => x.cat === selCat).map(card).join('')}</div>` + RNAV;
+    return `<div class="rail" id="hRail" data-k="${selCat}">${menuItems(selCat).map(card).join('')}</div>` + RNAV;
   }
 
   // ---------------------------------------------------------------- draw

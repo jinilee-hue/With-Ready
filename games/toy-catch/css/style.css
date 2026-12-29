@@ -1,0 +1,620 @@
+/* Toy Catch — page styles. Sizes: --u (screen unit: 1 % of a 16:9 screen's height) for the HUD;
+ * --mu (machine unit = machine width / 125.6, i.e. the mockup's 1 % at 16:9) for things that hang round the machine,
+ * with --mx (machine middle x) and --mt (marquee top y) — game.js measures the 3D machine and sets them. */
+:root {
+  --u: min(1vh, calc(100vw / 177.78));
+  /* one height for the HUD boxes — score, friends tray, time, sound / exit, EN/한 (user: "박스들 높이 통일해서 줄여줘";
+     the target letter pill and its speaker in the middle keep their size). Everything in those boxes is a share of it. */
+  --hb: calc(7.6 * var(--u));
+  --mu: 1vh; --mx: 50vw; --mt: 12.5vh;
+  --dropX: 50vw; --dropY: 93vh; --joyX: 62vw; --joyY: 92vh; --downX: 50vw; --downY: 95vh; --downW: 20vh; --downH: 9vh;
+  --font: 'Baloo 2', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --ink: #2b2a55;
+  --navy: #213a8f;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #8fd0f5; }
+body { font-family: var(--font); color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: none; }
+button { font-family: inherit; border: 0; padding: 0; background: none; cursor: pointer; color: inherit; }
+#app { position: fixed; inset: 0; overflow: hidden; }
+
+/* ── background (lined up with the machine by game.js fitBg) ── */
+.bg {
+  position: absolute; inset: 0; z-index: 0;
+  background: url(../assets/img/bg.webp) 50% 50% / cover no-repeat, linear-gradient(#5bb8f2 0%, #a8dcfa 45%, #e8c79c 75%, #d9a878 100%);
+  transform-origin: var(--mx) 55%;
+  transition: transform 1.2s cubic-bezier(.2, .8, .2, 1);
+}
+#app[data-screen="game"] .bg, #app[data-screen="result"] .bg { transform: scale(1.04); }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; }
+#fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; }
+
+/* ── floating coins, notes, sparkles ── */
+.deco { position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: opacity .35s; }
+/* (while the camera is down at the prize door / coin slot, the side coins and notes would float over the cabinet) */
+#app.shot .deco, #app.shot .logo { opacity: 0; }
+.deco > i { position: absolute; left: calc(var(--mx) + var(--x) * var(--mu)); top: calc(var(--mt) + var(--y) * var(--mu)); translate: -50% -50%; font-style: normal; }
+/* a letter coin in Magic Block's block pastels (Phonics-Jenga tower.ts PASTELS: base / light / edge / ink): a soft matte
+   face, a raised rim with a groove inside it, the coin's edge as a band under it, and the letter stamped in like the
+   blocks' letters (ink, with a light lip under it). It bobs (transform) and every 4.2 s spins round twice
+   (scale only goes 1 → edge-on → 1, never negative: a mirrored letter would show) */
+.coin {
+  --w: calc(9.8 * var(--k, 1) * var(--mu));
+  --top: color-mix(in srgb, var(--base) 55%, var(--light));
+  --low: color-mix(in srgb, var(--base) 60%, var(--edge));
+  width: var(--w); height: var(--w); border-radius: 50%;
+  display: grid; place-items: center; padding-bottom: calc(var(--w) * .07); box-sizing: border-box;
+  font: 800 calc(var(--w) * .62) / 1 var(--font); color: var(--ink);
+  text-shadow: 0 calc(var(--w) * .028) 0 var(--light);
+  background:
+    radial-gradient(circle at 31% 25%, rgba(255,255,255,.7) 0 4%, rgba(255,255,255,0) 16%),
+    radial-gradient(circle closest-side, var(--top) 0, var(--base) 52%, var(--low) 70%, var(--edge) 71% 75%, rgba(0,0,0,0) 76%),
+    radial-gradient(circle at 50% 30%, var(--light) 0, var(--top) 45%, var(--base) 78%, var(--edge) 100%);
+  box-shadow:
+    inset 0 calc(var(--w) * -.04) calc(var(--w) * .05) color-mix(in srgb, var(--edge) 70%, transparent),
+    0 calc(var(--w) * .065) 0 color-mix(in srgb, var(--edge) 82%, #000),
+    0 calc(var(--w) * .12) calc(var(--w) * .14) rgba(60,50,90,.22);
+  animation: bob 3.4s ease-in-out infinite, coinSpin 4.2s ease-in-out infinite;
+  animation-delay: var(--d), var(--f);
+}
+.p-pink { --base: #f7afc3; --ink: #a8365f; --light: #ffd6e2; --edge: #e893ad; }
+.p-butter { --base: #f8dc80; --ink: #86600a; --light: #fff0bd; --edge: #e5c35d; }
+.p-mint { --base: #a8e2c4; --ink: #1f7650; --light: #d6f4e4; --edge: #86cfa8; }
+.p-sky { --base: #aad5f2; --ink: #1f5f94; --light: #d7ecfb; --edge: #87bee6; }
+.p-lavender { --base: #cab9f2; --ink: #5539a3; --light: #e7defb; --edge: #ad99e6; }
+.p-peach { --base: #ffc8a7; --ink: #a2511f; --light: #ffe3d1; --edge: #f1ab82; }
+@keyframes coinSpin {
+  0%, 74%, 100% { scale: 1 1; filter: brightness(1); }
+  79% { scale: .07 1; filter: brightness(.9); }
+  84% { scale: 1 1; filter: brightness(1.04); }
+  89% { scale: .07 1; filter: brightness(.9); }
+  94% { scale: 1 1; filter: brightness(1); }
+}
+/* the logo's music notes (cut out of it), same bob + sway as before */
+.note {
+  height: calc(var(--h, 8) * var(--mu)); aspect-ratio: var(--ar); background: center / contain no-repeat;
+  filter: drop-shadow(0 calc(.45 * var(--mu)) calc(.5 * var(--mu)) rgba(40,40,90,.22));
+  animation: bob 2.6s ease-in-out infinite, sway 3.2s ease-in-out infinite; animation-delay: var(--d);
+}
+.n-beamed { background-image: url(../assets/img/notes/beamed-blue.webp); --ar: 1.195; }
+.n-pink { background-image: url(../assets/img/notes/pink.webp); --ar: .589; }
+.n-red { background-image: url(../assets/img/notes/red.webp); --ar: .631; }
+.n-blue { background-image: url(../assets/img/notes/blue.webp); --ar: .503; }
+.spark { width: calc(var(--s) * 1.3 * var(--mu)); height: calc(var(--s) * 1.3 * var(--mu)); background: radial-gradient(circle, #fff7c2 0 18%, #ffd43b 40%, transparent 72%); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); animation: twinkle 2.2s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-1.3 * var(--mu))); } }
+@keyframes sway { 0%, 100% { rotate: -8deg; } 50% { rotate: 8deg; } }
+@keyframes twinkle { 0%, 100% { transform: scale(.55) rotate(0); opacity: .55; } 50% { transform: scale(1.15) rotate(25deg); opacity: 1; } }
+#app[data-screen="result"] .deco { opacity: .4; }
+
+/* ── title: logo + START ── */
+.logo {
+  position: absolute; z-index: 5; left: var(--mx); top: calc(var(--mt) - 12.5 * var(--mu)); width: calc(64 * var(--mu));
+  translate: -50% 0; pointer-events: none; filter: drop-shadow(0 calc(.8 * var(--mu)) calc(1.2 * var(--mu)) rgba(30,40,110,.3));
+  animation: logoBob 3.6s ease-in-out infinite;
+  transition: transform .7s cubic-bezier(.5, 0, .75, 0), opacity .5s;
+}
+@keyframes logoBob { 0%, 100% { margin-top: 0; } 50% { margin-top: calc(-.9 * var(--mu)); } }
+#app:not([data-screen="title"]) .logo { transform: translateY(-70vh) scale(.8); opacity: 0; }
+
+/* START: block letters on a blue slab, drawn into canvases by game.js buildStart() after the intro mockup;
+   the box is the mockup's 610 × 216 px around the button (1 mu = 15.36 px) */
+.start {
+  position: absolute; z-index: 6; left: var(--dropX); top: var(--dropY); translate: -50% -50%;
+  width: calc(39.7 * var(--mu)); aspect-ratio: 610 / 216; padding: 0; border: 0; background: none;
+  transition: opacity .4s, transform .4s;
+}
+.start canvas { position: absolute; display: block; pointer-events: none; }
+/* the slab's top face and the letters lie on the panel together: one perspective tilt, hinged at the top face's front
+   edge (crop y 165 = 73.61% of the box). scaleY undoes the tilt's squash, so only the narrowing toward the top shows:
+   565/599 at the back edge, as in the mockup (game.js buildStart) */
+.start .tilt { position: absolute; inset: 0; pointer-events: none; transform-origin: 50% 73.61%;
+  transform: perspective(calc(82.65 * var(--mu))) rotateX(30deg) scaleY(1.1547); }
+/* (the letters' weight wave runs in game.js buildStart: it swaps pre-drawn weights, the outline stays still) */
+@keyframes breathe { 0%, 100% { scale: 1; } 50% { scale: 1.045; } }   /* (the results screen's play-again button) */
+.start:active { scale: .96; }
+#app:not([data-screen="title"]) .start, #app.inserting .start { opacity: 0; pointer-events: none; transform: scale(.6); }
+
+/* ── HUD (no lines inside the boxes — user: "상단에 박스들에 선 들어가있는건 삭제"): one row, no word labels (user: "상단 ui가 너무 복잡해") — score + caught-friends tray on the left, the target
+   letter in the middle, time + sound / exit on the right; every piece centred on the same line (9.6u from the top) ── */
+.hud { position: absolute; inset: 0; z-index: 8; pointer-events: none; opacity: 0; transition: opacity .5s; }
+#app[data-screen="game"] .hud { opacity: 1; }
+.hud .lbl { color: #ffe14a; }
+.hud-l { position: absolute; left: calc(4.5 * var(--u)); top: calc(9.6 * var(--u) - var(--hb) / 2); display: flex; align-items: center; gap: calc(1.6 * var(--u)); }
+/* (no round clock any more: user "코인 횟수만큼 진행"; ?sec=N brings it back for tests, game.js TIMER. The coins stay
+   top left, as before — user: "코인 위치는 왼쪽이 맞는데..기존처럼") */
+#app:not(.timer) .time { display: none; }
+.score {
+  position: relative; height: var(--hb); padding: 0 calc(.34 * var(--hb)) 0 calc(.06 * var(--hb));
+  display: flex; align-items: center; gap: calc(.11 * var(--hb));
+  border-radius: 999px; background: linear-gradient(#ffc04d, #ff9a1f 60%, #ff8510);
+  box-shadow: inset 0 calc(-.1 * var(--hb)) calc(.14 * var(--hb)) rgba(205,85,0,.45), 0 calc(.8 * var(--u)) calc(1.4 * var(--u)) rgba(120,60,10,.28);
+  font: 800 calc(.64 * var(--hb)) / 1 var(--font); color: #fff; -webkit-text-stroke: calc(.07 * var(--hb)) #b8500a; paint-order: stroke fill;
+  transform-origin: 30% 50%;
+}
+.score b { min-width: 1.5em; text-align: center; }
+.hud-l .score { padding-right: calc(.26 * var(--hb)); }
+.hud-l .score b { min-width: 1.1em; }                   /* (coins now: one or two digits) */
+/* the score's icon = a gold coin with the star raised on it (user: "이 별도 동전안에 별로 들어가게"), like the coin that goes
+   in the slot — drawn in index.html as an SVG with no outlines (rim and face are only light and shade, the star has a soft
+   shadow under it). Round with the pill's end. A shine sweeps over it now and then; it flips twice when points come in.
+   (Not .coin: that's the intro coins' class.) */
+.score .score-coin { position: relative; flex: none; width: calc(.88 * var(--hb)); height: calc(.88 * var(--hb)); filter: drop-shadow(0 calc(.035 * var(--hb)) calc(.045 * var(--hb)) rgba(150,60,0,.35)); }
+.score .score-coin svg { display: block; width: 100%; height: 100%; }
+.score .score-coin::after {
+  content: ''; position: absolute; left: 5%; top: 5%; width: 90%; height: 90%; border-radius: 50%; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,0) 44%, rgba(255,255,255,.7) 50%, rgba(255,255,255,0) 56%) no-repeat;
+  background-size: 300% 100%; background-position: 95% 0; animation: coinGlint 3.8s ease-in-out infinite 1s;
+}
+@keyframes coinGlint { 0%, 72% { background-position: 95% 0; } 92%, 100% { background-position: 5% 0; } }
+.score.bump .score-coin { animation: coinFlip .7s ease-in-out; }
+@keyframes coinFlip { 0%, 100% { scale: 1 1; } 25% { scale: .08 1; } 50% { scale: 1 1; } 75% { scale: .08 1; } }
+.score.bump { animation: bump .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes bump { 0% { scale: 1; } 40% { scale: 1.16; } 100% { scale: 1; } }
+/* coins (game.js addScore / payCoin): a go costs a coin — "−10" here while a coin drops into the machine's slot — and
+   a go that brings up nothing or the wrong friend costs more: the pill shakes and a red "−20" tag drops
+   out under it; points coming in drop a gold "+150" tag (user: "못 잡으면 동전 점수가 깍이고 …"). No outlines: the tags
+   are little pills in the score pill's own candy, the text like the score's. */
+.score.minus { animation: scoreShake .5s ease-in-out; }
+@keyframes scoreShake { 0%, 100% { translate: 0 0; } 20% { translate: calc(-.8 * var(--u)) 0; } 40% { translate: calc(.7 * var(--u)) 0; } 60% { translate: calc(-.45 * var(--u)) 0; } 80% { translate: calc(.2 * var(--u)) 0; } }
+.score-delta {
+  position: absolute; right: calc(.08 * var(--hb)); top: 100%; margin-top: calc(.55 * var(--u));
+  padding: calc(.1 * var(--hb)) calc(.26 * var(--hb)) calc(.06 * var(--hb)); border-radius: 999px;
+  font: 800 calc(.48 * var(--hb)) / 1 var(--font); font-style: normal; color: #fff; white-space: nowrap; pointer-events: none;
+  -webkit-text-stroke: calc(.05 * var(--hb)) #b8500a; paint-order: stroke fill;
+  background: linear-gradient(#ffd25e, #ffab2e 55%, #ff9118);
+  box-shadow: inset 0 calc(-.07 * var(--hb)) calc(.1 * var(--hb)) rgba(205,85,0,.4), 0 calc(.4 * var(--u)) calc(.9 * var(--u)) rgba(120,60,10,.28);
+  animation: deltaDrop 1.4s cubic-bezier(.2, .8, .3, 1) forwards;
+}
+.score-delta.minus {
+  -webkit-text-stroke-color: #a3122a; background: linear-gradient(#ff8d9c, #ff5068 55%, #ea3550);
+  box-shadow: inset 0 calc(-.07 * var(--hb)) calc(.1 * var(--hb)) rgba(160,10,40,.4), 0 calc(.4 * var(--u)) calc(.9 * var(--u)) rgba(120,10,30,.28);
+}
+/* coins on the move (game.js coinsIn / coinsOut): the HUD coin's own picture — over the effects canvas too (#fx, 30):
+   under the confetti's cloud puffs the coins popping out of a caught friend were lost */
+.fly-coin { position: absolute; left: 0; top: 0; z-index: 31; display: block; pointer-events: none; opacity: 0; will-change: transform, opacity;
+  filter: drop-shadow(0 calc(.035 * var(--hb)) calc(.045 * var(--hb)) rgba(150,60,0,.35)); }
+@keyframes deltaDrop {
+  0% { opacity: 0; translate: 0 calc(-1.4 * var(--u)); scale: .5; }
+  14% { opacity: 1; translate: 0 0; scale: 1.12; }
+  26% { scale: 1; }
+  72% { opacity: 1; translate: 0 calc(1 * var(--u)); }
+  100% { opacity: 0; translate: 0 calc(2.2 * var(--u)); scale: .96; }
+}
+
+.target { position: absolute; left: 50%; top: calc(3.6 * var(--u)); translate: -50% 0; display: flex; flex-direction: column; align-items: center; }
+.tg-main {
+  position: relative; height: calc(12 * var(--u)); padding: 0 calc(1.6 * var(--u)) 0 calc(4.4 * var(--u));
+  display: flex; align-items: center; gap: calc(1.8 * var(--u));
+  background: linear-gradient(#55b6ff, #2b8ff0 55%, #1d6fd8);
+  border-radius: 999px;
+  box-shadow: inset 0 calc(1 * var(--u)) calc(1.4 * var(--u)) rgba(255,255,255,.3), inset 0 calc(-1 * var(--u)) calc(1.4 * var(--u)) rgba(10,60,160,.5), 0 calc(.8 * var(--u)) calc(1.4 * var(--u)) rgba(10,50,130,.25);
+  font: 800 calc(7 * var(--u)) / 1 var(--font); color: #ffe14a; -webkit-text-stroke: calc(.75 * var(--u)) #163d8f; paint-order: stroke fill;
+}
+/* the target letter pair: the logo's jelly letters (game.js jellyWord, no plate) standing on the pill, with a soft
+   shadow on it; the speaker button below is the same jelly in the same colour (--j* set by setTarget) */
+.tg-letter { display: block; line-height: 0; }
+.tg-letter .jelly { display: block; height: calc(10.6 * var(--u)); width: auto; margin: calc(-.6 * var(--u)) 0 0; filter: drop-shadow(0 calc(.45 * var(--u)) calc(.5 * var(--u)) rgba(8,40,120,.4)); }
+.tg-letter.pop { animation: letterPop .7s cubic-bezier(.3, 1.7, .5, 1); }
+@keyframes letterPop { 0% { scale: .2; rotate: -30deg; } 60% { scale: 1.25; rotate: 8deg; } 100% { scale: 1; rotate: 0; } }
+.tg-snd {
+  --g: calc(.3 * var(--u)); --e: calc(.8 * var(--u));       /* the gold line, the jelly's side */
+  position: relative; pointer-events: auto; width: calc(8.2 * var(--u)); height: calc(8.2 * var(--u)); border-radius: 50%;
+  display: grid; place-items: center; color: #fff; translate: 0 calc(-.4 * var(--u)); transition: translate .08s, box-shadow .08s;
+  background:
+    radial-gradient(130% 80% at 50% -6%, rgba(255,255,255,.5) 0 40%, rgba(255,255,255,.3) 47%, rgba(255,255,255,0) 52%),
+    radial-gradient(circle at 50% 118%, var(--jg, #ffe07a) 0, rgba(255,255,255,0) 46%),
+    linear-gradient(var(--jt, #ffcf72), var(--jm, #ffaa3c) 50%, var(--jl, #ff9320));
+  box-shadow:
+    inset 0 0 calc(.55 * var(--u)) var(--jb, #f47f12),
+    0 var(--e) 0 0 var(--js, #d9650a),
+    0 0 0 var(--g) #f5c45c,
+    0 var(--e) 0 var(--g) #f5c45c,
+    0 calc(var(--e) + .5 * var(--u)) calc(1.1 * var(--u)) rgba(8,40,120,.38);
+}
+.tg-snd::after { content: ''; position: absolute; left: 21%; top: 16%; width: 15%; height: 9%; border-radius: 50%; background: rgba(255,255,255,.92); rotate: -32deg; pointer-events: none; }
+.tg-snd svg { width: 54%; height: 54%; margin-left: 6%; filter: drop-shadow(0 calc(.22 * var(--u)) 0 var(--jd, #ad4c05)); }
+.tg-snd:active { translate: 0 calc(.15 * var(--u)); --e: calc(.25 * var(--u)); }
+.tg-snd.play { animation: bump .5s ease-out 2; }
+.target.swap .tg-main { animation: swapIn .6s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes swapIn { 0% { transform: scale(.5) translateY(-30%); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+/* (right of it: 2.4u of space, then the sound / exit pair. The stopwatch's face is the box height (its crown pokes up
+   over it) and sits on the row's middle line) */
+.time { position: absolute; right: calc(6.9 * var(--u) + 2.17 * var(--hb)); top: calc(9.6 * var(--u) - .55 * var(--hb)); display: flex; align-items: center; }
+.time .watch { position: relative; z-index: 1; width: calc(1.1 * var(--hb)); height: calc(1.1 * var(--hb)); translate: 0 calc(-.07 * var(--hb)); filter: drop-shadow(0 calc(.05 * var(--hb)) calc(.07 * var(--hb)) rgba(120,60,10,.3)); }
+.time .watch svg { width: 100%; height: 100%; display: block; }
+.time .pill {
+  margin-left: calc(-.3 * var(--hb)); height: var(--hb); padding: 0 calc(.3 * var(--hb)) 0 calc(.4 * var(--hb));
+  display: flex; justify-content: center; align-items: center;
+  border-radius: 999px; background: linear-gradient(#55b6ff, #2b8ff0 55%, #1d6fd8);
+  box-shadow: inset 0 calc(-.1 * var(--hb)) calc(.14 * var(--hb)) rgba(10,60,160,.5), 0 calc(.8 * var(--u)) calc(1.4 * var(--u)) rgba(10,50,130,.25);
+  font: 800 calc(.62 * var(--hb)) / 1 var(--font); color: #fff; -webkit-text-stroke: calc(.06 * var(--hb)) #163d8f; paint-order: stroke fill;
+}
+.time .pill b { min-width: 2.2em; text-align: center; }
+.time.low .pill { background: linear-gradient(#ff8a7a, #f0473c 60%, #d82f2a); box-shadow: inset 0 calc(-.1 * var(--hb)) calc(.14 * var(--hb)) rgba(150,15,15,.5), 0 calc(.8 * var(--u)) calc(1.4 * var(--u)) rgba(120,20,10,.25); }
+.time.low { animation: bump .5s ease-out infinite; }
+.time.paused .pill b { opacity: .75; }
+
+/* caught-friends tray: one solid plate (it floats over the marquee, so nothing see-through) */
+.tray { position: relative; display: flex; align-items: center; gap: calc(.1 * var(--hb)); height: var(--hb); padding: 0 calc(.14 * var(--hb));
+  border-radius: 999px; background: linear-gradient(#ffffff, #eaf3ff);
+  box-shadow: inset 0 calc(-.08 * var(--hb)) calc(.12 * var(--hb)) rgba(120,160,220,.3), 0 calc(.6 * var(--u)) calc(1.3 * var(--u)) rgba(30,60,120,.28); }
+.tray .slot {
+  width: calc(.8 * var(--hb)); height: calc(.8 * var(--hb)); border-radius: 50%;
+  background: #dde9f8; box-shadow: inset 0 calc(.045 * var(--hb)) calc(.07 * var(--hb)) rgba(30,60,120,.22);
+  display: grid; place-items: center; font: 800 calc(.39 * var(--hb)) / 1 var(--font); color: rgba(60,90,160,.45);
+}
+.tray .slot { position: relative; }
+.tray .slot img { position: absolute; left: 7%; top: 7%; width: 86%; height: 86%; object-fit: contain; filter: drop-shadow(0 calc(.3 * var(--u)) calc(.3 * var(--u)) rgba(0,0,0,.25)); }
+.tray .slot.got { background: radial-gradient(circle, #fff7d1, #ffd86a); box-shadow: inset 0 calc(.4 * var(--u)) calc(.8 * var(--u)) rgba(190,130,0,.25); animation: bump .5s cubic-bezier(.3, 1.6, .5, 1); }
+.tray .slot.now { background: #fff3c4; box-shadow: 0 0 calc(1.4 * var(--u)) rgba(255,201,58,.95); }
+
+/* ── sound / exit ── */
+.sys { position: absolute; z-index: 40; right: calc(3 * var(--u)); top: calc(3 * var(--u)); display: flex; gap: calc(.17 * var(--hb)); }
+#app[data-screen="game"] .sys { top: calc(9.6 * var(--u) - var(--hb) / 2); right: calc(4.5 * var(--u)); }   /* in the HUD row, right of the time */
+/* (one size on every screen: the intro's were bigger than the game's — user: "게임화면에 있는거와 크기 맞춰서 작게")
+   The game's own candy parts (user: "버튼들도 전체적인 게임스타일에 맞춰서"): a blue jelly like the target speaker
+   (.tg-snd) in the time pill's blue — glossy cap on top, light from below, a darker side for thickness, a white spot,
+   a white icon with a navy drop — and no outline lines (the HUD rule). Muted = the same jelly gone slate-grey. */
+.sysbtn {
+  --e: calc(.09 * var(--hb));                                   /* the jelly's side */
+  --jt: #6cc4ff; --jm: #2b8ff0; --jl: #1d6fd8; --jg: #9fe0ff; --jb: #1a63c8; --js: #1650aa; --jd: #123f8f;
+  position: relative; width: var(--hb); height: var(--hb); border-radius: 50%; display: grid; place-items: center; color: #fff;
+  translate: 0 calc(-.5 * var(--e)); transition: translate .08s, box-shadow .08s;
+  background:
+    radial-gradient(130% 80% at 50% -6%, rgba(255,255,255,.5) 0 40%, rgba(255,255,255,.28) 47%, rgba(255,255,255,0) 52%),
+    radial-gradient(circle at 50% 118%, var(--jg) 0, rgba(255,255,255,0) 46%),
+    linear-gradient(var(--jt), var(--jm) 50%, var(--jl));
+  box-shadow: inset 0 0 calc(.07 * var(--hb)) var(--jb), 0 var(--e) 0 0 var(--js),
+    0 calc(var(--e) + .06 * var(--hb)) calc(.15 * var(--hb)) rgba(8,40,120,.35);
+}
+.sysbtn::before { content: ''; position: absolute; left: 21%; top: 16%; width: 15%; height: 9%; border-radius: 50%; background: rgba(255,255,255,.92); rotate: -32deg; pointer-events: none; }
+.sysbtn svg { width: 54%; height: 54%; filter: drop-shadow(0 calc(.03 * var(--hb)) 0 var(--jd)); }
+.sysbtn:active { translate: 0 calc(.2 * var(--e)); --e: calc(.03 * var(--hb)); }
+.sysbtn::after { content: ''; position: absolute; inset: calc(-.08 * var(--hb)); border-radius: 50%; }   /* (a slightly bigger tap area — small fingers) */
+.sysbtn .off { display: none; }
+#app.muted #btnSound .on { display: none; } #app.muted #btnSound .off { display: inline; }
+#app.muted #btnSound { --jt: #c3cfe0; --jm: #98a9c2; --jl: #8193b0; --jg: #dde6f2; --jb: #73859f; --js: #64758f; --jd: #4d5c75; }
+/* SKIP (phonics-kit common rule: every explanation a child has to sit through can be skipped): only while the first
+   round's how-to-play guide runs (voice + glove, #app.guide). Bottom right, a quiet white see-through glass pill with
+   the word in white (user 2026-11-22: "Toy-Catch skip 버튼은 흰색 배경에 투명하게 해서 우측 하단으로 옮기고") — the
+   other games' SKIP look; the top-bar button's height (7.6 u), 3 u in from the corner like the top bar. */
+.skip { position: absolute; z-index: 40; right: calc(3 * var(--u)); bottom: calc(3 * var(--u)); height: var(--hb);
+  padding: calc(.05 * var(--hb)) calc(.4 * var(--hb)) 0; display: grid; place-items: center; white-space: nowrap; border-radius: 999px;
+  font: 800 calc(.44 * var(--hb)) / 1 var(--font); letter-spacing: .08em; color: #fff; text-shadow: 0 calc(.03 * var(--hb)) calc(.08 * var(--hb)) rgba(90,70,120,.45);
+  background: linear-gradient(180deg, rgba(255,255,255,.58), rgba(255,255,255,.3));
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 calc(.1 * var(--hb)) calc(.22 * var(--hb)) rgba(60,40,80,.18);
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s, visibility 0s .25s; }
+#app.guide[data-screen="game"] .skip { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .3s, visibility 0s; }
+.skip:active { scale: .94; }
+.skip::after { content: ''; position: absolute; inset: calc(-.08 * var(--hb)); border-radius: 999px; }   /* (a slightly bigger tap area) */
+
+/* ── controls ── */
+/* the tap area of the 3D DOWN button (machine.js draws it; game.js layout() measures its box on screen) */
+.drop {
+  position: absolute; z-index: 7; left: var(--downX); top: var(--downY); translate: -50% -50%;
+  width: var(--downW); height: var(--downH); border-radius: 50%; padding: 0; border: 0; background: none;
+  pointer-events: none; -webkit-tap-highlight-color: transparent;
+}
+#app[data-screen="game"] .drop { pointer-events: auto; cursor: pointer; }
+#app[data-screen="game"] .drop.off { pointer-events: none; }
+.drop:focus-visible { outline: calc(.6 * var(--mu)) solid #ffd23f; outline-offset: calc(.4 * var(--mu)); }
+.joy-hit {
+  position: absolute; z-index: 7; left: var(--joyX); top: var(--joyY); translate: -50% -50%;
+  width: calc(26 * var(--mu)); height: calc(24 * var(--mu)); border-radius: 50%; pointer-events: none; touch-action: none; cursor: grab;
+}
+#app[data-screen="game"] .joy-hit { pointer-events: auto; }
+/* the joystick hint (no ◀ ▶ arrows — user: "저런 화살표 말고 다른거"): 'wiggle' is in 3D (machine.joyHint + game.js);
+   'ring' and 'ghost' are drawn here round the knob */
+.joy-hit[data-hint="ring"]::before, .joy-hit[data-hint="ring"]::after {
+  content: ''; position: absolute; left: 50%; top: 47%; width: calc(8 * var(--mu)); height: calc(8 * var(--mu)); translate: -50% -50%;
+  border-radius: 50%; border: calc(.6 * var(--mu)) solid rgba(255,238,150,.95); box-shadow: 0 0 calc(1.2 * var(--mu)) rgba(255,214,80,.85), inset 0 0 calc(1 * var(--mu)) rgba(255,214,80,.6);
+  opacity: 0; pointer-events: none;
+}
+#app[data-screen="game"] .joy-hit[data-hint="ring"].hint::before, #app[data-screen="game"] .joy-hit[data-hint="ring"].hint::after { animation: joyRipple 1.6s ease-out infinite; }
+#app[data-screen="game"] .joy-hit[data-hint="ring"].hint::after { animation-delay: .8s; }
+@keyframes joyRipple { 0% { scale: .45; opacity: .95; } 100% { scale: 1.9; opacity: 0; } }
+.joy-hit[data-hint="ghost"]::before, .joy-hit[data-hint="ghost"]::after {
+  content: ''; position: absolute; left: 50%; top: 45%; width: calc(4.4 * var(--mu)); height: calc(4.4 * var(--mu)); translate: -50% -50%;
+  border-radius: 50%; background: radial-gradient(circle at 36% 30%, rgba(255,190,180,.95), rgba(240,66,60,.8) 55%, rgba(190,25,25,.65)); opacity: 0; pointer-events: none;
+}
+#app[data-screen="game"] .joy-hit[data-hint="ghost"].hint::before { animation: joyGhostL 1.5s ease-out infinite; }
+#app[data-screen="game"] .joy-hit[data-hint="ghost"].hint::after { animation: joyGhostR 1.5s ease-out .75s infinite; }
+@keyframes joyGhostL { 0% { transform: translateX(0) scale(.95); opacity: .65; } 100% { transform: translateX(calc(-8 * var(--mu))) scale(.8); opacity: 0; } }
+@keyframes joyGhostR { 0% { transform: translateX(0) scale(.95); opacity: .65; } 100% { transform: translateX(calc(8 * var(--mu))) scale(.8); opacity: 0; } }
+
+/* ── prompts: GO! and TIME'S UP! — the logo's jelly letters (game.js showPrompt), like the HUD target letters and the
+   result title, with the same soft shadow under them ── */
+.prompt { position: absolute; z-index: 12; pointer-events: none; opacity: 0; line-height: 0; }
+.prompt .jelly { display: block; width: auto; filter: drop-shadow(0 calc(.6 * var(--mu)) calc(.7 * var(--mu)) rgba(8,36,110,.38)); }
+.prompt.go { left: var(--mx); top: calc(var(--mt) + 36 * var(--mu)); translate: -50% -50%; }
+.prompt.go.show { animation: goPop 1.2s cubic-bezier(.3, 1.5, .5, 1) forwards; }
+@keyframes goPop { 0% { opacity: 0; transform: scale(.2) rotate(-12deg); } 25% { opacity: 1; transform: scale(1.15) rotate(4deg); } 40% { transform: scale(1) rotate(0); } 80% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.3); } }
+.prompt.big { left: var(--mx); top: calc(var(--mt) + 36 * var(--mu)); translate: -50% -50%; }
+.prompt.big.show { animation: goPop 1.6s cubic-bezier(.3, 1.5, .5, 1) forwards; }
+
+/* ── prize word ── */
+.prize { position: absolute; inset: 0; z-index: 14; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.prize.show { opacity: 1; }
+.prize .word {
+  position: absolute; left: 50%; top: 77%; translate: -50% -50%; padding: calc(1.2 * var(--u)) calc(6 * var(--u)) calc(2 * var(--u));
+  /* (no yellow ring, see-through white — user: "노란색 라운드 선 빼고 흰색 배경도 좀 투명도"; a light blur keeps the word
+     readable over the balls) */
+  border-radius: calc(5 * var(--u)); background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(calc(.8 * var(--u))); backdrop-filter: blur(calc(.8 * var(--u)));
+  box-shadow: 0 calc(1.4 * var(--u)) calc(3 * var(--u)) rgba(40,40,90,.22);
+  font: 800 calc(12 * var(--u)) / 1.1 var(--font); color: #2b2a55; letter-spacing: .01em; transform: scale(.3); transition: transform .45s cubic-bezier(.3, 1.6, .5, 1);
+}
+.prize.show .word { transform: scale(1); }
+.prize .word b { color: #ff4fa3; }
+.prize .word b.say { animation: bump .45s ease-out 2; display: inline-block; }
+@keyframes spin { to { rotate: 360deg; } }
+
+/* ── result: the same glossy candy and glass as the title and game screens (user: "전체적으로 디자인이 게임화면과 인트로
+   화면과 다른 느낌이고 컬러가 너무 많아") — the card is the logo's pale-cyan glass plate (gold rim, a white shine on top),
+   the title the logo's jelly letters (game.js resultTitle), the caught friends in a white glass tray like the HUD's, the
+   HUD's score pill, PLAY AGAIN the HUD's blue pill and Home a white glass button. Blue, white and gold
+   (+ the orange score pill and the letters' own colours); no outlines. ── */
+.result { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(circle, rgba(255,255,255,.1), rgba(30,40,100,.35)); }
+#app[data-screen="result"] .result { opacity: 1; pointer-events: auto; }
+.result .card, .mf .mf-card {
+  position: relative; isolation: isolate; width: calc(104 * var(--u)); padding: calc(12.6 * var(--u)) calc(6 * var(--u)) calc(5.6 * var(--u));
+  border: calc(.8 * var(--u)) solid transparent; border-radius: calc(6 * var(--u));
+  /* the glass (the logo plate's colours, a little paler) in the padding box; the gold rim in the border — light on top,
+     deeper at the bottom, so it reads as a rim in the light, not a line */
+  background: linear-gradient(#dcf7ff, #a9e4fd 55%, #88cff3) padding-box, linear-gradient(#ffe68f, #f6c453 45%, #e09f36) border-box;
+  box-shadow:
+    inset 0 calc(.9 * var(--u)) calc(.7 * var(--u)) rgba(255,255,255,.9),        /* the white shine inside the top edge */
+    inset 0 calc(-1.2 * var(--u)) calc(2.2 * var(--u)) rgba(40,120,190,.28),      /* a little shade inside the bottom */
+    0 calc(1.6 * var(--u)) calc(3.6 * var(--u)) rgba(12,50,130,.38);
+  display: flex; flex-direction: column; align-items: center; gap: calc(2.6 * var(--u));
+  margin-top: calc(8 * var(--u));   /* (half of it moves the card down: the title over its top edge and the card sit in the middle together) */
+  transform: scale(.6) translateY(20%); transition: transform .55s cubic-bezier(.3, 1.5, .5, 1);
+}
+/* and a soft white sheen over the glass's top, fading out (no edge) */
+.result .card::before, .mf .mf-card::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 48%; border-radius: calc(5.2 * var(--u)) calc(5.2 * var(--u)) 0 0;
+  background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.2) 50%, rgba(255,255,255,0)); pointer-events: none;
+}
+#app[data-screen="result"] .result .card, .mf.show .mf-card { transform: none; }
+/* the title on a ribbon over the card's top edge (user: "퍼펙트 같은건 리본형태가 나았던거 같은데..") — the band in front
+   and, at each end, a darker tail behind it hanging lower and ending in a swallowtail, joined by the dark fold under the
+   band's corner (index.html SVG #rbTail / #rbFold; ends not chopped off — user: "리본도 양끝이 어색하게 잘려서"). In the
+   game's blue (the PLAY AGAIN and HUD pills) with the logo's gold jelly letters straight on it, like the HUD target
+   letters on their blue pill (game.js resultTitle). ?ribbon=pink: the earlier pink ribbon. No outlines. */
+.ribbon { position: absolute; top: calc(-7.2 * var(--u)); left: 50%; translate: -50% 0; height: calc(14 * var(--u)); pointer-events: none; filter: drop-shadow(0 calc(.8 * var(--u)) calc(.9 * var(--u)) rgba(12,50,130,.32)); }
+.rb-tail { position: absolute; top: 0; width: calc(13.3 * var(--u)); height: calc(18.2 * var(--u)); }
+.rb-tail svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rb-tail.l { left: calc(-10.5 * var(--u)); }
+.rb-tail.r { right: calc(-10.5 * var(--u)); transform: scaleX(-1); }
+.rb-band {
+  position: relative; display: grid; place-items: center; height: 100%; padding: 0 calc(7 * var(--u)); white-space: nowrap;
+  background: linear-gradient(#5fbdff, #2f93f2 55%, #1f73da);
+  border-radius: calc(1.8 * var(--u)) calc(1.8 * var(--u)) calc(.5 * var(--u)) calc(.5 * var(--u));   /* (square-ish at the bottom: the fold starts there) */
+  box-shadow: inset 0 calc(1 * var(--u)) calc(1.2 * var(--u)) rgba(255,255,255,.42), inset 0 calc(-1.4 * var(--u)) calc(1.4 * var(--u)) rgba(10,52,140,.45);
+}
+.ribbon.pink { filter: drop-shadow(0 calc(.8 * var(--u)) calc(.9 * var(--u)) rgba(130,20,60,.28)); }
+.ribbon.pink .rb-band { background: linear-gradient(#ff86b0, #ff5089 55%, #ec3a72); box-shadow: inset 0 calc(1 * var(--u)) calc(1.2 * var(--u)) rgba(255,255,255,.4), inset 0 calc(-1.4 * var(--u)) calc(1.4 * var(--u)) rgba(176,22,76,.5); }
+.res-title { display: block; line-height: 0; }
+.res-title .jelly { display: block; width: auto; margin-top: calc(-.4 * var(--u)); filter: drop-shadow(0 calc(.35 * var(--u)) calc(.4 * var(--u)) rgba(8,36,110,.42)); }
+#app[data-screen="result"] .ribbon { animation: titlePop .6s cubic-bezier(.3, 1.6, .5, 1) .1s backwards; }
+@keyframes titlePop { 0% { scale: .4; } 100% { scale: 1; } }
+.stars { display: flex; gap: calc(2 * var(--u)); margin-top: calc(-1 * var(--u)); }
+/* three coin-stars (user: "별은 동전 별로 세개 바꿔주고"): the HUD score coin (gold coin, the star raised on it; index.html
+   SVG with the HUD's sc* gradients), no outlines. Each is a round slot sunk into the glass with a faint star; an earned
+   one pops in as the gold coin and flips once, like the HUD coin when points come in. */
+.stars i { position: relative; display: block; width: calc(12.6 * var(--u)); height: calc(12.6 * var(--u)); }
+.stars i svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.stars i:nth-child(2) { translate: 0 calc(-2.2 * var(--u)); }
+.stars i .gold { opacity: 0; transform-origin: 50% 52%; transform-box: view-box; filter: drop-shadow(0 calc(.5 * var(--u)) calc(.6 * var(--u)) rgba(150,70,0,.3)); }
+.stars i.on .gold { opacity: 1; animation: coinPop .8s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.stars i.on:nth-child(2) .gold { animation-delay: .25s; } .stars i.on:nth-child(3) .gold { animation-delay: .5s; }
+@keyframes coinPop { 0% { scale: 0 0; } 40% { scale: 1.14 1.14; } 58% { scale: .08 1.08; } 76% { scale: 1.04 1.02; } 100% { scale: 1 1; } }
+/* the score under the coins (user: "밑에 점수 나오게 해주고 … 주황색 점수나오는 박스는 삭제"): no box — gold numerals like
+   the coins (the coin rim's gradient, the coin's edge as their thickness), counting up (game.js finish) */
+.res-score {
+  margin-top: calc(-1.2 * var(--u)); font: 800 calc(10 * var(--u)) / 1 var(--font); letter-spacing: .02em; font-variant-numeric: tabular-nums;
+  background: linear-gradient(#fff3a6, #ffd23e 45%, #f39d0f); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 calc(.5 * var(--u)) 0 #c27a08) drop-shadow(0 calc(.9 * var(--u)) calc(1 * var(--u)) rgba(12,50,130,.3));
+}
+/* LEVEL UP! (game.js finish, 2+ stars): a tilted sticker right of the stars — the PLAY AGAIN blue pill over the new level
+   in the score's gold numerals; it pops in like a coin-star, after the stars */
+.res-level { position: absolute; top: calc(13.4 * var(--u)); right: calc(3.4 * var(--u)); display: flex; flex-direction: column; align-items: center;
+  gap: calc(.6 * var(--u)); rotate: 8deg; pointer-events: none; }
+.res-level[hidden] { display: none; }
+.res-level .lv-up { padding: calc(1 * var(--u)) calc(2.2 * var(--u)) calc(1.1 * var(--u)); border-radius: 999px; white-space: nowrap;
+  background: linear-gradient(#55b6ff, #2b8ff0 55%, #1d6fd8);
+  box-shadow: inset 0 calc(1 * var(--u)) calc(1.4 * var(--u)) rgba(255,255,255,.3), inset 0 calc(-1 * var(--u)) calc(1.4 * var(--u)) rgba(10,60,160,.5), 0 calc(.8 * var(--u)) calc(1.4 * var(--u)) rgba(10,50,130,.25);
+  font: 800 calc(3.7 * var(--u)) / 1 var(--font); color: #fff; -webkit-text-stroke: calc(.45 * var(--u)) #163d8f; paint-order: stroke fill; }
+.res-level .lv-n { font: 800 calc(5 * var(--u)) / 1 var(--font); letter-spacing: .02em; white-space: nowrap;
+  background: linear-gradient(#fff3a6, #ffd23e 45%, #f39d0f); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 calc(.4 * var(--u)) 0 #c27a08) drop-shadow(0 calc(.7 * var(--u)) calc(.8 * var(--u)) rgba(12,50,130,.3)); }
+#app[data-screen="result"] .res-level { animation: coinPop .8s cubic-bezier(.3, 1.4, .5, 1) 1.3s backwards; }
+/* the caught friends: a white glass tray like the HUD's — round slots sunk into it, an earned one light yellow with a
+   glow; the word under each in navy, its first letter in that letter's jelly colour (--lc, game.js) */
+.caught { display: flex; gap: calc(1.4 * var(--u)); padding: calc(1.2 * var(--u)); margin-bottom: calc(4.2 * var(--u)); border-radius: 999px;
+  background: linear-gradient(#ffffff, #eaf3ff);
+  box-shadow: inset 0 calc(-.9 * var(--u)) calc(1.3 * var(--u)) rgba(120,160,220,.3), 0 calc(.8 * var(--u)) calc(1.8 * var(--u)) rgba(30,60,120,.26); }
+.caught .slot { position: relative; width: calc(13.6 * var(--u)); height: calc(13.6 * var(--u)); border-radius: 50%;
+  background: #dde9f8; box-shadow: inset 0 calc(.55 * var(--u)) calc(.9 * var(--u)) rgba(30,60,120,.22);
+  display: grid; place-items: center; font: 800 calc(5.4 * var(--u)) / 1 var(--font); color: rgba(60,90,160,.42); }
+.caught .slot.got { background: radial-gradient(circle at 50% 42%, #fffbe8, #fff1b6 55%, #ffe28a);
+  box-shadow: inset 0 calc(.5 * var(--u)) calc(.9 * var(--u)) rgba(190,130,0,.2), 0 0 calc(1.8 * var(--u)) rgba(255,201,58,.9); }
+.caught .slot img { position: absolute; left: 6%; top: 1%; width: 88%; height: 88%; object-fit: contain; }   /* absolute: a % size in a grid cell has nothing to resolve against */
+.caught .slot em { position: absolute; left: 50%; top: calc(100% + 2.2 * var(--u)); translate: -50% 0; white-space: nowrap;
+  font: 800 calc(3.8 * var(--u)) / 1 var(--font); font-style: normal; color: #163d8f; }
+.caught .slot em b { color: var(--lc, #163d8f); }
+/* the score: the HUD's score pill — orange, the same 3D coin, a white number (.score), a little bigger */
+.btns { display: flex; align-items: center; gap: calc(3 * var(--u)); margin-top: calc(.6 * var(--u)); }
+/* Home: a white glass button with a blue line icon (sound / exit are blue jellies since 2026-11-19) */
+.res-home {
+  position: relative; width: calc(12 * var(--u)); height: calc(12 * var(--u)); border-radius: 50%; display: grid; place-items: center; color: #2f5fb3;
+  background: linear-gradient(#ffffff, #e6f0fb);
+  box-shadow: inset 0 calc(-.8 * var(--u)) calc(1.2 * var(--u)) rgba(120,160,220,.28), 0 calc(.8 * var(--u)) calc(1.6 * var(--u)) rgba(30,60,120,.26);
+}
+.res-home svg { width: 56%; height: 56%; }
+/* PLAY AGAIN: the HUD's glossy blue pill, white letters with a navy edge (the icon too); it breathes */
+.res-again {
+  height: calc(12 * var(--u)); padding: 0 calc(4.6 * var(--u)) 0 calc(3.4 * var(--u)); border-radius: 999px; display: flex; align-items: center; gap: calc(1.2 * var(--u));
+  background: linear-gradient(#55b6ff, #2b8ff0 55%, #1d6fd8);
+  box-shadow: inset 0 calc(1 * var(--u)) calc(1.4 * var(--u)) rgba(255,255,255,.3), inset 0 calc(-1 * var(--u)) calc(1.4 * var(--u)) rgba(10,60,160,.5), 0 calc(.8 * var(--u)) calc(1.4 * var(--u)) rgba(10,50,130,.25);
+  font: 800 calc(5.4 * var(--u)) / 1 var(--font); color: #fff; -webkit-text-stroke: calc(.55 * var(--u)) #163d8f; paint-order: stroke fill;
+  animation: breathe 1.8s ease-in-out infinite;
+}
+.res-again svg { width: calc(6.2 * var(--u)); height: calc(6.2 * var(--u)); overflow: visible; }
+
+/* ── MY FRIENDS: where the caught friends go (user 2026-11-22: every game needs a place where collected things go). On the
+   title only, top left: the sound / exit jelly with a plush-bear line icon, the top buttons' size and edges. The panel is
+   the result card — its glass, gold rim and blue ribbon with the gold jelly title — with the 6 target friends in round
+   slots in a white glass tray like the result's caught friends: a caught one in the light-yellow slot with its picture,
+   its word and a ×N pill in the score pill's candy (tap: "/m/ /m/ monkey"); not yet = a dimmed silhouette with '?'. Under
+   it the best stars, the result's coin-stars, small. Close = the blue jelly with an ✕ on the card's corner. ── */
+.friends-btn { position: absolute; z-index: 40; left: calc(3 * var(--u)); top: calc(3 * var(--u)); }
+#app:not([data-screen="title"]) .friends-btn, #app.inserting .friends-btn { display: none; }   /* (the title only) */
+.mf { position: absolute; inset: 0; z-index: 42; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(circle, rgba(255,255,255,.1), rgba(30,40,100,.35)); }
+.mf.show { opacity: 1; pointer-events: auto; }
+.mf .mf-card { padding: calc(11 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)); gap: calc(2.4 * var(--u)); }
+.mf.show .ribbon { animation: titlePop .6s cubic-bezier(.3, 1.6, .5, 1) .1s backwards; }
+.mf-grid { display: grid; grid-template-columns: repeat(3, calc(19 * var(--u))); gap: calc(2.2 * var(--u)) calc(6 * var(--u));
+  padding: calc(2.6 * var(--u)) calc(5 * var(--u)) calc(2.4 * var(--u)); border-radius: calc(5 * var(--u));
+  background: linear-gradient(#ffffff, #eaf3ff);
+  box-shadow: inset 0 calc(-.9 * var(--u)) calc(1.3 * var(--u)) rgba(120,160,220,.3), 0 calc(.8 * var(--u)) calc(1.8 * var(--u)) rgba(30,60,120,.26); }
+.mf-fr { position: relative; display: flex; flex-direction: column; align-items: center; gap: calc(1.1 * var(--u)); }
+.mf-fr .slot { position: relative; width: calc(19 * var(--u)); height: calc(19 * var(--u)); border-radius: 50%; display: grid; place-items: center;
+  background: #dde9f8; box-shadow: inset 0 calc(.55 * var(--u)) calc(.9 * var(--u)) rgba(30,60,120,.22);
+  font: 800 calc(8.6 * var(--u)) / 1 var(--font); color: rgba(60,90,160,.5); transition: scale .1s; }
+.mf-fr .slot img { position: absolute; left: 7%; top: 5%; width: 86%; height: 86%; object-fit: contain; pointer-events: none; }   /* absolute: see .caught .slot img */
+.mf-fr .slot b { position: relative; padding-top: calc(.8 * var(--u)); text-shadow: 0 calc(.35 * var(--u)) 0 rgba(255,255,255,.8); }
+.mf-fr:not(.got) .slot img { filter: brightness(0); opacity: .14; }                 /* not caught yet: a silhouette */
+.mf-fr.got .slot { background: radial-gradient(circle at 50% 42%, #fffbe8, #fff1b6 55%, #ffe28a);
+  box-shadow: inset 0 calc(.5 * var(--u)) calc(.9 * var(--u)) rgba(190,130,0,.2), 0 0 calc(1.8 * var(--u)) rgba(255,201,58,.9); }
+.mf-fr.got .slot img { filter: drop-shadow(0 calc(.4 * var(--u)) calc(.4 * var(--u)) rgba(0,0,0,.22)); }
+.mf-fr:active .slot { scale: .95; }
+.mf-fr.say .slot { animation: bump .45s cubic-bezier(.3, 1.6, .5, 1); }
+.mf-fr em { height: calc(3.6 * var(--u)); font: 800 calc(3.6 * var(--u)) / 1 var(--font); font-style: normal; color: #163d8f; }
+.mf-fr em b { color: var(--lc, #163d8f); }
+.mf-n { --hb: calc(5 * var(--u));                                                  /* ×N: the HUD score pill, small */
+  position: absolute; right: calc(-1.4 * var(--u)); bottom: calc(.2 * var(--u)); height: var(--hb); padding: calc(.08 * var(--hb)) calc(.3 * var(--hb)) 0;
+  display: grid; place-items: center; border-radius: 999px; font: 800 calc(.66 * var(--hb)) / 1 var(--font); font-style: normal; color: #fff;
+  -webkit-text-stroke: calc(.08 * var(--hb)) #b8500a; paint-order: stroke fill; background: linear-gradient(#ffc04d, #ff9a1f 60%, #ff8510);
+  box-shadow: inset 0 calc(-.1 * var(--hb)) calc(.14 * var(--hb)) rgba(205,85,0,.45), 0 calc(.5 * var(--u)) calc(1 * var(--u)) rgba(120,60,10,.28); }
+.mf-stars { gap: calc(1.2 * var(--u)); margin-top: calc(.6 * var(--u)); }
+.mf-stars i { width: calc(6.6 * var(--u)); height: calc(6.6 * var(--u)); }
+.mf-stars i:nth-child(2) { translate: 0 calc(-1 * var(--u)); }
+.mf-close { position: absolute; right: calc(-1.8 * var(--u)); top: calc(-1.8 * var(--u)); }
+
+/* ── the hint glove, loading ── */
+.hand { position: absolute; z-index: 35; width: calc(12 * var(--mu)); pointer-events: none; opacity: 0; transform-origin: 38% 2%; transition: opacity .3s; filter: drop-shadow(0 calc(.6 * var(--mu)) calc(1 * var(--mu)) rgba(0,0,0,.3)); }
+.hand.on { opacity: 1; }
+#loading { position: absolute; inset: 0; z-index: 100; display: grid; place-items: center; align-content: center; gap: 4vh; background: radial-gradient(circle, #bfe6ff, #7cc8f5); transition: opacity .5s; }
+#loading img { width: min(60vw, 90vh); }
+/* the loading bar in the logo's own look (user: "게임 로딩바도 3d느낌나게 바꿔줘"): the logo plate's pale-cyan glass as
+   a raised slab (no band under it — user: "로딩바 밑에 주황색 면 그림자 들어간건 삭제해줘"), a groove in it (::after), a glossy rainbow jelly in the logo letters'
+   colours filling the groove (white gloss on top, deeper underneath, candy stripes sliding — the rainbow stays put
+   while the jelly grows over it), and the HUD's gold star coin riding its end, rolling as it fills (game.js setBar).
+   No outlines: edges are light and shade only. */
+#loading .bar {
+  --bh: clamp(22px, 4vh, 54px); --bw: min(44vw, 64vh); --gw: calc(var(--bw) - .44 * var(--bh));
+  position: relative; width: var(--bw); height: var(--bh); padding: calc(.22 * var(--bh)); box-sizing: border-box; border-radius: 999px;
+  background: linear-gradient(#f2fcff, #d3f1ff 45%, #b9e6fb);
+  box-shadow: inset 0 calc(.07 * var(--bh)) calc(.05 * var(--bh)) rgba(255,255,255,.95), inset 0 calc(-.06 * var(--bh)) calc(.08 * var(--bh)) rgba(60,150,210,.35);
+}
+#loading .bar::after {                                    /* the groove the jelly runs in */
+  content: ''; position: absolute; z-index: 0; inset: calc(.22 * var(--bh)); border-radius: 999px;
+  background: linear-gradient(#9fd2ee, #c7e9fb 60%, #e3f6ff);
+  box-shadow: inset 0 calc(.09 * var(--bh)) calc(.12 * var(--bh)) rgba(20,80,140,.38);
+}
+#loading .bar i {
+  position: relative; z-index: 1; display: block; height: 100%; width: 10%; min-width: calc(.56 * var(--bh)); border-radius: 999px;
+  background:
+    linear-gradient(rgba(255,255,255,.85), rgba(255,255,255,.3) 36%, rgba(255,255,255,0) 50%) 0 0 / 100% 100% no-repeat,
+    linear-gradient(rgba(0,0,0,0) 55%, rgba(70,20,110,.24)) 0 0 / 100% 100% no-repeat,
+    repeating-linear-gradient(45deg, rgba(255,255,255,.26) 0 calc(.4 * var(--bh)), rgba(255,255,255,0) 0 calc(.8 * var(--bh))) 0 0 / calc(1.1314 * var(--bh)) 100%,
+    linear-gradient(90deg, #ff5f8f, #ff9a2e 21%, #ffd23f 40%, #5fd36a 60%, #3fa8ff 80%, #a66bff) 0 0 / var(--gw) 100% no-repeat;
+  box-shadow: inset 0 calc(-.08 * var(--bh)) calc(.1 * var(--bh)) rgba(70,20,110,.22), 0 calc(.04 * var(--bh)) calc(.08 * var(--bh)) rgba(20,60,120,.25);
+  animation: loadStripes .9s linear infinite; transition: width .5s cubic-bezier(.3, .8, .4, 1);
+}
+@keyframes loadStripes { to { background-position: 0 0, 0 0, calc(1.1314 * var(--bh)) 0, 0 0; } }
+#loading .load-coin {                                     /* the HUD coin (index.html reuses its sc* gradients) */
+  position: absolute; right: 0; top: 50%; width: calc(1.5 * var(--bh)); height: calc(1.5 * var(--bh)); transform: translate(50%, -50%);
+  filter: drop-shadow(0 calc(.07 * var(--bh)) calc(.08 * var(--bh)) rgba(150,60,0,.4)); overflow: visible;
+}
+#loading .load-coin .roll { transform-box: view-box; transform-origin: 50% 50%; transition: transform .5s cubic-bezier(.3, .8, .4, 1); }
+#app:not(.booting) #loading { opacity: 0; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .coin, .note, .spark, .logo, .start, .start .L, .score .score-coin, .score .score-coin::after, #loading .bar i { animation: none !important; }
+}
+
+/* voice language toggle (EN / 한): the instructions are spoken in English or Korean; letter sounds and words stay English.
+   Round flags only, like every phonics game (user: "파닉스 게임들 다 국기로 통일하자", "국기랑 기존에 버튼이랑 겹쳐서 나오는데
+   국기로 통일해" — the blue jelly knob showed as a ring round the flag): a white plate with the sound / exit jellies' side
+   thickness and a groove pressed into it; the chosen flag fills a white knob (a thin white rim), the other small and dimmed. */
+.lang-tog { --e: calc(.09 * var(--hb));
+  position: relative; display: flex; align-items: center; gap: calc(.03 * var(--hb)); height: var(--hb); padding: 0 calc(.08 * var(--hb));
+  border: 0; border-radius: 999px; translate: 0 calc(-.5 * var(--e));
+  background: radial-gradient(130% 80% at 50% -6%, rgba(255,255,255,.9) 0 40%, rgba(255,255,255,0) 52%), linear-gradient(#ffffff, #e4eefb);
+  box-shadow: inset 0 0 calc(.05 * var(--hb)) #c9daf0, 0 var(--e) 0 0 #b9cde9, 0 calc(var(--e) + .06 * var(--hb)) calc(.15 * var(--hb)) rgba(8,40,120,.3);
+  cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lang-tog::before { content: ''; position: absolute; inset: calc(.07 * var(--hb)); border-radius: 999px; pointer-events: none;
+  background: linear-gradient(#d3e2f6, #e6effb); box-shadow: inset 0 calc(.05 * var(--hb)) calc(.08 * var(--hb)) rgba(30,70,150,.28); }
+.lang-tog .knob { position: absolute; top: calc(.1 * var(--hb)); left: calc(.1 * var(--hb)); width: calc(.8 * var(--hb)); height: calc(.8 * var(--hb)); border-radius: 50%;
+  background: #fff; box-shadow: 0 calc(.03 * var(--hb)) calc(.07 * var(--hb)) rgba(8,40,120,.32);
+  transition: transform .25s cubic-bezier(.3,1.4,.5,1); }
+.lang-tog[data-l="ko"] .knob { transform: translateX(calc(.87 * var(--hb))); }
+.lang-tog .flag { position: relative; z-index: 1; display: grid; place-items: center; width: calc(.84 * var(--hb)); height: calc(.84 * var(--hb)); }
+.lang-tog .flag svg { width: 86%; height: 86%; border-radius: 50%; transition: transform .25s ease, opacity .25s ease, filter .25s ease; }
+.lang-tog .flag:not(.on) svg { transform: scale(.68); opacity: .6; filter: grayscale(.3); }
+.lang-tog:active { transform: scale(.96); }
+#app:not([data-screen="title"]) .lang-tog, #app.inserting .lang-tog { display: none; }   /* (the title only: not in the game, not on the result card) */
+
+/* ── phones held sideways only (short landscape screen + touch; tablets and PCs never match): the same look, but every
+   tap target ≥ 40 px (top-bar jellies 44 px, START / DOWN ≥ 52 px) and the edge buttons clear the notch. The HUD boxes
+   keep one shared height (--hb), so the row grows together; game.js fitStart draws START at the size it shows here. ── */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  /* every button / HUD box ≥ 12 px from the top and the sides (+ the safe area: viewport-fit=cover), ≥ 14 px from the
+     bottom (+ the home bar), ≥ 8 px from its neighbour */
+  :root { --hb: max(calc(7.6 * var(--u)), 44px); --edge: 12px; --edgeB: calc(14px + env(safe-area-inset-bottom, 0px));
+    --rowY: calc(48px + env(safe-area-inset-top, 0px)); }   /* (the HUD row's middle) */
+  /* (+2 px: the jellies sit half their 4 px side higher than their box) */
+  .sys { top: calc(var(--edge) + 2px + env(safe-area-inset-top, 0px)); right: calc(var(--edge) + env(safe-area-inset-right, 0px)); gap: 8px; }
+  .friends-btn { top: calc(var(--edge) + 2px + env(safe-area-inset-top, 0px)); left: calc(var(--edge) + env(safe-area-inset-left, 0px)); }
+  .hud-l { left: calc(var(--edge) + env(safe-area-inset-left, 0px)); top: calc(var(--rowY) - var(--hb) / 2); gap: 8px; }
+  #app[data-screen="game"] .sys { top: calc(var(--rowY) - var(--hb) / 2); right: calc(var(--edge) + env(safe-area-inset-right, 0px)); }
+  .skip { right: calc(var(--edge) + env(safe-area-inset-right, 0px)); bottom: var(--edgeB); }
+  /* the target pill: its speaker 64 px (listen, for small fingers), the letters and the pill grown with it, on the row */
+  .target { top: calc(var(--rowY) - 36px); }
+  .tg-main { height: 72px; padding: 0 4px 0 12px; gap: 6px; }
+  .tg-letter .jelly { height: 54px; margin-top: -2px; }   /* (game.js TG_PHONE draws them at this size) */
+  .tray .slot { width: calc(.76 * var(--hb)); height: calc(.76 * var(--hb)); }   /* (the widest pill, Mm, stays clear of the tray) */
+  .tg-snd { width: 64px; height: 64px; }
+  /* START: as big as fits between the panel's LEVEL screen and the joystick (game.js layout → --startW; 610:216 shape) */
+  .start { width: max(calc(39.7 * var(--mu)), var(--startW, 140px)); }
+  /* the play controls' tap boxes (invisible, over the 3D DOWN — 30 % bigger here, machine.js — and the joystick): at
+     least 88 px square, their bottoms ≥ 14 px up, the joystick's 8 px right of DOWN's */
+  .drop { width: max(var(--downW), 92px); height: max(var(--downH), 88px); top: min(var(--downY), calc(100% - var(--edgeB) - 44px)); }
+  .joy-hit { width: max(calc(26 * var(--mu)), 88px); height: max(calc(24 * var(--mu)), 88px); top: min(var(--joyY), calc(100% - var(--edgeB) - 44px));
+    left: max(var(--joyX), calc(var(--downX) + max(var(--downW), 92px) / 2 + 52px)); }
+  /* result: Home / PLAY AGAIN 64 px tall; MY FRIENDS: the ×N pill's number 12.5 px, rows 9 px apart */
+  .btns { gap: 14px; }   /* (PLAY AGAIN breathes to 1.045: still ≥ 8 px from Home) */
+  .res-home { width: 64px; height: 64px; }
+  .res-again { height: 64px; padding: 0 22px 0 16px; gap: 6px; font-size: 22px; }
+  .res-again svg { width: 26px; height: 26px; }
+  .mf-n { --hb: max(calc(5 * var(--u)), 19px); }
+  .mf .mf-card { width: calc(96 * var(--u)); }   /* (its corner ✕ stays clear of the bigger EN/한 toggle) */
+  .mf-grid { row-gap: 9px; }
+}
+
+/* rotate hint: phones held upright only (tablets / PCs never match) */
+.rotate-hint { display: none; }
+@media (orientation: portrait) and (max-width: 500px) and (pointer: coarse) {
+  .rotate-hint { --rh-bg: rgba(22, 61, 143, .9);
+    display: flex; position: fixed; inset: 0; z-index: 2147483647; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; padding: 24px; background: var(--rh-bg); color: #fff; text-align: center; pointer-events: auto; touch-action: none;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .rotate-hint svg { width: 112px; height: 112px; display: block; }
+  .rotate-hint .rh-phone { transform-origin: 48px 48px; animation: rhTurn 2s ease-in-out infinite; }
+  .rotate-hint p { margin: 0; font: 800 20px/1.3 var(--font, system-ui), system-ui, sans-serif; letter-spacing: .02em; }
+}
+@keyframes rhTurn { 0%, 18% { transform: rotate(0deg); } 50%, 78% { transform: rotate(90deg); } 100% { transform: rotate(0deg); } }
