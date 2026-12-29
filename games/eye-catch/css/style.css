@@ -664,3 +664,5 @@ img { -webkit-user-drag: none; user-select: none; }
 /* the players' names, bigger now that the count is gone (user 2026-12-29: "텍스트 키워줘") */
 .plate .pname { font-size: 76px; padding-top: 0; opacity: 1; }
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { .plate .pname { font-size: calc(19px / var(--k)); } }
+/* the result without stars / counts: no empty band where they were (user 2026-12-29: "여백 확인해") — faces, then the words, then the buttons */
+.res-title { margin: 84px 0 70px; }
