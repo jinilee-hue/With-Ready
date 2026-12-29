@@ -350,7 +350,74 @@
 .ch-stars { display: flex; gap: 6px; color: var(--gold); }
 .ch-stars svg { width: 46px; height: 46px; animation: dpop .5s cubic-bezier(.3, 1.6, .5, 1) both; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .15)); }
 .ch-stars svg:nth-child(2) { animation-delay: .15s; } .ch-stars svg:nth-child(3) { animation-delay: .3s; }
-@keyframes dpop { 0% { transform: scale(0); } 60% { transform: scale(1.3); } 100% { transform: none; } }
+
+/* ================================================================ leaving: the weekly attendance stamp card (user 2026-12-29;
+   look from Pinterest "출석 도장" — ink seals with a double ring, stars and a ribbon, scalloped empty spots, a ribbon title) */
+.attend { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(20, 24, 40, .42); animation: fade .25s; }
+.attend[hidden] { display: none; }
+.at-in { --paper: #fff8ec; position: relative; width: min(700px, 100%); display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: 0 30px 28px; border-radius: 36px; background: var(--canvas); box-shadow: 0 30px 80px rgba(20, 24, 40, .35), inset 0 -6px 0 var(--chip); animation: rise .5s var(--ease); }
+.at-fr { display: flex; align-items: flex-end; margin-top: -96px; margin-bottom: -40px; position: relative; z-index: 1; }
+.at-fr img { height: 132px; margin: 0 -12px; animation: jump .8s cubic-bezier(.3, .7, .4, 1) calc(var(--i) * .12s) both; }
+/* the title on a ribbon in the week's colour, its ends folded back */
+.at-rib { position: relative; z-index: 2; margin: 0; padding: 0 26px; height: 54px; display: grid; place-items: center; border-radius: 14px;
+  background: linear-gradient(var(--c), color-mix(in srgb, var(--c), #000 12%)); box-shadow: 0 5px 0 color-mix(in srgb, var(--c), #000 28%);
+  font: 400 28px/1 'Jua', var(--ko); color: #fff; text-shadow: 0 2px 0 color-mix(in srgb, var(--c), #000 35%); white-space: nowrap; }
+.at-rib::before, .at-rib::after { content: ''; position: absolute; z-index: -1; top: 12px; width: 34px; height: 46px; background: color-mix(in srgb, var(--c), #000 18%); }
+.at-rib::before { left: -22px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 32% 50%); }
+.at-rib::after { right: -22px; clip-path: polygon(0 0, 100% 0, 68% 50%, 100% 100%, 0 100%); }
+/* the stamp card: cream paper, a dashed inner edge, two binder rings */
+.at-card { position: relative; width: 100%; padding: 30px 18px 16px; border-radius: 24px; background: var(--paper);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--paper), #c9a06a 30%), inset 0 0 0 9px var(--paper), inset 0 0 0 11px color-mix(in srgb, var(--paper), #c9a06a 22%); }
+.at-card::after { content: ''; position: absolute; inset: 9px; border-radius: 16px; border: 2px dashed color-mix(in srgb, var(--paper), #c9a06a 34%); pointer-events: none; }
+.at-ring2 { position: absolute; top: -10px; width: 14px; height: 28px; border-radius: 8px; background: linear-gradient(90deg, #b9bdc8, #f3f4f7 45%, #a7abb8); box-shadow: 0 2px 2px rgba(20, 24, 40, .2); }
+.at-ring2.l { left: 22%; } .at-ring2.r { right: 22%; }
+.at-cnt { position: absolute; top: 12px; right: 18px; font: 700 13px/1 'Fredoka', var(--font); color: #b48a55; letter-spacing: .04em; }
+.at-cnt b { font-size: 17px; color: var(--c); }
+.at-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.at-st { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.at-slot { position: relative; width: 100%; max-width: 78px; aspect-ratio: 1; }
+.at-slot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.attend svg { stroke: none; fill: none; stroke-width: 0; } .attend > svg { width: 0; height: 0; }   /* not the line-icon defaults (ready.css svg) */
+.at-st.on .at-spot { display: none; }
+.at-st small { display: flex; flex-wrap: wrap; justify-content: center; row-gap: 2px; font: 600 12px/1.1 var(--ko); color: #b9a58a; white-space: nowrap; letter-spacing: -.02em; }   /* 1/11~1/15, two lines when narrow */
+/* an empty spot: stamp-edged, dashed, the week's number faint */
+.at-spot path { fill: color-mix(in srgb, var(--paper), #c9a06a 7%); stroke: color-mix(in srgb, var(--paper), #c9a06a 40%); stroke-width: 2.2; stroke-dasharray: 5 4; }
+.at-spot text { font: 700 30px 'Fredoka', var(--font); fill: color-mix(in srgb, var(--paper), #c9a06a 45%); }
+.at-st.miss .at-spot path { stroke-dasharray: none; }
+/* the ink seal */
+.at-seal { color: var(--c); transform: rotate(var(--t)); mix-blend-mode: multiply; }
+.at-sn { font: 700 34px 'Fredoka', var(--font); }
+.at-sr { font: 400 13px 'Jua', var(--ko); letter-spacing: .1em; }
+.at-st.on .at-seal { animation: atpop .4s cubic-bezier(.3, 1.6, .5, 1) calc(.45s + var(--k) * .11s) both; }
+@keyframes atpop { 0% { opacity: 0; transform: scale(.3) rotate(calc(var(--t) - 30deg)); } 100% { opacity: 1; transform: rotate(var(--t)); } }
+.at-st.on small, .at-st.now small { color: color-mix(in srgb, var(--c), #000 10%); font-weight: 800; }
+/* this week before the stamp: its spot in the week's colour, breathing; then the ink lands (big and blurred for a blink, like fresh ink) */
+.at-st.now .at-spot path { fill: color-mix(in srgb, var(--c), var(--paper) 88%); stroke: var(--c); animation: atwait 1s ease-in-out infinite alternate; transform-origin: 50% 50%; }
+.at-st.now .at-spot text { fill: color-mix(in srgb, var(--c), var(--paper) 40%); }
+@keyframes atwait { to { transform: scale(1.06); } }
+.at-st.now .at-seal { opacity: 0; }
+.at-st.now.inked .at-seal { opacity: 1; animation: atink .45s cubic-bezier(.3, 1.5, .5, 1) both; }
+.at-st.now.inked .at-spot { opacity: 0; transition: opacity .2s; }
+@keyframes atink { 0% { opacity: .3; filter: blur(2.5px); transform: scale(1.3) rotate(var(--t)); } 55% { opacity: 1; filter: none; transform: scale(.92) rotate(var(--t)); } 100% { transform: rotate(var(--t)); } }
+/* the tool (its white rubber tinted with the week's colour), the ring, impact lines, ink splashes, the word */
+.at-tool { position: absolute; z-index: 5; pointer-events: none; transform-origin: 47.6% 83.9%; filter: drop-shadow(0 12px 10px rgba(20, 24, 40, .28)); }
+.at-tool img { display: block; width: 100%; height: 100%; }
+.at-tool::after { content: ''; position: absolute; inset: 0; background: var(--c); mix-blend-mode: multiply;   /* the grey rubber pad takes the week's colour */
+  -webkit-mask: url(../assets/img/winter/stamp-rub.webp?v=1) center / 100% 100% no-repeat; mask: url(../assets/img/winter/stamp-rub.webp?v=1) center / 100% 100% no-repeat; }
+.at-ring, .at-splash { position: absolute; z-index: 3; pointer-events: none; border-radius: 50%; }
+.at-ring { border: 4px solid var(--c); }
+.at-splash { background: var(--c); }
+.at-line { position: absolute; z-index: 3; height: 5px; margin-top: -2.5px; border-radius: 3px; background: var(--c); transform-origin: 0 50%; pointer-events: none; }
+.at-bang { position: absolute; z-index: 6; pointer-events: none; font: 400 32px/1 'Jua', var(--ko); color: var(--c); white-space: nowrap;
+  -webkit-text-stroke: 7px #fff; paint-order: stroke fill; text-shadow: 0 3px 0 rgba(20, 24, 40, .14); }
+.at-next { margin: 0; font: 600 18px/1.4 var(--ko); color: var(--ink2); text-align: center; }
+.at-next b { color: var(--ink); font-weight: 800; }
+.at-btns { display: flex; gap: 12px; width: 100%; justify-content: center; }
+.at-btns button { height: 58px; padding: 0 28px; border-radius: 99px; white-space: nowrap; font: 400 21px/1 'Jua', var(--ko); transition: transform .15s, background .2s; }
+.at-stay { background: var(--chip); color: var(--ink2); box-shadow: 0 5px 0 var(--line); }
+.at-go { background: var(--acc); color: #fff; box-shadow: 0 6px 0 color-mix(in srgb, var(--acc), #000 22%); }
+.at-btns button:hover { transform: translateY(-2px); } .at-btns button:active { transform: translateY(2px); }
 
 /* ================================================================ 주차별 · 겨울 마을 (user 2026-12-24 — from sian/weekmap/map.html)
    The map fills the canvas under the header; the camera is the world's transform (js wMove). Week signs, their number in the rounded
@@ -575,6 +642,10 @@
   .tv-cap b { font-size: 22px; }
   .ch-th { width: 74px; } .ch-n { width: 34px; font-size: 11px; }
     .cheer .ch-in { padding: 0 30px 24px; } .ch-fr img { height: 110px; } .ch-fr { margin-top: -70px; }
+    .at-in { padding: 0 14px 20px; gap: 12px; } .at-fr img { height: 100px; } .at-fr { margin-top: -70px; margin-bottom: -30px; }
+    .at-rib { height: 44px; padding: 0 16px; font-size: 21px; } .at-rib::before, .at-rib::after { top: 9px; width: 24px; height: 38px; } .at-rib::before { left: -15px; } .at-rib::after { right: -15px; }
+    .at-card { padding: 26px 10px 12px; } .at-row { gap: 3px; } .at-st small { font-size: 10px; } .at-cnt { top: 10px; right: 14px; font-size: 11px; } .at-cnt b { font-size: 14px; }
+    .at-next { font-size: 15px; } .at-btns button { flex: 1 1 auto; height: 52px; padding: 0 12px; font-size: 16px; } .at-bang { font-size: 24px; }
 }
 @media (max-height: 520px) {                 /* phones landscape */
   .home.winter .seg button { height: 42px; min-width: 118px; font-size: 18px; padding: 0 14px; } .home.winter .seg button svg { width: 20px; height: 20px; }
@@ -601,8 +672,11 @@
   .rail .card, .secs.wt .rail .card { width: 210px; }
   .tv { max-width: 520px; }
   .cheer .ch-in { padding: 0 30px 18px; } .ch-fr img { height: 100px; } .ch-fr { margin-top: -60px; } .cheer .ch-in > b { font-size: 30px; }
+  .at-in { gap: 8px; padding: 0 22px 14px; } .at-fr img { height: 84px; } .at-fr { margin-top: -54px; margin-bottom: -26px; }
+  .at-rib { height: 40px; font-size: 20px; } .at-card { padding: 22px 14px 10px; } .at-slot { max-width: 56px; } .at-btns button { height: 46px; font-size: 17px; } .at-next { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .at-fr img, .at-seal, .at-spot path, .at-in,
   .card .peek, .player, .gb.shut .gb-art, .new.pin, .ch-fr img, .seen-b.stamp, .stamping, .pk-eye b, .pk, .pin-sh { animation: none !important; }
   .ws-sh, .ws-obj, .ws-glow, .ws-sp, .ws-new, .w-hero img { animation: none !important; } .w-world, .w-par, .ws { transition-duration: .01s !important; }
   .mo-art, .mf { animation: none !important; } .wsheet, .ms-row, .ms-bg, .mo { transition-duration: .01s !important; }

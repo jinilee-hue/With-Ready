@@ -9,11 +9,12 @@
 //   A week's content is ONE sideways-swiped row, not split by menu (user 2026-12-22).
 //   메뉴별: Chant and G-Learning = one plain row · Alphabet Song = a TV with channels · Letter Song = A–Z blocks. No week labels.
 //   Seen it: the friend on a card stamps its face on it when the player closes; a finished week gets a short cheer.
-// Storage (this browser only): wr.view (week|menu), wr.done {url: time}, wr.opened {week: true} (unboxed), wr.cheer {week: true}.
+// Storage (this browser only): wr.view (week|menu), wr.done {url: time}, wr.opened {week: true} (unboxed), wr.cheer {week: true},
+//   wr.attend {week: first day the child came in}.
 // Test links: ?week=N (be in week N) · ?wk=winter|box|road|tiles · ?view=week|menu · ?demo (Guest + some weeks already watched)
 window.WRHome = (() => {
   const { get, put, esc, IC, fsOf, shake, WEEKC } = WR;
-  const D = window.WR_DATA, VIEW = 'wr.view', DONE = 'wr.done', OPENED = 'wr.opened', CHEERED = 'wr.cheer';
+  const D = window.WR_DATA, VIEW = 'wr.view', DONE = 'wr.done', OPENED = 'wr.opened', CHEERED = 'wr.cheer', ATTEND = 'wr.attend';
   const CATS = [
     { k: 'chant', name: 'Chant', c: 'var(--k-pink)', ic: IC.chant },
     { k: 'abc', name: 'Alphabet Song', c: 'var(--k-blue)', ic: IC.abc },
@@ -52,6 +53,7 @@ window.WRHome = (() => {
   if (q.has('demo') && !Object.keys(done()).length) {
     const d = {}; D.weeks.filter(w => w.n < cur).forEach(w => w.items.forEach((x, i) => { if (w.n < cur - 1 || i % 3 !== 2) d[x.url] = 1; })); put(DONE, d);
   }
+  if (q.has('demo') && !Object.keys(get(ATTEND, {})).length) put(ATTEND, Object.fromEntries(D.weeks.filter(w => w.n < cur).map(w => [w.n, w.from])));   // and came every week
 
   let root, opts, view = ['week', 'menu'].includes(q.get('view')) ? q.get('view') : get(VIEW, 'week') === 'menu' ? 'menu' : 'week';
   let selWeek = cur, selCat = 'chant', tvIdx = 0, stampUrl = null, phone = false, listOpen = false, busy = false;
@@ -709,6 +711,108 @@ window.WRHome = (() => {
     el.onclick = bye; setTimeout(bye, 2800);
   }
 
+  // ---------------------------------------------------------------- weekly attendance, shown on the way out (user 2026-12-29:
+  // "주별 출석 체크 팝업을 … 플랫폼 나갈때 … 다음주에도 또 와서 할수 있게"). A week counts once the child came into the app that week
+  // (wr.attend {week: first day}). The popup stamps this week, shows the seven weeks and when the next one opens; no praise words.
+  const attended = () => get(ATTEND, {});
+  function markAttend() { const a = attended(); if (!a[cur]) { a[cur] = new Date().toISOString().slice(0, 10); put(ATTEND, a); } }
+  // ---- the stamps (Pinterest "출석 도장" refs, user 2026-12-29): an ink seal per week — double ring, three stars, the number, a
+  // "출석" ribbon across — in the week's colour with a little ink grain, each at its own tilt; a week still to come is an empty
+  // stamp-edged (scalloped, dashed) spot. The tool is a 3D wooden stamp (Figma AI 141:2) whose rubber takes the week's colour.
+  const TILT = [-12, 8, -5, 11, -9, 5, -14];
+  const star = (x, y, r) => 'M' + Array.from({ length: 10 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * .45 : r; return `${(x + q * Math.cos(a)).toFixed(2)} ${(y + q * Math.sin(a)).toFixed(2)}`; }).join(' L') + 'Z';
+  const SCALLOP = 'M' + Array.from({ length: 97 }, (_, k) => { const a = k / 96 * Math.PI * 2, q = 45 + 2.6 * Math.cos(a * 16); return `${(50 + q * Math.cos(a)).toFixed(2)} ${(50 + q * Math.sin(a)).toFixed(2)}`; }).join(' L') + 'Z';
+  // a seal = ink in the week's colour with the paper showing through where it is carved (inner ring, stars, number, the ribbon's
+  // edge and "출석") — an SVG mask, so it reads at 40 px on a phone too
+  const seal = n => `<svg class="at-seal" viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="atm${n}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120">
+        <rect x="-10" y="-10" width="120" height="120" fill="#fff"/>
+        <circle cx="50" cy="50" r="38.5" fill="none" stroke="#000" stroke-width="2.4"/>
+        <path fill="#000" d="${star(37, 23, 3.8)} ${star(50, 20, 4.6)} ${star(63, 23, 3.8)}"/>
+        <text x="50" y="52.5" text-anchor="middle" class="at-sn" fill="#000">${n}</text>
+        <path d="M-1 57 H101 L95 67.5 L101 78 H-1 L5 67.5 Z" fill="none" stroke="#000" stroke-width="2.6"/>
+        <text x="50" y="72.6" text-anchor="middle" class="at-sr" fill="#000">출석</text></mask></defs>
+      <g filter="url(#atGrain)"><g mask="url(#atm${n})" fill="currentColor"><path d="${SCALLOP}"/><path d="M-1 57 H101 L95 67.5 L101 78 H-1 L5 67.5 Z"/></g></g></svg>`;
+  const spot = n => `<svg class="at-spot" viewBox="0 0 100 100" aria-hidden="true"><path d="${SCALLOP}"/><text x="50" y="61" text-anchor="middle">${n}</text></svg>`;
+  const GRAIN = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="atGrain" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -14 0 0 0 10.2" result="m"/>
+      <feComposite in="SourceGraphic" in2="m" operator="in" result="g"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="1" seed="9" result="w"/>
+      <feDisplacementMap in="g" in2="w" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
+  function attend(leave) {
+    const el = $('#attend'), a = attended(), nx = D.weeks[cur];   // nx = next week (none after week 7)
+    let k0 = 0;
+    const st = w => { const k = w.n === cur ? 'now' : a[w.n] ? 'on' : w.n < cur ? 'miss' : 'off';
+      return `<li class="at-st ${k}" style="--c:${WEEKC[w.n - 1]};--t:${TILT[w.n - 1]}deg;--k:${k === 'on' ? k0++ : 0}"><span class="at-slot">${spot(w.n)}${k === 'on' || k === 'now' ? seal(w.n) : ''}</span><small>${w.label.split(' – ').map((d, i) => `<span>${i ? '~' : ''}${d}</span>`).join('')}</small></li>`; };   // the week's span, not one day (user 2026-12-29)
+    const count = D.weeks.filter(w => a[w.n] || w.n === cur).length;
+    el.innerHTML = `${GRAIN}<div class="at-in" role="dialog" aria-modal="true" aria-labelledby="atT" style="--c:${WEEKC[cur - 1]}">
+        <div class="at-fr">${FRIENDS.map((f, i) => `<img src="assets/img/chars/${f}-jump.webp" alt="" style="--i:${i}">`).join('')}</div>
+        <h2 class="at-rib" id="atT"><span>Week ${cur} 출석 도장</span></h2>
+        <div class="at-card"><i class="at-ring2 l"></i><i class="at-ring2 r"></i>
+          <ol class="at-row" aria-label="7주 출석, ${count}주 출석">${D.weeks.map(st).join('')}</ol>
+          <span class="at-cnt"><b>${count}</b> / ${D.weeks.length}</span></div>
+        <p class="at-next">${nx ? `다음 주 월요일 <b>${nx.open}</b>에 <b style="color:${WEEKC[nx.n - 1]}">Week ${nx.n}</b>가 열려요` : '입학하면 교실에서 또 만나요'}</p>
+        <div class="at-btns"><button class="at-stay" id="atStay">더 놀래요</button><button class="at-go" id="atGo">${nx ? '다음 주에 또 올게요' : '안녕!'}</button></div>
+      </div>`;
+    el.hidden = false;
+    let gone = false;
+    const close = () => { gone = true; el.hidden = true; el.onclick = null; };
+    el.onclick = e => { if (e.target === el) close(); };
+    $('#atStay').onclick = close;
+    $('#atGo').onclick = () => { close(); leave(); };
+    $('#atGo').focus();
+    const card = el.querySelector('.at-in'), slot = el.querySelector('.at-st.now');
+    const ink = () => { if (!gone) slot.classList.add('inked'); };
+    if (RM.matches) { ink(); return; }
+    // after the card rises and the earlier weeks' stamps pop in one by one: the tool comes down on this week
+    setTimeout(() => {
+      if (gone) return;
+      const c = card.getBoundingClientRect(), r = slot.querySelector('.at-slot').getBoundingClientRect();
+      // the tool (Figma AI 142:4, user's pick C 2026-12-29) leans 20° in its picture: it turns -20° to land with the pad flat; it turns
+      // about the pad's middle (47.6 % 83.9 % of the picture), which lands on the stamp's spot. Pad = 55 % of its width, ~1.1 × the spot
+      const tw = Math.max(80, r.width * 2), th = tw * 420 / 370, OX = .476, OY = .839;
+      const tool = document.createElement('i'); tool.className = 'at-tool';
+      Object.assign(tool.style, { width: tw + 'px', height: th + 'px', left: r.left - c.left + r.width / 2 - tw * OX + 'px', top: r.top - c.top + r.height * .42 - th * OY + 'px' });
+      tool.innerHTML = `<img src="assets/img/winter/stamp.webp?v=2" alt="" draggable="false">`;
+      card.appendChild(tool);
+      const T = 1500, HIT = .42;   // the slam lands at 42 % of the move
+      tool.animate([
+        { transform: 'translate(90px, -230px) rotate(18deg)', opacity: 0, offset: 0 },
+        { transform: 'translate(0, -64px) rotate(-8deg)', opacity: 1, offset: .2, easing: 'ease-in-out' },
+        { transform: 'translate(6px, -100px) rotate(2deg) scale(1.05)', offset: .34, easing: 'cubic-bezier(.6, 0, 1, .6)' },
+        { transform: 'translate(0, 0) rotate(-20deg) scale(1)', offset: HIT },
+        { transform: 'translate(0, 2px) rotate(-20deg) scale(1.08, .86)', offset: .47 },
+        { transform: 'translate(0, 0) rotate(-20deg) scale(1)', offset: .56, easing: 'ease-out' },
+        { transform: 'translate(-6px, -88px) rotate(-6deg)', opacity: 1, offset: .74, easing: 'ease-in' },
+        { transform: 'translate(170px, -280px) rotate(26deg)', opacity: 0, offset: 1 },
+      ], { duration: T, fill: 'forwards' }).onfinish = () => tool.remove();
+      setTimeout(() => {   // 쾅: the ink, a thud through the card, impact lines, ink splashes, a ring, the word, confetti
+        if (gone) return;
+        ink(); card.animate([{ transform: 'none' }, { transform: 'translate(0, 6px) scale(1.006, .994)' }, { transform: 'translate(-3px, -2px)' }, { transform: 'translate(2px, 1px)' }, { transform: 'none' }], { duration: 340, easing: 'ease-out' });
+        const x = r.left - c.left + r.width / 2, y = r.top - c.top + r.height / 2, add = (cls, css) => { const e = document.createElement('i'); e.className = cls; Object.assign(e.style, css); card.appendChild(e); return e; };
+        const ring = add('at-ring', { left: x + 'px', top: y + 'px', width: r.width + 'px', height: r.height + 'px' });
+        ring.animate([{ transform: 'translate(-50%, -50%) scale(.8)', opacity: .8 }, { transform: 'translate(-50%, -50%) scale(1.9)', opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.2, .8, .3, 1)' }).onfinish = () => ring.remove();
+        [-150, -125, -100, -80, -55, -30].forEach((deg, i) => {   // comic impact lines fanning out over the stamp
+          const L = add('at-line', { left: x + 'px', top: y + 'px', width: r.width * (.34 + (i % 2) * .1) + 'px', transform: `rotate(${deg}deg) translateX(${r.width * .78}px)` });
+          L.animate([{ transform: `rotate(${deg}deg) translateX(${r.width * .62}px) scaleX(.2)`, opacity: 1 }, { transform: `rotate(${deg}deg) translateX(${r.width * .86}px) scaleX(1)`, opacity: 1, offset: .45 },
+            { transform: `rotate(${deg}deg) translateX(${r.width * 1.05}px) scaleX(.3)`, opacity: 0 }], { duration: 480, easing: 'cubic-bezier(.2, .8, .3, 1)' }).onfinish = () => L.remove();
+        });
+        for (let i = 0; i < 10; i++) {
+          const ang = (i / 10) * Math.PI * 2 + Math.random() * .5, dist = r.width * (.6 + Math.random() * .45), sz = 3 + Math.random() * 6;
+          const d = add('at-splash', { left: x + 'px', top: y + 'px', width: sz + 'px', height: sz + 'px' });
+          d.animate([{ transform: 'translate(-50%, -50%) scale(.4)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(ang) * dist}px), calc(-50% + ${Math.sin(ang) * dist}px)) scale(1)`, opacity: 1, offset: .5 },
+            { transform: `translate(calc(-50% + ${Math.cos(ang) * dist * 1.08}px), calc(-50% + ${Math.sin(ang) * dist * 1.08}px)) scale(.9)`, opacity: 0 }], { duration: 700, easing: 'cubic-bezier(.2, .8, .3, 1)' }).onfinish = () => d.remove();
+        }
+        const bang = document.createElement('b'); bang.className = 'at-bang'; bang.textContent = '쾅!';
+        Object.assign(bang.style, { left: x + r.width * .85 + 'px', top: y - r.height * .55 + 'px' }); card.appendChild(bang);
+        bang.animate([{ transform: 'translate(-50%, -50%) scale(.2) rotate(-20deg)', opacity: 0 }, { transform: 'translate(-50%, -50%) scale(1.25) rotate(10deg)', opacity: 1, offset: .22 },
+          { transform: 'translate(-50%, -50%) scale(1) rotate(8deg)', opacity: 1, offset: .7 }, { transform: 'translate(-50%, -85%) scale(.9) rotate(8deg)', opacity: 0 }], { duration: 1150, easing: 'ease-out' }).onfinish = () => bang.remove();
+        confetti(slot.querySelector('.at-slot'), 12);
+      }, T * HIT);
+    }, 700 + k0 * 110);
+  }
+
+
   // ---------------------------------------------------------------- mount / enter / fit
   // winter: the header's icons are little 3D things (Figma AI 139:2 — user 2026-12-24: "면으로 입체감 있는, 컬러풀해도") instead of line icons
   const HI = WK === 'winter' ? Object.fromEntries(['week', 'menu', 'user', 'out'].map(k => [k, `<img class="ic3d" src="assets/img/winter/ic-${k}.webp?v=1" alt="" draggable="false">`]))
@@ -725,20 +829,20 @@ window.WRHome = (() => {
     const layer = document.createElement('div'); layer.className = 'wr-layer';
     layer.innerHTML = `<div class="player" id="player" hidden><div class="pl-top"><button class="pl-x" id="plX" aria-label="닫기">${IC.close}</button><b id="plT"></b></div>
         <iframe id="plF" title="content" allow="autoplay; fullscreen; microphone; camera" allowfullscreen></iframe></div>
-      <div class="cheer" id="cheer" hidden></div>`;
+      <div class="cheer" id="cheer" hidden></div><div class="attend" id="attend" hidden></div>`;
     document.body.appendChild(layer);
-    $('#hOut').onclick = () => o.logout();
+    $('#hOut').onclick = () => attend(o.logout);   // leaving the platform: this week's attendance stamp first
     $$('.seg [data-view]').forEach(b => b.onclick = () => {
       if (view === b.dataset.view) { if (WK === 'winter') closeSheet(); else if (view === 'week' && listOpen) toMap(); return; }   // 주차별 again on a week's screen = back to the map
       if (WK === 'winter') { if (busy) return; sheet = null; }
       view = b.dataset.view; put(VIEW, view); draw(); $('#hBody').scrollTo({ top: 0 }); });
     $('#plX').onclick = closePlayer; $('#plF').addEventListener('load', hookExit);
-    addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#player').hidden) closePlayer(); else if (sheet) closeSheet(); });
+    addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#attend').hidden) $('#atStay').click(); else if (!$('#player').hidden) closePlayer(); else if (sheet) closeSheet(); });
     tvIdx = Math.max(0, ALL.filter(x => x.cat === 'abc').findIndex(x => isOpen(x.w)));
     // the friends on the home scenes come alive a little: Tata on the map (not while he hops or the camera moves), Bobo and Nunu by the menus
     WR.liven(() => [...root.querySelectorAll('#wHero:not(.hide) .hb, #mscene .mf')], { ok: () => !busy && !wDrag && !wPinch });
   }
-  function enter(name) { $('#hName').textContent = name; draw(); }
+  function enter(name) { $('#hName').textContent = name; markAttend(); draw(); }
   // Alphabet Song side by side: the page doesn't scroll there, so a TV taller than the room is made narrower until it fits
   function fitTV() {
     const tv = $('#hSecs .tv'), box = $('#hSecs .tvb'); if (!tv || !box) return;
