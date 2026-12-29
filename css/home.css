@@ -356,15 +356,16 @@
 .attend { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(20, 24, 40, .42); animation: fade .25s; }
 .attend[hidden] { display: none; }
 .at-in { --paper: color-mix(in srgb, var(--acc), #fff 95%); --ink-l: color-mix(in srgb, var(--acc), #8a8fa3 55%); outline: none; position: relative; width: min(700px, 100%); display: flex; flex-direction: column; align-items: center; gap: 16px;
-  padding: 56px 30px 40px; border-radius: 36px; background: var(--canvas); box-shadow: 0 30px 80px rgba(20, 24, 40, .35), inset 0 -6px 0 var(--chip); animation: rise .5s var(--ease); }
+  scale: var(--atk, 1); padding: 56px 30px 40px; border-radius: 36px; background: var(--canvas); box-shadow: 0 30px 80px rgba(20, 24, 40, .35), inset 0 -6px 0 var(--chip); animation: rise .5s var(--ease); }
 .at-fr { position: relative; z-index: 1; height: 144px; margin: -134px 0 -30px; padding-top: 14px; overflow: hidden; display: flex; justify-content: center; }
 /* Nunu shows down to the shirt's hem (72 % of the picture); the cut sits behind the ribbon; she pops up from behind it */
 .at-fr img { flex: none; height: 180px; animation: atpeek .65s cubic-bezier(.3, 1.45, .5, 1) .12s both; }
 @keyframes atpeek { from { transform: translateY(100%); } }
 /* the title on a ribbon in the app's purple (svg drawn behind the words: arched band, tails behind, folds under) */
 .at-rib { --c: var(--acc); position: relative; z-index: 2; margin: 0 0 -56px; height: 70px; padding: 0 76px 10px; display: grid; place-items: center;
-  font: 400 29px/1 'Jua', var(--ko); color: #fff; text-shadow: 0 2px 0 color-mix(in srgb, var(--c), #000 38%); white-space: nowrap; }
-.at-rib svg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 0 color-mix(in srgb, var(--c), #000 30%)); }
+  font: 400 29px/1 'Jua', var(--ko); color: #fff; text-shadow: 0 1.5px 2.5px color-mix(in srgb, var(--c), #000 50%); white-space: nowrap; }
+.at-rib svg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible;   /* a soft shadow, not a hard offset copy (user: 그림자가 깨져 보이지 않게) */
+  filter: drop-shadow(0 2px 1.5px color-mix(in srgb, var(--c), #000 45%)) drop-shadow(0 8px 12px color-mix(in srgb, var(--c), transparent 72%)); }
 .at-rib .rb-tail { fill: color-mix(in srgb, var(--c), #000 16%); }
 .at-rib .rb-fold { fill: color-mix(in srgb, var(--c), #000 45%); }
 .at-rib .rb-hi { stroke: rgba(255, 255, 255, .45); stroke-width: 3; stroke-linecap: round; }
@@ -452,6 +453,11 @@
 .ws-badge { position: absolute; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--soft); box-shadow: 0 6px 12px -4px var(--shade2); }
 .ws-badge svg { width: 58%; height: 58%; stroke-width: 3; }
 .ws-badge.done { color: var(--gold); } .ws-badge.done svg { fill: currentColor; stroke: none; width: 66%; height: 66%; }
+/* the 3D padlock / star: no white disc behind them, a little bigger, a soft shadow, never greyed with a locked sign */
+.ws-badge.b3d { background: none; box-shadow: none; width: 46px; height: 46px; margin: -6px 0 0 -6px; }
+.ws .ws-obj .ws-badge.b3d .lk3d { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 4px rgba(60, 40, 120, .28)); }
+.ws-toast .lk3d { width: 22px; height: 22px; object-fit: contain; margin-left: -4px; }
+.face .tag .lk3d { width: 6cqw; height: 6cqw; object-fit: contain; margin-left: -.6cqw; }
 .ws.lock .ws-obj img { filter: grayscale(.92) brightness(1.08) contrast(.9) drop-shadow(0 12px 10px rgba(30, 40, 70, .2)); }
 .ws.lock .ws-obj > b { color: #8e949e; text-shadow: 0 2px 0 rgba(255, 255, 255, .85), 0 -1px 0 rgba(60, 66, 78, .4), 0 0 1px rgba(60, 66, 78, .3); }   /* the grey board: carved grey */
 .ws-wk { position: absolute; translate: -50% -50%; font-style: normal; font-family: 'Fredoka', var(--font); font-weight: 700; line-height: 1; letter-spacing: .14em;

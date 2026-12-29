@@ -27,7 +27,10 @@ window.WRHome = (() => {
   const ALL = D.weeks.flatMap(w => w.items);
   const q = new URLSearchParams(location.search);
   const WK = ['tiles', 'box', 'road', 'winter'].includes(q.get('wk')) ? q.get('wk') : 'winter';   // 주차별 = the winter village (user 2026-12-24); ?wk=box|road|tiles keep the others
-  const MAP = WK !== 'tiles';   // a map first, then the week's own screen
+  const MAP = WK !== 'tiles';
+  // winter: the lock is a little 3D padlock like the header's icons (Figma AI 143:2, user 2026-12-29: 라인 아이콘이 아니라 아이콘 스타일에 맞게)
+  const LOCK = WK === 'winter' ? '<img class="ic3d lk3d" src="assets/img/winter/ic-lock.webp?v=1" alt="" draggable="false">' : WR.IC.lock;
+  const STAR = WK === 'winter' ? '<img class="ic3d lk3d" src="assets/img/winter/ic-star.webp?v=1" alt="" draggable="false">' : WR.IC.star;   // a finished week (Figma AI 143:3)   // a map first, then the week's own screen
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // which weeks are open: up to this week (before 1/11 the first week is open as a preview; after the 7th all stay open)
@@ -53,7 +56,9 @@ window.WRHome = (() => {
   if (q.has('demo') && !Object.keys(done()).length) {
     const d = {}; D.weeks.filter(w => w.n < cur).forEach(w => w.items.forEach((x, i) => { if (w.n < cur - 1 || i % 3 !== 2) d[x.url] = 1; })); put(DONE, d);
   }
-  if (q.has('demo') && !Object.keys(get(ATTEND, {})).length) put(ATTEND, Object.fromEntries(D.weeks.filter(w => w.n < cur).map(w => [w.n, w.from])));   // and came every week
+  // the demo weeks (DEMO_WEEK, or ?demo): the child came to every week before this one, so those stamps are already on the card
+  // however you come in (user 2026-12-29: "2주차까지 도장 찍혀있고 … 3주차 들어갔다가 나오면 … 3주 출석체크")
+  if (DEMO_WEEK || q.has('demo')) { const a = get(ATTEND, {}); D.weeks.filter(w => w.n < cur && !a[w.n]).forEach(w => { a[w.n] = w.from; }); put(ATTEND, a); }
 
   let root, opts, view = ['week', 'menu'].includes(q.get('view')) ? q.get('view') : get(VIEW, 'week') === 'menu' ? 'menu' : 'week';
   let selWeek = cur, selCat = 'chant', tvIdx = 0, stampUrl = null, phone = false, listOpen = false, busy = false;
@@ -72,7 +77,7 @@ window.WRHome = (() => {
     return `<button class="card${lock ? ' lock' : ''}${seen(x) ? ' isdone' : ''}" data-url="${esc(x.url)}" style="z-index:${200 - i}" aria-label="Letter Song ${x.name} ${esc(x.sub)}${lock ? ' (잠김)' : ''}">
       <div class="face isletter" style="--c:var(--k-purple)">
         <img class="lt-char" src="assets/img/letters/${l}.webp" alt="" draggable="false">
-        ${lock ? `<span class="tag">${IC.lock}${D.weeks[x.w - 1].open}</span>` : ''}${sticker(x)}
+        ${lock ? `<span class="tag">${LOCK}${D.weeks[x.w - 1].open}</span>` : ''}${sticker(x)}
         <div class="ctext"><small>${esc(x.sub)}</small><b>${x.name}</b>
           <div class="meta">${IC.play}<b>Watch</b></div></div></div></button>`;
   };
@@ -85,7 +90,7 @@ window.WRHome = (() => {
     return `<button class="card${lock ? ' lock' : ''}${seen(x) ? ' isdone' : ''}" data-url="${esc(x.url)}" style="z-index:${200 - i}" aria-label="${esc(x.name)}${lock ? ' (잠김)' : ''}">
       <div class="face isphoto" style="--c:${cat.c};--fs:${fsOf(x.name)}"><span class="photo"><img src="assets/thumbs/${x.thumb}" alt="" loading="lazy" draggable="false"></span>
         <img class="peek${tut ? ' tutor' : ''}" src="assets/img/${tut || `chars/${x.peek}-jump`}.webp" alt="" draggable="false">
-        ${lock ? `<span class="tag">${IC.lock}${D.weeks[x.w - 1].open}</span>` : ''}${sticker(x)}
+        ${lock ? `<span class="tag">${LOCK}${D.weeks[x.w - 1].open}</span>` : ''}${sticker(x)}
         <div class="ctext"><small>${esc(x.sub)}</small><b>${esc(x.name)}</b>
           <div class="meta">${x.cat === 'game' ? IC.game + '<b>Play</b>' : IC.play + '<b>Watch</b>'}</div></div></div></button>`;
   };
@@ -173,7 +178,7 @@ window.WRHome = (() => {
   function winterHTML() {
     const stops = D.weeks.map((w, i) => {
       const open = isOpen(w.n), now = w.n === cur, o = wGeo(now), M = WM.mk, [px, py] = WM.s[i];
-      const badge = !open ? IC.lock : weekDone(w) ? IC.star : '';
+      const badge = !open ? LOCK : weekDone(w) ? STAR : '';
       // NEW: this week's tag until it has been opened; its tail touches the sign's upper-left rim
       const bw = 88, bh = bw / WM.nw.ar, tx = -o.w * .27, ty = -o.top + o.h * .2;   // smaller (user 2026-12-24), its tail right on the rim
       const tag = now && !opened()[w.n] ? `<span class="ws-new" aria-label="NEW" style="left:${tx - bw * .88}px;top:${ty - bh * .96}px;width:${bw}px;height:${bh}px">
@@ -186,7 +191,7 @@ window.WRHome = (() => {
           <img src="${WM.sign}" alt="" draggable="false"><i class="ws-tint"></i>
           <i class="ws-wk" style="left:${M.fx}%;top:calc(${M.fy}% - ${(o.r * .5).toFixed(1)}px);font-size:${(o.r * .27).toFixed(1)}px">WEEK</i>
           <b style="left:${M.fx}%;top:calc(${M.fy}% + ${(o.r * .14).toFixed(1)}px);font-size:${o.fs}px">${w.n}</b>
-          ${badge ? `<span class="ws-badge${open ? ' done' : ''}" style="left:${o.bx}px;top:${o.by}px">${badge}</span>` : ''}</button></div>`;   // no name chip under the sign (user 2026-12-24): a small WEEK over the number
+          ${badge ? `<span class="ws-badge ${open ? 'done' : 'lock'}${WK === 'winter' ? ' b3d' : ''}" style="left:${o.bx}px;top:${o.by}px">${badge}</span>` : ''}</button></div>`;   // no name chip under the sign (user 2026-12-24): a small WEEK over the number
     }).join('');
     const [hx, hy] = WM.s[wAt];
     return `<div class="wmap" id="wmap"><div class="w-par" id="wPar"><div class="w-world off pre" id="wWorld"><img class="w-img" src="${WM.img}" alt="" draggable="false"><img class="w-flag" src="${WM.flag}" alt="" draggable="false">
@@ -257,7 +262,7 @@ window.WRHome = (() => {
       busy = true; wView = 'focus'; wFocus(i, 800, 'cubic-bezier(.45, 0, .25, 1)'); await sleep(RM.matches ? 0 : 650); busy = false;
       el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
       el.querySelector('.ws-toast')?.remove();
-      el.insertAdjacentHTML('beforeend', `<span class="ws-toast" style="top:${-el.dataset.top - 54}px">${IC.lock}${D.weeks[i].open}에 열려요</span>`);
+      el.insertAdjacentHTML('beforeend', `<span class="ws-toast" style="top:${-el.dataset.top - 54}px">${LOCK}${D.weeks[i].open}에 열려요</span>`);
       return;
     }
     busy = true; wView = 'focus';
@@ -746,6 +751,8 @@ window.WRHome = (() => {
       <path class="rb-fold" d="M30 60 L46 62 V72 Z M290 60 L274 62 V72 Z"/>
       <path d="M30 12 Q160 -2 290 12 V60 Q160 46 30 60 Z" fill="url(#atRibG)"/>
       <path class="rb-hi" d="M38 15.5 Q160 3 282 15.5" fill="none"/><path class="rb-lo" d="M30 60 Q160 46 290 60" fill="none"/></svg>`;
+  // big screens: the whole card grows with the window (1 at 1280 × 800, up to 1.5) — phones and tablets keep 1 (user 2026-12-29: PC에서 작은 감)
+  function atFit() { const card = document.querySelector('#attend .at-in'); if (card) card.style.setProperty('--atk', Math.min(1.5, Math.max(1, Math.min(innerWidth / 1280, innerHeight / 800))).toFixed(3)); }
   function attend(leave) {
     const el = $('#attend'), a = attended(), nx = D.weeks[cur];   // nx = next week (none after week 7)
     let k0 = 0;
@@ -760,7 +767,7 @@ window.WRHome = (() => {
         <p class="at-next">${nx ? `다음 주 월요일 <b>${nx.open}</b>에 <b style="color:${WEEKC[nx.n - 1]}">Week ${nx.n}</b>가 열려요` : '입학하면 교실에서 또 만나요'}</p>
         <div class="at-btns"><button class="at-stay" id="atStay">더 놀래요</button><button class="at-go" id="atGo">${nx ? '다음 주에 또 올게요' : '안녕!'}</button></div>
       </div>`;
-    el.hidden = false;
+    el.hidden = false; atFit();
     let gone = false;
     const close = () => { gone = true; el.hidden = true; el.onclick = null; };
     el.onclick = e => { if (e.target === el) close(); };
@@ -773,7 +780,9 @@ window.WRHome = (() => {
     // after the card rises and the earlier weeks' stamps pop in one by one: the tool comes down on this week
     setTimeout(() => {
       if (gone) return;
-      const c = card.getBoundingClientRect(), r = slot.querySelector('.at-slot').getBoundingClientRect();
+      // measured on screen, placed inside the card: the card may be scaled up on big screens (--atk), so screen px / k = card px
+      const C0 = card.getBoundingClientRect(), R0 = slot.querySelector('.at-slot').getBoundingClientRect(), k = C0.width / card.offsetWidth || 1;
+      const c = { left: 0, top: 0 }, r = { left: (R0.left - C0.left) / k, top: (R0.top - C0.top) / k, width: R0.width / k, height: R0.height / k, bottom: (R0.bottom - C0.top) / k };
       // the tool (Figma AI 142:4, user's pick C 2026-12-29) leans 20° in its picture: it turns -20° to land with the pad flat; it turns
       // about the pad's middle (47.6 % 83.9 % of the picture), which lands on the stamp's spot. Pad = 55 % of its width, ~1.1 × the spot
       const tw = Math.max(80, r.width * 2), th = tw * 420 / 370, OX = .476, OY = .839;
@@ -842,7 +851,7 @@ window.WRHome = (() => {
       if (view === b.dataset.view) { if (WK === 'winter') closeSheet(); else if (view === 'week' && listOpen) toMap(); return; }   // 주차별 again on a week's screen = back to the map
       if (WK === 'winter') { if (busy) return; sheet = null; }
       view = b.dataset.view; put(VIEW, view); draw(); $('#hBody').scrollTo({ top: 0 }); });
-    $('#plX').onclick = closePlayer; $('#plF').addEventListener('load', hookExit);
+    $('#plX').onclick = closePlayer; $('#plF').addEventListener('load', hookExit); addEventListener('resize', atFit);
     addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#attend').hidden) $('#atStay').click(); else if (!$('#player').hidden) closePlayer(); else if (sheet) closeSheet(); });
     tvIdx = Math.max(0, ALL.filter(x => x.cat === 'abc').findIndex(x => isOpen(x.w)));
     // the friends on the home scenes come alive a little: Tata on the map (not while he hops or the camera moves), Bobo and Nunu by the menus
