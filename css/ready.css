@@ -133,6 +133,7 @@ svg.fill { fill: currentColor; stroke: none; }
 .eye { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #a3a8b8; }
 .eye.on { color: var(--acc); background: var(--acc-l); }
 .err { margin: 0; color: var(--bad); font-weight: 700; font-size: 14px; padding-left: 4px; }
+.lnote { margin: 4px 0 0; text-align: center; color: var(--ink2); font: 600 13.5px/1.5 var(--ko); word-break: keep-all; }   /* under the button: which ID to use (user 2026-12-30) */
 .err:empty { display: none; }
 .lbtn { width: 100%; height: 54px; border-radius: 27px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; font-family: var(--ko);
   font-size: 16px; font-weight: 700; transition: transform .1s, filter .2s; }
@@ -200,7 +201,7 @@ svg.fill { fill: currentColor; stroke: none; }
   .sp-txt .tag { font-size: 16px; }
   .primary { height: 48px; min-width: 200px; font-size: 17px; }
   .fine { display: none; }
-  .lcard { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-items: center; width: min(740px, calc(100% - 24px)); max-height: calc(100% - 16px);
+  .lcard { display: grid; grid-template-columns: 1fr; gap: 0 28px; align-items: center; width: min(440px, calc(100% - 24px)); max-height: calc(100% - 16px);   /* one column now: the student ID only */
     padding: 20px 28px; }
   .lcol { display: flex; flex-direction: column; gap: 8px; }
   .lhead { margin: 0 0 6px; gap: 4px; }

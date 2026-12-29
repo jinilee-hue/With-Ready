@@ -75,6 +75,12 @@ const AS = { 1: song('Space'), 2: song('Train') };
 const soon = (cat, name, sub) => ({ cat, name, sub, soon: true });
 const chant = (L, w) => w % 2 ? letters.find(x => x.name === L) : soon('letter', L, 'New Letter Chant');
 const REVEAL = () => soon('game', 'Picture Reveal', 'Picture Game');
+// what PIVOT has delivered so far (user 2026-12-30, from the mail): one self-contained page a day, in games/picture-*/w<w>d<d>.html.
+// They have no exit of their own, so the player keeps its bar (bar: 1). Thumbnails: assets/img/thumbs-wr (not the catalog's).
+const DELIVERED = {
+  'reveal:1:1': { cat: 'game', name: 'Picture Reveal', sub: 'Picture Game', url: 'games/picture-reveal/w1d1.html', thumb: '../img/thumbs-wr/pr-w1d1.webp', bar: 1 },
+  'review:1:1': { cat: 'game', name: 'Picture Match', sub: 'Quick Review', url: 'games/picture-match/w1d1.html', thumb: '../img/thumbs-wr/pm-w1d1.webp', bar: 1 },
+};
 const REVIEW = () => soon('review', 'Quick Review', 'Picture Match');   // that day's words (Day 5: the week's)
 const dayGame = (name, w, d) => item('game', C.games.find(g => g.label === name), name, 'POLY Game',   // that day's game (its letter later)
   `games/${GAMES[name]}/?week=${w}&day=${d}` + (LESSON.has(name) ? `&lesson=${w}` : ''));
@@ -88,11 +94,12 @@ const DAY_GAMES = [            // slide 11: [Day 1–2, Day 3–4, Day 5]; null 
   [null, 'Phonics Puzzle', 'Croco Phonics'],
 ];
 const planWeek = (w, L) => {   // w 1-7, L = the week's letters ['Aa', …]
-  const g = d => { const name = DAY_GAMES[w - 1][d <= 2 ? 0 : d <= 4 ? 1 : 2]; return name ? dayGame(name, w, d) : REVEAL(); };
+  const g = d => { const name = DAY_GAMES[w - 1][d <= 2 ? 0 : d <= 4 ? 1 : 2]; return name ? dayGame(name, w, d) : DELIVERED[`reveal:${w}:${d}`] || REVEAL(); };
+  const qr = d => DELIVERED[`review:${w}:${d}`] || REVIEW();
   const as = AS[w % 2 ? 1 : 2], days = [];
   if (w < 7) {
-    L.forEach((l, i) => days.push({ d: i + 1, letter: l, items: [as, chant(l, w), g(i + 1), REVIEW()] }));
-    days.push({ d: 5, letter: null, title: `${L[0]}~${L.at(-1)}`, family: true, items: [soon('letter', `${L[0]}~${L.at(-1)}`, 'Letter Chant 4곡 이어 보기'), g(5), REVIEW()] });
+    L.forEach((l, i) => days.push({ d: i + 1, letter: l, items: [as, chant(l, w), g(i + 1), qr(i + 1)] }));
+    days.push({ d: 5, letter: null, title: `${L[0]}~${L.at(-1)}`, family: true, items: [soon('letter', `${L[0]}~${L.at(-1)}`, 'Letter Chant 4곡 이어 보기'), g(5), qr(5)] });
   } else {
     L.forEach((l, i) => days.push({ d: i + 1, letter: l, items: [as, chant(l, w), g(i + 1), REVIEW()] }));
     days.push({ d: 3, letter: null, title: 'Aa~Mm', items: [as, soon('letter', 'Aa~Mm', 'Letter Chant 이어 보기'), g(3), REVIEW('Aa~Mm 단어')] });

@@ -125,13 +125,17 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Picture Reveal",
      "sub": "Picture Game",
-     "soon": true
+     "url": "games/picture-reveal/w1d1.html",
+     "thumb": "../img/thumbs-wr/pr-w1d1.webp",
+     "bar": 1
     },
     {
-     "cat": "review",
-     "name": "Quick Review",
-     "sub": "Picture Match",
-     "soon": true
+     "cat": "game",
+     "name": "Picture Match",
+     "sub": "Quick Review",
+     "url": "games/picture-match/w1d1.html",
+     "thumb": "../img/thumbs-wr/pm-w1d1.webp",
+     "bar": 1
     },
     {
      "cat": "abc",

@@ -18,10 +18,14 @@ window.WRHome = (() => {
   const CATS = [
     { k: 'chant', name: 'Chant', c: 'var(--k-pink)', ic: IC.chant },
     { k: 'abc', name: 'Alphabet Song', c: 'var(--k-blue)', ic: IC.abc },
-    { k: 'letter', name: 'Letter Song', c: 'var(--k-orange)', ic: IC.letter },
+    { k: 'letter', name: 'Letter Chant', c: 'var(--k-orange)', ic: IC.letter },   // Chant + Letter Song in one menu (user 2026-12-30)
     { k: 'game', name: 'G‑Learning', c: 'var(--k-green)', ic: IC.game },   // non-breaking hyphen: never "G-" / "Learning"
   ];
   const CAT = Object.fromEntries(CATS.map(c => [c.k, c]));
+  // 메뉴별 = three menus in the day's order (song → chant → game, as the curriculum). Letter Chant = the curriculum's Letter Chants
+  // (user 2026-12-30: "chant랑 letter song 합칠거야 … 제목은 letter chant", "교안에 letter chant가 다 letter chant로") — the old
+  // Chant list (Star Jelly, Word Family …) isn't in the curriculum, so it isn't shown
+  const MENUS = ['abc', 'letter', 'game'].map(k => CAT[k]);
   const FRIENDS = ['bobo', 'tata', 'nunu'];
   D.weeks.forEach(w => w.items.forEach((x, i) => { x.w = w.n; x.peek = FRIENDS[(CATS.findIndex(c => c.k === x.cat) + i) % 3]; }));
   const ALL = D.weeks.flatMap(w => w.items);
@@ -68,7 +72,7 @@ window.WRHome = (() => {
 
   let root, opts, view = ['week', 'menu'].includes(q.get('view')) ? q.get('view') : get(VIEW, 'week') === 'menu' ? 'menu' : 'week';
   let stampAt = -1;
-  let selWeek = cur, selCat = 'chant', tvIdx = 0, stampUrl = null, phone = false, listOpen = false, busy = false;
+  let selWeek = cur, selCat = 'letter', tvIdx = 0, stampUrl = null, phone = false, listOpen = false, busy = false;
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   const $ = s => root.querySelector(s) || document.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
 
@@ -82,7 +86,7 @@ window.WRHome = (() => {
   // assets/img/letters/a…z.webp) on the card instead of a video still
   const letterCard = (x, i) => {
     const lock = !isOpen(x.w), l = x.name[1];
-    return `<button class="card${lock ? ' lock' : ''}${seen(x) ? ' isdone' : ''}" data-url="${esc(x.url)}" style="z-index:${200 - i}" aria-label="Letter Song ${x.name} ${esc(x.sub)}${lock ? ' (잠김)' : ''}">
+    return `<button class="card${lock ? ' lock' : ''}${seen(x) ? ' isdone' : ''}" data-url="${esc(x.url)}" style="z-index:${200 - i}" aria-label="Letter Chant ${x.name} ${esc(x.sub)}${lock ? ' (잠김)' : ''}">
       <div class="face isletter" style="--c:var(--k-purple)">
         <img class="lt-char" src="assets/img/letters/${l}.webp" alt="" draggable="false">
         ${lock ? `<span class="tag">${LOCK}${D.weeks[x.w - 1].open}</span>` : ''}${sticker(x)}
@@ -176,10 +180,15 @@ window.WRHome = (() => {
   // at the week you're on. First visit: the whole map → the signs pop in → the camera eases to this week → Tata drops in. Tap a week: Tata
   // hops sign by sign with the camera following, the camera dives into the sign, then the week's own screen; 전체 주차 pulls back out of it.
   // A locked week: the camera glides over, the sign shakes and says when it opens. Drag (or trackpad-scroll) to look around.
-  const WM = { W: 1536, H: 1024, img: 'assets/img/winter/map.webp?v=4', flag: 'assets/img/winter/flag-map.webp?v=1', sign: 'assets/img/winter/sign.webp?v=1', tag: 'assets/img/winter/new.webp?v=2',
+  const WM = { W: 1536, H: 1024, img: 'assets/img/winter/map.webp?v=7', flag: 'assets/img/winter/flag-map.webp?v=1', sign: n => `assets/img/winter/sign-${n}.webp?v=1`, tag: 'assets/img/winter/new.webp?v=2',
     s: [[16.7, 85.5], [36.5, 78], [48.8, 68], [37, 54.5], [50.8, 46], [61.7, 35.8], [72.6, 28.6]].map(([x, y]) => [x / 100 * 1536, y / 100 * 1024]),   // the platforms
-    mk: { h: 150, lift: -4, ar: 319 / 453, fx: 51, fy: 43.9, fw: 70.8 },   // the sign: height in map px, its blank face (% of the cut-out)
+    // the sign: height in map px, its blank face (% of the cut-out). v2 = smooth glossy toy plastic like the letter characters, not wood
+    // (Figma AI 149:2 — user 2026-12-30: "나무질감인데 … 이런 질감으로 통일")
+    mk: { h: 165, lift: -4, ar: 280 / 453, fx: 50, fy: 38.4, fw: 71.4 },
     nw: { ar: 348 / 274, fx: 49.9, fy: 47.4 },
+    // the platforms (user 2026-12-30: smooth like the signs, in the sign's colour, crisp): the painted wooden discs are taken out of
+    // the map (v7, inpainted) and a clean smooth disc (Figma AI 150:2) in the week's colour sits in each place [x, y, w, h]
+    plat: [[156.3, 832.5, 200.3, 122], [467.7, 755.4, 186.6, 108.3], [664.1, 651.1, 171.7, 95.8], [489.5, 518.7, 157.9, 86.6], [704.7, 434.2, 150.5, 77.5], [873.9, 330.3, 145.2, 76.4], [1044, 263.9, 141, 66.1]],
     // the warm lights in the picture (user 2026-12-24: "집에 불빛이 은은하게"): [x, y, size, lamp?] — windows breathe slowly, lamps flicker
     glow: [[1123, 203, 70], [1265, 203, 76], [450, 372, 50], [375, 430, 46], [262, 549, 70], [304, 624, 56], [216, 647, 56], [147, 647, 56], [1360, 732, 60], [1317, 789, 64], [1447, 806, 54],
       [1049, 212, 74, 1], [1255, 234, 80, 1], [570, 415, 90, 1], [80, 767, 110, 1], [1227, 776, 96, 1]] };                          // the NEW tag (snow on top, icicles under): its blank face
@@ -202,14 +211,15 @@ window.WRHome = (() => {
         ${now ? `<i class="ws-glow" style="top:${-o.cy}px;width:${o.r * 2 + 30}px;height:${o.r * 2 + 30}px"></i>${tag}
           <i class="ws-sp" style="left:${-o.r - 34}px;top:${-o.cy - 20}px;--d:.1s">${STAR4}</i><i class="ws-sp" style="left:${o.r + 14}px;top:${-o.cy - o.r}px;--d:.7s">${STAR4}</i>` : ''}
         <button class="ws-obj" data-w="${w.n}" aria-label="Week ${w.n} ${open ? w.letters.map(l => l[0]).join(' ') : w.open + ' (잠김)'}" style="left:${-o.w / 2}px;bottom:${M.lift}px;width:${o.w}px;height:${o.h}px">
-          <img src="${WM.sign}" alt="" draggable="false"><i class="ws-tint"></i>
+          <img src="${WM.sign(w.n)}" alt="" draggable="false">
           <i class="ws-wk" style="left:${M.fx}%;top:calc(${M.fy}% - ${(o.r * .5).toFixed(1)}px);font-size:${(o.r * .27).toFixed(1)}px">WEEK</i>
           <b style="left:${M.fx}%;top:calc(${M.fy}% + ${(o.r * .14).toFixed(1)}px);font-size:${o.fs}px">${w.n}</b>
           ${badge ? `<span class="ws-badge ${open ? 'done' : 'lock'}${WK === 'winter' ? ' b3d' : ''}" style="left:${o.bx}px;top:${o.by}px">${badge}</span>` : ''}</button></div>`;   // no name chip under the sign (user 2026-12-24): a small WEEK over the number
     }).join('');
     const [hx, hy] = WM.s[wAt];
     return `<div class="wmap" id="wmap"><div class="w-par" id="wPar"><div class="w-world off pre" id="wWorld"><img class="w-img" src="${WM.img}" alt="" draggable="false"><img class="w-flag" src="${WM.flag}" alt="" draggable="false">
-        ${WM.glow.map(([x, y, sz, lamp], i) => `<i class="wglow${lamp ? ' lamp' : ''}" style="left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;--d:${(i * -1.1).toFixed(1)}s"></i>`).join('')}${stops}
+        ${WM.glow.map(([x, y, sz, lamp], i) => `<i class="wglow${lamp ? ' lamp' : ''}" style="left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;--d:${(i * -1.1).toFixed(1)}s"></i>`).join('')}
+        ${WM.plat.map(([x, y, w, h], i) => `<img class="w-plat${isOpen(i + 1) ? '' : ' lock'}" src="assets/img/winter/plat-${i + 1}.webp?v=3" alt="" draggable="false" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">`).join('')}${stops}
         <div class="w-hero hide" id="wHero" style="left:${hx + WHX}px;top:${hy + WHY}px"><div class="hb"><img src="assets/img/chars/tata-jump.webp" alt="" draggable="false"></div></div></div></div>
       <i class="snowfall" aria-hidden="true"></i></div>`;   // no map button: the wheel zooms (user 2026-12-24)
   }
@@ -313,13 +323,14 @@ window.WRHome = (() => {
   // ---------------------------------------------------------------- 메뉴별 (winter): the four menus as snowy 3D things on the village
   // (Figma AI 137:2, cut out): a microphone (Chant), a music box (Alphabet Song), toy blocks reading A B C (Letter Song), a game pad
   // (G-Learning). Tap one: it hops, the row slides up above the sheet (it stays a row of tabs) and the menu's content rises.
-  const MO = { chant: { h: 1, ar: 230 / 420 }, abc: { h: .92, ar: 298 / 420 }, letter: { h: 1, ar: 195 / 420 }, game: { h: .66, ar: 401 / 317 } };
-  const ABC = [['A', 51.7, 25, 'var(--k-orange)'], ['B', 45.9, 55, 'var(--k-purple)'], ['C', 48.5, 84.5, 'var(--k-teal)']];   // the block faces (% of the cut-out)
+  // Letter Chant = the microphone with the letter blocks at its foot (Figma AI 146:2, user 2026-12-30: "마이크랑 블럭이랑 잘 어울리게")
+  const MO = { abc: { h: .92, ar: 298 / 420 }, letter: { h: 1, ar: 318 / 420 }, game: { h: .66, ar: 462 / 317 } };   // game: a lavender pad with a cream face and snowflakes, no icicles (Figma AI 148:2 — user 2026-12-30)
+  const ABC = [['A', 71.3, 71.7, 'var(--k-purple)'], ['B', 59.6, 90, 'var(--k-orange)'], ['C', 84.5, 90.3, 'var(--k-teal)']];   // the block faces (% of the cut-out)
   function menuSceneHTML() {
     return `<div class="mscene" id="mscene"><div class="ms-bg"></div><i class="snowfall" aria-hidden="true"></i>
-      <div class="ms-row">${CATS.map((c, i) => { const o = MO[c.k];
+      <div class="ms-row">${MENUS.map((c, i) => { const o = MO[c.k];
         return `<button class="mo" data-mo="${c.k}" style="--c:${c.c};--h:${o.h};--ar:${o.ar};--bd:${(i * -.45).toFixed(2)}s;--sd:${i * 90}ms" aria-label="${c.name}">
-          <span class="mo-art"><img src="assets/img/winter/menu-${c.k}.webp?v=${c.k === 'abc' ? 4 : 1}" alt="" draggable="false">${c.k === 'letter' ? ABC.map(([l, x, y, col]) => `<b style="left:${x}%;top:${y}%;--lc:${col}">${l}</b>`).join('') : ''}</span>
+          <span class="mo-art"><img src="assets/img/winter/menu-${c.k}.webp?v=${c.k === 'abc' ? 4 : c.k === 'letter' ? 3 : 3}" alt="" draggable="false">${c.k === 'letter' ? ABC.map(([l, x, y, col]) => `<b style="left:${x}%;top:${y}%;--lc:${col}">${l}</b>`).join('') : ''}</span>
           <span class="mo-nm"><b>${c.name}</b></span></button>`; }).join('')}
         <img class="mf bobo" src="assets/img/chars/bobo-point.webp" alt="" draggable="false"><img class="mf nunu" src="assets/img/chars/nunu-book.webp" alt="" draggable="false"></div></div>`;   // Bobo and Nunu on the snow at the row's ends (user 2026-12-24)   // the name only — no count (user 2026-12-24)
   }
@@ -565,7 +576,7 @@ window.WRHome = (() => {
     } else {
       root.classList.remove('mapmode'); delete pick.dataset.scene;
       pick.className = 'pick menu';
-      pick.innerHTML = CATS.map(c => `<button class="ct${c.k === selCat ? ' sel' : ''}" data-cat="${c.k}"><i>${c.ic}</i><b>${c.name}</b></button>`).join('');   // icon + its name under it (names back, user 2026-12-22)
+      pick.innerHTML = MENUS.map(c => `<button class="ct${c.k === selCat ? ' sel' : ''}" data-cat="${c.k}"><i>${c.ic}</i><b>${c.name}</b></button>`).join('');   // icon + its name under it (names back, user 2026-12-22)
       secs.className = 'secs m-' + selCat;
       secs.innerHTML = `<div class="whead"><h2>${CAT[selCat].name}</h2></div>` + boardHTML();   // title in navy like the 메뉴별 switch (user 2026-12-22), not the menu colour
     }
@@ -702,7 +713,7 @@ window.WRHome = (() => {
     if (first) stampUrl = x.url;
     $('#plT').textContent = x.name; $('#plF').src = x.url; $('#player').hidden = false;
     // G-Learning: the game fills the whole screen, no black bar with the name and ✕ (user 2026-12-28) — the game's own exit closes it (see hookExit)
-    $('#player').classList.toggle('bare', x.cat === 'game');
+    $('#player').classList.toggle('bare', x.cat === 'game' && !x.bar);   // bar: a page with no exit of its own (Picture Reveal / Match) keeps the ✕
   }
   // every game's exit on its title calls history.back() (or window.close()) to leave for the page that opened it.
   // The games live on the same site as this app, so inside the player that call closes the player instead.
