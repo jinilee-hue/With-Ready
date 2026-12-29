@@ -31,6 +31,16 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'assets' / 'img' / 'bite_croc.webp'
 URL = 'http://127.0.0.1:5211/dev/croc.html?still&az=0&el=12&open=0&fy=0.56&fh=0.56'
+# With-Ready copy: `--six` renders the toy of the 6-teeth days (js/ready.js; the 4 back side teeth deleted, user 2026-12-29
+# "악어 이빨 양쪽 어금니 4개를 삭제해 주세요") → assets/img/bite_croc6.webp, game.js shows it on those days. `--base URL` = the
+# server's root for dev/croc.html (With-Ready serves this game at http://127.0.0.1:5471/games/croco).
+import sys  # noqa: E402
+SIX = '--six' in sys.argv
+if '--base' in sys.argv:
+    URL = sys.argv[sys.argv.index('--base') + 1].rstrip('/') + '/dev/croc.html?still&az=0&el=12&open=0&fy=0.56&fh=0.56'
+if SIX:
+    URL += '&off=0,1,8,9'
+    OUT = OUT.with_name('bite_croc6.webp')
 WIDTH = 320                                  # output px wide (the badge shows ≤ 180 px wide on a 2× screen)
 # one chomp: a closed rest, the mouth opens (ease-out), holds, SNAPS shut, a little bounce — (mouth opening, ms)
 LOOP = [(0, 520), (0.12, 40), (0.3, 40), (0.46, 40), (0.58, 50), (0.66, 60), (0.7, 200),
@@ -92,6 +102,7 @@ with sync_playwright() as p:
     time.sleep(1.0)
     pg.evaluate("""() => {
       document.getElementById('info').style.display = 'none';
+      if (/[?&]off=/.test(location.search)) Stage.croc.setOff([0, 1, 8, 9]);                       // (--six: no back side teeth)
       const P = Stage.croc.parts;
       Stage.scene.traverse(o => {
         if (o.material && o.material.isShadowMaterial) o.visible = false;                              // no floor shadow

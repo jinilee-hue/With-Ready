@@ -27,10 +27,10 @@ from scipy import ndimage
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-URL = 'http://127.0.0.1:5211/index.html?nohowto'
+URL = __import__('os').environ.get('CROCO_URL', 'http://127.0.0.1:5211/index.html?nohowto')
 F = 300                       # px: font size of a sprite (the banner is 6.2u ≈ 69 CSS px at 1728×1117 → 139 at DPR 2)
 SS = 2                        # supersampling of the shading
-PAD_X, PAD_T, PAD_B = 0.2, 0.2, 0.4            # em round the css box (plate, side, shadow); = css .rb-txt img
+PAD_X, PAD_T, PAD_B = 0.2, 0.2, 0.55           # em round the css box (plate, side, shadow); = css .rb-txt img (.55: Fredoka's y goes lower)
 LIGHT = np.array([-0.4, -0.8, 0.75])          # from the top left, toward the viewer (x right, y down, z out)
 FATTEN = 0.012                # em: chubbier strokes, like the logo's
 BEVEL = 0.72                  # letter bevel width / stroke half width (as the orbit letters)
@@ -57,14 +57,14 @@ def texts():
     """{'en_1': 'Player 1 Wins!', …} from js/game.js's UI table"""
     js = (ROOT / 'js/game.js').read_text()
     wins = re.findall(r"\bwins: '([^']*)'", js)
-    assert len(wins) == 2, wins                      # en, ko
+    assert 1 <= len(wins) <= 2, wins                 # en (+ ko, before the screen words went English-only)
     return {f'{lang}_{n}': w.replace('{n}', str(n)) for lang, w in zip(('en', 'ko'), wins) for n in (1, 2)}
 
 
 def render(pg, s):
     """coverage (float, at F·SS) of the string laid out like css .ribbon, plus its box (advance, height) at F"""
     box = pg.evaluate("""async ([s, F, px, pt]) => {
-      await document.fonts.load(`800 ${F}px "Baloo 2"`, s); await document.fonts.load(`800 ${F}px Jua`, s);
+      await document.fonts.load(`800 ${F}px "Fredoka"`, s); await document.fonts.load(`800 ${F}px Jua`, s);
       document.body.innerHTML = '';
       const b = document.createElement('b');
       b.textContent = s;

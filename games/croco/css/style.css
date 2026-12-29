@@ -10,7 +10,7 @@
   --cream: #fffaf1;
   --p1: #59b3ff;
   --p2: #ffad3a;
-  --font: 'Baloo 2', 'Jua', 'Fredoka', 'Arial Rounded MT Bold', 'Nunito', system-ui, sans-serif;
+  --font: 'Fredoka', 'Jua', 'Baloo 2', 'Arial Rounded MT Bold', 'Nunito', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe7ee; }
@@ -82,6 +82,11 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
    검은색으로 해줘"; it was the brown --ink) */
 .card .word { font: 700 calc(var(--cw) * var(--wf, .19))/1.05 var(--font); text-align: center; color: #000; letter-spacing: .01em; white-space: nowrap; }
 .card .word b { color: #f27a1f; font-weight: 800; }
+/* a word with no picture yet (With-Ready: elf, eggplant — Constella has none): the word, big, in the picture's place */
+.card.nopic .pic { display: grid; place-items: center; }
+.card.nopic .pw { font: 700 calc(var(--cw) * var(--pwf, .3))/1 var(--font); color: #000; letter-spacing: .01em; white-space: nowrap; }
+.card.nopic .pw b { color: #f27a1f; font-weight: 800; }
+.card.nopic .word { visibility: hidden; }
 /* listen again = ONE round speaker button (user: "카드에 다시듣기 버튼 m 빼고 그냥 스피커 버튼만 원버튼으로 넣어줘"; it was a
    pill with an M circle + the speaker): the pill's orange, spot and height (2em = .24cw, on the target card .17cw), no
    light band; the word's orange letter still shows the sound */
@@ -515,7 +520,7 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
     0 calc(var(--u) * .8) 0 #d7761b, 0 calc(var(--u) * 2) calc(var(--u) * 2.4) rgba(150,70,15,.34); }   /* round from darker soft edges, no lighter glow */
 .rb-txt { position: relative; display: inline-block; }
 .rb-txt #rbText { color: transparent; }
-.rb-txt img { position: absolute; left: 50%; top: -0.2em; height: 1.6em; width: auto; transform: translateX(-50%); pointer-events: none; -webkit-user-drag: none; }
+.rb-txt img { position: absolute; left: 50%; top: -0.2em; height: 1.75em; width: auto; transform: translateX(-50%); pointer-events: none; -webkit-user-drag: none; }
 .ribbon.noimg .rb-txt #rbText { color: #fff; text-shadow: 0 calc(var(--u) * .45) 0 #d9811b; }   /* a text the tool hasn't baked */
 .ribbon.noimg .rb-txt img { display: none; }
 /* tails: tucked within the band's height (hung lower, their inner ends showed under the band as cut paper), a V cut
@@ -551,6 +556,8 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
 
 /* the level (= FPR K lesson) under the game logo: 1.1u (8 px at 720 high) under it (user 2026-12-28: "로고와 너무 붙어있는거
    아닌지" → "다 맞추고", like Magic Block's — it was 13.2u, 4 px; the logo ends at 1.4 + 11.25 = 12.65u) */
+/* no level tag (With-Ready request 2026-12-29: "Level 10 Dd 표시 삭제") */
+#lvTag { display: none !important; }
 .lvtag { position: absolute; left: calc(var(--u) * 2.4); top: calc(var(--u) * 13.75); display: flex; align-items: center; gap: calc(var(--u) * .9);
   padding: calc(var(--u) * .45) calc(var(--u) * 1.4) calc(var(--u) * .45) calc(var(--u) * .45); border-radius: 999px; background: rgba(255,255,255,.92);
   box-shadow: 0 calc(var(--u) * .4) calc(var(--u) * 1.1) rgba(80,60,120,.16); font: 800 calc(var(--u) * 2.5)/1 var(--font); color: #5a4636;

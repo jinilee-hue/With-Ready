@@ -26,7 +26,7 @@ from scipy import ndimage
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-URL = 'http://127.0.0.1:5211/index.html?nohowto'
+URL = __import__('os').environ.get('CROCO_URL', 'http://127.0.0.1:5211/index.html?nohowto')   # (With-Ready: CROCO_URL=…/games/croco/?nohowto&week=1&day=5)
 F = 420                       # px: font size of a sprite (a front letter is 19u ≈ 204 CSS px at 1728×1117 → ~408 at DPR 2)
 SS = 3                        # supersampling of the shading
 PAD_X, PAD_T, PAD_B = 0.2, 0.2, 0.38          # em round the css box (glyph overhang, gloss, shadow); = css .ol b img
@@ -147,6 +147,7 @@ def main():
         pal = pg.evaluate("""() => [...document.querySelectorAll('.orbit-front .ol b')].map(b => ({ ch: b.textContent,
             c: b.style.getPropertyValue('--c'), top: b.style.getPropertyValue('--top'),
             deep: b.style.getPropertyValue('--deep'), rim: b.style.getPropertyValue('--rim') }))""")
+        pal = list({q['ch']: q for q in reversed(pal)}.values())[::-1]     # With-Ready rings show each letter twice
         letters = [q['ch'] for q in pal]
         assert len(letters) == len(set(letters)) and all(q['c'] for q in pal), pal
         G = glyphs(pg, letters)

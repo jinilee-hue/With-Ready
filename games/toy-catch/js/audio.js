@@ -9,7 +9,10 @@
   // bgmLevel × MUSIC_GAIN 0.56: 0.11 left Toy Catch among the quietest phonics games (-39.4 LUFS heard, ~7 dB under Eye
   // Catch / Puzzle; user 2026-11-22 asked for Croco's and this one up together) — 0.27 ≈ -31.6, with Eye Catch / Puzzle
   // Korean unless English was chosen (a first visit — nothing stored — starts in Korean; user 2026-11-22)
-  try { A.muted = localStorage.getItem('claw-muted') === '1'; A.lang = localStorage.getItem('claw-lang') === 'en' ? 'en' : 'ko'; } catch (e) { /* private mode */ }
+  // the sound button turns the MUSIC off only (PIVOT's request sheet 2026-12-29, Toy Catch 8: "배경음악(BGM)만 꺼지도록 — 단어
+  // 음성 등 다른 소리는 계속"): words, letter sounds, the guide and the effects keep playing. Its own key, so an old
+  // everything-off setting doesn't carry over
+  try { A.muted = localStorage.getItem('claw-wr-music-off') === '1'; A.lang = localStorage.getItem('claw-lang') === 'en' ? 'en' : 'ko'; } catch (e) { /* private mode */ }
   A.setLang = function (l) { A.lang = l === 'ko' ? 'ko' : 'en'; try { localStorage.setItem('claw-lang', A.lang); } catch (e) { /* ignore */ } };
   A.has = key => !!V.clips[A.voiceKey(key)];
   /* 't:x' plays the Korean take 'k:x' in Korean when there is one */
@@ -19,7 +22,7 @@
       const C = window.AudioContext || window.webkitAudioContext;
       if (!C) return;
       A.ctx = new C();
-      A.master = A.ctx.createGain(); A.master.gain.value = A.muted ? 0 : 1; A.master.connect(A.ctx.destination);
+      A.master = A.ctx.createGain(); A.master.gain.value = 1; A.master.connect(A.ctx.destination);
       A.sfx = A.ctx.createGain(); A.sfx.gain.value = 0.5; A.sfx.connect(A.master);
       A.voice = A.ctx.createGain(); A.voice.gain.value = 1; A.voice.connect(A.master);
       A.bgm = A.ctx.createGain(); A.bgm.gain.value = 0; A.bgm.connect(A.master);
@@ -82,13 +85,13 @@
   function talk(d) { A.talking = Math.max(0, A.talking + d); duck(); }
   function duck() {
     if (!A.bgm) return;
-    const t = A.ctx.currentTime, v = A.bgmOn ? (A.talking ? 0.35 : 1) * A.bgmLevel : 0;
+    const t = A.ctx.currentTime, v = A.bgmOn && !A.muted ? (A.talking ? 0.35 : 1) * A.bgmLevel : 0;
     A.bgm.gain.cancelScheduledValues(t); A.bgm.gain.setTargetAtTime(v, t, 0.12);
   }
   A.setMuted = function (m) {
     A.muted = m;
-    try { localStorage.setItem('claw-muted', m ? '1' : '0'); } catch (e) { /* ignore */ }
-    if (A.master) A.master.gain.setTargetAtTime(m ? 0 : 1, A.ctx.currentTime, 0.03);
+    try { localStorage.setItem('claw-wr-music-off', m ? '1' : '0'); } catch (e) { /* ignore */ }
+    duck();                                              // (the music only)
   };
 
   // ── synthesized effects ─────────────────────────────────────────────────────────────────────────────

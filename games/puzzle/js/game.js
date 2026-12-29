@@ -30,7 +30,17 @@
   const lessonOf = n => LESSONS[Math.min(LAST, Math.max(1, Math.round(+n) || 1)) - 1];
   const ALLW = new Map();
   LESSONS.forEach(L => L.words.forEach(w => { if (!ALLW.has(w.w)) ALLW.set(w.w, w); }));
-  let LES = LESSONS[0], WORDS = LES.words;
+  // With Ready (PIVOT's "체험수업 G-Learning 수정요청" workbook, 2026-12-29): the app opens ?week=W&day=D; a day in js/ready.js
+  // (tools/build_ready.py — the day table is DAYS there) plays its pictures in order, two a day, 2x2 only — no level, no
+  // lesson, no LEVEL / letter tags, a star per picture; the saved FPR K lesson and level are left alone. Any other
+  // week / day plays the lessons as before.
+  const RD = window.PP_READY || { days: {}, words: [] };
+  RD.words.forEach(w => { if (!ALLW.has(w.w)) ALLW.set(w.w, w); });
+  const DAYROW = RD.days[`${+Q.get('week')}-${+Q.get('day')}`];
+  const READY = DAYROW ? { n: 0, letters: DAYROW.letters, sound: DAYROW.sound, kind: 'consonant',
+    words: DAYROW.words.map(w => ALLW.get(w)).filter(Boolean) } : null;
+  if (READY) app.classList.add('ready');
+  let LES = READY || LESSONS[0], WORDS = LES.words;
   /** a word with the lesson's letter in pink: a consonant lesson's first letter, a short-vowel lesson's vowel (c<b>a</b>t) */
   function marked(w, L) {
     const i = L.kind === 'vowel' ? Math.max(0, w.indexOf(L.sound)) : 0;
@@ -39,7 +49,9 @@
   // the game levels (user 2026-11-22: "계속 쪼개지는 퍼즐 갯수가 늘어난다"): more pieces each step — add a row to go further
   // (5x4 on a 1024 x 768 screen: a piece's body is 94 x 98 px on the board; the tray shows every cut's pieces ~100 px wide)
   const LEVELS = [{ cols: 2, rows: 2 }, { cols: 3, rows: 2 }, { cols: 3, rows: 3 }, { cols: 4, rows: 3 }, { cols: 4, rows: 4 }, { cols: 5, rows: 4 }];
-  const PER = 1;   // pictures in one game — With Ready: one picture a round (PIVOT curriculum "하루 그림 1장", user 2026-12-29; was 3)
+  // pictures in one game — With Ready: a curriculum day's pictures (READY: 2), else one a round (PIVOT curriculum "하루 그림 1장",
+  // user 2026-12-29; was 3)
+  const PER = READY ? READY.words.length : 1;
   const FAST = Q.has('fast');
   const PH = Object.fromEntries([...ALLW.values()].map(w => [w.w, w.ph]));   // expected phonemes (pack + server G2P)
   const fake = [];                                                    // ?fake=1 (QA): verdicts instead of the mic
@@ -331,7 +343,7 @@
   const saveRun = () => { try { localStorage.setItem(RUN_KEY, JSON.stringify(run)); } catch (e) { /* storage off */ } };
   // ?lesson=n — a lesson's own link (Constella content per lesson, user 2026-12-10): the level the child reached in THAT lesson goes on, another lesson's place starts it at level 1; read once,
   // so the lessons after it follow as usual (with ?step=k for QA: that level)
-  if (Q.get('lesson')) {
+  if (Q.get('lesson') && !READY) {
     const n = lessonOf(+Q.get('lesson')).n;
     if (n !== run.lesson) { run = { lesson: n, poor: 0 }; saveRun(); if (PP && !Q.get('step') && !Q.get('level')) PP.setLevel(GAME_ID, 1); }
   }
@@ -339,13 +351,14 @@
   const savedLesson = () => run.lesson;
   /** the level START plays: the saved one (or ?step=n / ?level=n for QA) */
   function savedLevel() {
+    if (READY) return 0;                                              // With Ready: 2x2 only (workbook item 2)
     const q = Q.get('step') || Q.get('level');
     const n = q ? +q : (progress().level || 1);
     return Math.min(LEVELS.length - 1, Math.max(0, (n || 1) - 1));
   }
   /** play lesson n: its words (and its sound clips ready) */
   function useLesson(n) {
-    LES = lessonOf(n); WORDS = LES.words; G.lesson = LES.n;
+    LES = READY || lessonOf(n); WORDS = LES.words; G.lesson = LES.n;
     if (S.preload) S.preload(['s:' + LES.sound, ...WORDS.map(w => 'w:' + w.w)]);
   }
   /** the next game's lesson + level from its stars a picture: 2+ = up (past the last level: the next lesson at level 1;
@@ -369,6 +382,7 @@
   const deckKey = () => (LES.n === 1 ? 'pp.mdeck.v1' : 'pp.mdeck.v1.L' + LES.n);
   let qWords = 0;
   function nextSet() {
+    if (READY) return READY.words.slice();                            // the day's pictures, in the workbook's order
     const byW = new Map(WORDS.map(w => [w.w, w]));
     if (Q.get('words')) {
       const list = Q.get('words').split(',').filter(w => ALLW.has(w));
@@ -416,6 +430,7 @@
   /** one game: the next pictures from the deck, their stars from 0 */
   function dealGame() {
     G.order = nextSet(); G.idx = 0; G.levelStars = {}; G.jumps = 0; G.skipped = [];
+    if (READY) dayStars();
     praise.any = false; praise.run = 0;
     loadImg(G.order[0]);
   }
@@ -457,7 +472,7 @@
   }
   async function startPuzzle() {
     const tok = ++G.tok;
-    if (G.idx === 0) {                                // a game begins: the record keeps its lesson + level (the title continues from it)
+    if (G.idx === 0 && !READY) {                      // a game begins: the record keeps its lesson + level (the title continues from it)
       if (PP && progress().level !== G.level + 1) PP.setLevel(GAME_ID, G.level + 1);
       if (run.lesson !== G.lesson) { run.lesson = G.lesson; saveRun(); }
       G.jumpTold = false;                             // the jump guide: once a game (phonics-kit common rule)
@@ -727,8 +742,20 @@
     const n = lessonOf(bookPage).words.filter(x => stickers[x.w] > 0).length;
     $('#btnDecor').disabled = !n;   // (no count anywhere — user: "타이틀 옆에 갯수는 삭제해")
   }
-  function resetPicStars() { G.picStars = [false, false, false]; picStarsEl.classList.remove('show'); picStarsEl.querySelectorAll('i').forEach(i => i.classList.remove('on')); }
+  function resetPicStars() { if (READY) return; G.picStars = [false, false, false]; picStarsEl.classList.remove('show'); picStarsEl.querySelectorAll('i').forEach(i => i.classList.remove('on')); }
+  /** With Ready: the pill's star slots = the day's pictures (workbook item 4: "문제 두 개이므로 별 두 개"), all dim at the start */
+  function dayStars() { picStarsEl.innerHTML = G.order.map(() => '<i></i>').join(''); }
   function earnStar(i) {
+    if (READY) {                                       // a star per finished picture; the no-wrong and word stars aren't shown
+      if (i !== 0 || !G.word || G.levelStars[G.word.w]) return;
+      G.levelStars[G.word.w] = 1;
+      const slot = picStarsEl.children[G.idx]; if (!slot) return;
+      restartAnim(slot, 'on');
+      const r = slot.getBoundingClientRect();
+      if (r.width) FX.sparkles(r.left + r.width / 2, r.top + r.height / 2, 12, 120, u() / 9);
+      S.sfx('sparkle');
+      return;
+    }
     if (!G.picStars || G.picStars[i]) return;
     G.picStars[i] = true;
     // the slot in the score pill lights up (sparkles there) and the total next to it bumps
@@ -1032,6 +1059,7 @@
 
   // ── the end of a game (its 3 pictures): the stars set the next game's level; the card says how it went ──────────────
   function gameEnd() {
+    if (READY) return dayEnd();
     G.tok++; G.busy = true; clearTimers();
     const played = G.order.filter(w => !(G.skipped || []).includes(w.w));    // (a picture that never loaded doesn't count)
     const got = played.reduce((s, w) => s + (G.levelStars[w.w] || 0), 0), avg = got / Math.max(1, played.length);
@@ -1063,6 +1091,31 @@
     }, (d + .3) * 1000));
     setTimeout(() => S.say({ up: 't:level', lesson: 't:level', top: 't:allclear' }[nx.kind] || 't:goodtry'), 700);
     return nx;
+  }
+  /** With Ready: the day's pictures done — ALL CLEAR! with them and a big star each (no level, no record kept); Again plays
+   *  the day once more */
+  function dayEnd() {
+    G.tok++; G.busy = true; clearTimers();
+    const played = G.order.filter(w => !(G.skipped || []).includes(w.w));
+    const got = played.filter(w => G.levelStars[w.w]).length, all = got === G.order.length;
+    candyText(E.clearTitle, all ? 'ALL CLEAR!' : 'GOOD TRY!');
+    const tilt = [-3, 2, -2, 3];
+    E.clearPics.innerHTML = played.map((w, i) => `<figure><img src="${w.img}" alt="${w.w}" style="--d:${(0.35 + i * 0.08).toFixed(2)}s;--r:${tilt[i % 4]}deg"></figure>`).join('');
+    document.querySelectorAll('.clear-stars i').forEach((st, i) => {
+      st.style.display = i < G.order.length ? '' : 'none';
+      st.classList.toggle('off', i >= got);
+    });
+    E.goTxt.textContent = 'Again';
+    E.go.setAttribute('aria-label', 'Play again');
+    E.go.querySelector('svg').innerHTML = '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.8 4.2v4.6h-4.6"/>';
+    restartAnim(E.clear, 'show');
+    S.sfx('fanfare'); FX.confetti(160);
+    [.25, .45, .65].forEach((d, i) => setTimeout(() => {
+      const st = document.querySelectorAll('.clear-stars i')[i]; if (!st || st.classList.contains('off') || st.style.display === 'none' || !E.clear.classList.contains('show')) return;
+      const r = st.getBoundingClientRect(); FX.sparkles(r.left + r.width / 2, r.top + r.height / 2, 12, 120, u() / 9); S.sfx('sparkle');
+    }, (d + .3) * 1000));
+    setTimeout(() => S.say(all ? 't:allclear' : 't:goodtry'), 700);
+    return { kind: all ? 'top' : 'same' };
   }
   E.go.addEventListener('click', () => {
     S.sfx('tap');
@@ -1242,7 +1295,7 @@
   // ── HUD ─────────────────────────────────────────────────────────────────────────────────────────────────
   const btnSound = $('#btnSound');
   function paintSound() { app.classList.toggle('muted', S.muted); btnSound.setAttribute('aria-pressed', String(!S.muted)); }
-  btnSound.addEventListener('click', () => { S.unlock(); S.setMuted(!S.muted); paintSound(); if (!S.muted) S.sfx('tap'); });
+  btnSound.addEventListener('click', () => { S.unlock(); S.setMuted(!S.muted); paintSound(); S.sfx('tap'); });   // (mute = the music only)
   paintSound();
   const btnLang = $('#btnLang');
   function paintLang() { btnLang.dataset.l = S.lang; btnLang.querySelectorAll('.flag').forEach(f => f.classList.toggle('on', f.dataset.l === S.lang)); btnLang.setAttribute('aria-pressed', String(S.lang === 'ko')); }
@@ -1276,7 +1329,7 @@
     endDrag(x, y);
     return true;
   }
-  window.__pp = { G, E, startGame, showTitle, startPuzzle, solveOne, beginDrag, moveDrag, endDrag, gameEnd, levelClear: gameEnd, LEVELS, LESSONS, lesson: () => LES, words: () => WORDS, run: () => run, fake, judgeSpeech, setFace, openBook, turnBook, earnStar, openDecor, closeDecor, decals: () => decals };
+  window.__pp = { G, E, READY, startGame, showTitle, startPuzzle, solveOne, beginDrag, moveDrag, endDrag, gameEnd, levelClear: gameEnd, LEVELS, LESSONS, lesson: () => LES, words: () => WORDS, run: () => run, fake, judgeSpeech, setFace, openBook, turnBook, earnStar, openDecor, closeDecor, decals: () => decals };
   showTitle();
   window.__ready = true;
 })();

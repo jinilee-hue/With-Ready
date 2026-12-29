@@ -8,7 +8,7 @@
   --u: min(1vh, calc(100vw / 177.78));
   --hb: calc(7.6 * var(--u));
   --slot: calc(46 / 3 * var(--u));   /* one tray slot (3 show) */
-  --font: 'Baloo 2', 'Jua', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --font: 'Fredoka', 'Jua', 'Arial Rounded MT Bold', system-ui, sans-serif;   /* Fredoka: a, t as the With Ready workbook asks */
   --sky: #9fd8f0;
   --ink: #3d2a5c;
   --white: #ffffff;
@@ -819,3 +819,15 @@ img { -webkit-user-drag: none; user-select: none; }
   .rotate-hint p { margin: 0; font: 800 22px / 1.2 var(--font); letter-spacing: .02em; }
 }
 @keyframes rhTurn { 0%, 15% { transform: rotate(0); } 55%, 85% { transform: rotate(90deg); } 100% { transform: rotate(0); } }
+
+/* ── With Ready (PIVOT's "체험수업 G-Learning 수정요청" workbook, 2026-12-29) ──
+   item 3: no LEVEL tag and no letter tag (Mm) on the board's top edge;
+   item 4: no score number — the top-left pill holds only the stars (With Ready days: one star per picture of the day, lit
+   as each puzzle is finished; the FPR K lessons: the picture's three) */
+#boardTab, #lessonTab { display: none !important; }
+.score-box .trophy-img, .score-box .rib-txt { display: none; }
+.score-box { min-width: 0; margin-left: 0; padding: 0 calc(.32 * var(--hb)); }
+.score-box .pic-stars { margin-left: 0; padding-left: 0; border-left: 0; gap: calc(.1 * var(--hb)); height: calc(.78 * var(--hb)); }
+.score-box .pic-stars i { width: calc(.74 * var(--hb)); height: calc(.74 * var(--hb)); }
+/* the result card of a With Ready day: two big stars, a matching pair (the lessons' middle star is the big one) */
+#app.ready .clear-stars i:nth-child(2) { width: calc(15 * var(--u)); height: calc(15 * var(--u)); rotate: 14deg; translate: 0 calc(2.2 * var(--u)); }

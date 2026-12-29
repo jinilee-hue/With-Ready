@@ -23,7 +23,7 @@
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     const ctx = A.ctx = new AC();
-    master = ctx.createGain(); master.connect(ctx.destination); master.gain.value = A.muted ? 0 : 1;
+    master = ctx.createGain(); master.connect(ctx.destination); master.gain.value = 1;
     voiceBus = ctx.createGain(); voiceBus.connect(master);
     analyser = ctx.createAnalyser(); analyser.fftSize = 512; levelBuf = new Float32Array(analyser.fftSize); voiceBus.connect(analyser);
     sfxBus = ctx.createGain(); sfxBus.gain.value = 0.5; sfxBus.connect(master);
@@ -95,13 +95,15 @@
   A.setListening = function (on) { A.listening = !!on; duck(); };
   function duck() {
     if (!musicBus) return;
-    const t = A.ctx.currentTime, v = A.bgmOn ? (A.listening ? 0.006 : A.talking ? 0.045 : 0.12) * A.bgmLevel : 0;
+    const t = A.ctx.currentTime, v = A.bgmOn && !A.muted ? (A.listening ? 0.006 : A.talking ? 0.045 : 0.12) * A.bgmLevel : 0;
     musicBus.gain.cancelScheduledValues(t); musicBus.gain.setTargetAtTime(v, t, 0.12);
   }
+  // the sound button mutes the MUSIC only (With Ready workbook item 5, 2026-12-29: "배경음악(BGM)만 꺼지도록 — 단어 음성 등
+  // 다른 소리는 계속"): words, letter sounds, the tutor and the effects keep playing
   A.setMuted = function (m) {
     A.muted = m;
     try { localStorage.setItem('ppMuted', m ? '1' : '0'); } catch (e) { /* storage off */ }
-    if (master) master.gain.setTargetAtTime(m ? 0 : 1, A.ctx.currentTime, 0.03);
+    duck();
   };
   A.setLang = function (l) { A.lang = l; try { localStorage.setItem('ppLang', l); } catch (e) { /* storage off */ } };
 

@@ -45,7 +45,7 @@ const GAMES = { 'Phonics Puzzle': 'puzzle', 'Croco Phonics': 'croco', 'Toy Catch
 const LESSON = new Set(['Phonics Puzzle', 'Croco Phonics', 'Eye Catch']);
 const PLAY = [                                        // each week's games in day order
   ['Phonics Puzzle', 'Croco Phonics'],                // W1  Puzzle C D · Croco A–D
-  ['Phonics Puzzle', 'Toy Catch', 'Eye Catch'],       // W2  Puzzle E F · Toy Catch G H · Eye Catch E–H
+  ['Phonics Puzzle', 'Toy Catch', 'Croco Phonics'],   // W2  Puzzle E F · Toy Catch G H · Croco E–H (xlsx 12-29: Day 5 = Croco, not Eye Catch)
   ['Toy Catch', 'Croco Phonics'],                     // W3  Toy Catch I J · Croco I–L
   ['Phonics Puzzle', 'Eye Catch'],                    // W4  Puzzle O P · Eye Catch M–P
   ['Phonics Puzzle', 'Toy Catch', 'Croco Phonics'],   // W5  Puzzle Q R · Toy Catch S T · Croco Q–T
@@ -86,7 +86,7 @@ const dayGame = (name, w, d) => item('game', C.games.find(g => g.label === name)
   `games/${GAMES[name]}/?week=${w}&day=${d}` + (LESSON.has(name) ? `&lesson=${w}` : ''));
 const DAY_GAMES = [            // slide 11: [Day 1–2, Day 3–4, Day 5]; null = Picture Reveal (not ours)
   [null, 'Phonics Puzzle', 'Croco Phonics'],
-  ['Phonics Puzzle', 'Toy Catch', 'Eye Catch'],
+  ['Phonics Puzzle', 'Toy Catch', 'Croco Phonics'],   // W2 Day 5 = Croco (user 2026-12-29, PIVOT's request sheet)
   ['Toy Catch', null, 'Croco Phonics'],
   [null, 'Phonics Puzzle', 'Eye Catch'],
   ['Phonics Puzzle', 'Toy Catch', 'Croco Phonics'],

@@ -259,7 +259,10 @@
     const letters = grp(group);
     try {
       const font = new T.FontLoader().parse(window.CLAW_FONT3D);
-      [['m', '#ff8fb0', -0.36, 1.42, 0.3], ['a', '#ffcf4a', 1.82, 1.44, -0.28], ['s', '#9b8cff', 3.12, 1.48, 0.2]]
+      // (a With-Ready day, js/ready.js: the day's own letters — its sound first, then the other toys' first letters)
+      const rd = window.TOY_READY && TOY_READY.key && TOY_READY.days[TOY_READY.key];
+      const pit = rd ? [...new Set(rd.flatMap(q => [q.sound, ...q.front.map(w => w[0]), q.back[0]]))].concat(['m', 'a', 's']).slice(0, 3) : ['m', 'a', 's'];
+      [[pit[0], '#ff8fb0', -0.36, 1.42, 0.3], [pit[1], '#ffcf4a', 1.82, 1.44, -0.28], [pit[2], '#9b8cff', 3.12, 1.48, 0.2]]
         .forEach(([ch, c, x, z, ry]) => {
           const g = new T.TextGeometry(ch, { font, size: 0.42, depth: 0.14, curveSegments: 6, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.03, bevelSegments: 3 });
           g.center();

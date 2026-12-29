@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.evaluate("window.__test = {heard: true, target: 'map', teeth: ['milk','map','moon','mouse','monkey','mug','mop','man']}")
     pg.click('#start', force=True)
     pg.wait_for_function("document.querySelector('#turn').classList.contains('show')", timeout=20000)
-    font = pg.evaluate("document.fonts.check('700 40px \"Baloo 2\"')")
+    font = pg.evaluate("document.fonts.check('700 40px \"Fredoka\"')")
     voice = pg.evaluate("Object.keys(Sound.buffers).length")
     ctx = pg.evaluate("Sound.ctx && Sound.ctx.state")
     pg.evaluate("() => { __croco.onTooth(0); }")

@@ -336,10 +336,10 @@ window.WR_DATA = {
     },
     {
      "cat": "game",
-     "name": "Eye Catch",
+     "name": "Croco Phonics",
      "sub": "POLY Game",
-     "url": "games/eye-catch/?week=2&lesson=2",
-     "thumb": "555f48dac0a0.webp"
+     "url": "games/croco/?week=2&lesson=2",
+     "thumb": "6f92ab943476.webp"
     }
    ],
    "plan": [
@@ -455,10 +455,10 @@ window.WR_DATA = {
     },
     {
      "cat": "game",
-     "name": "Eye Catch",
+     "name": "Croco Phonics",
      "sub": "POLY Game",
-     "url": "games/eye-catch/?week=2&day=5&lesson=2",
-     "thumb": "555f48dac0a0.webp"
+     "url": "games/croco/?week=2&day=5&lesson=2",
+     "thumb": "6f92ab943476.webp"
     },
     {
      "cat": "review",

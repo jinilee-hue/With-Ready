@@ -51,6 +51,7 @@
   // the render's letter inks: blue, mint, teal, orange (front teeth in that order)
   const LETTER_COLORS = ['#3f95df', '#35b98a', '#2fa6cf', '#ef6636'];
   const TOOTH_WHITE = new THREE.Color(COLORS.tooth);
+  const TOOTH_OFF = new THREE.Color('#d9b9b2');          // a tooth out of play (setOff): toward the gum, muted
 
   // ── lower body ───────────────────────────────────────────────────────────────────────────────────────
   const LEGS = [
@@ -170,7 +171,19 @@
   // Ambient occlusion baked into vertex colours at build time: from each vertex, step out along its normal and see how
   // close the mouth's parts are (Inigo Quilez's SDF AO). Creases, the teeth's feet, the tongue's edge and the back of
   // the mouth come out darker; flat open faces stay as they were. The hood is taken in its modelled open pose.
-  const TEETH_AT = toothLayout().map(p => ({ x: p.x, z: p.z, c: Math.cos(p.ry), s: Math.sin(p.ry) }));
+  // With-Ready (js/ready.js, loaded before this file): a ?week=W&day=D listed there plays with the 6 front teeth only and
+  // the 4 back side teeth deleted (game.js UNUSED = 0 1 8 9, hidden by setOff). Leave them out of the baked shadows too,
+  // or their feet stay on the gum as dark patches where no tooth stands.
+  const OFF_TEETH = (() => {
+    try {
+      const q = new URLSearchParams(location.search);
+      if ((window.CROCO_READY || {})[`w${parseInt(q.get('week'), 10)}d${parseInt(q.get('day'), 10)}`]) return [0, 1, 8, 9];
+      // (dev/croc.html?off=0,1,8,9: the same toy for tools/make_bite_badge.py --six, the badge of those days)
+      return (q.get('off') || '').split(',').filter(s => s !== '').map(Number).filter(n => n >= 0 && n <= 9);
+    } catch (e) { return []; }
+  })();
+  const TEETH_AT = toothLayout().filter((p, i) => !OFF_TEETH.includes(i))
+    .map(p => ({ x: p.x, z: p.z, c: Math.cos(p.ry), s: Math.sin(p.ry) }));
   function fTeethAll(x, y, z) {
     let f = 1e9;
     for (const t of TEETH_AT) {
@@ -217,7 +230,7 @@
     g.clearRect(0, 0, 256, 256);
     g.textAlign = 'center';
     g.textBaseline = 'alphabetic';
-    g.font = `700 ${ch.length > 1 ? 140 : 190}px "Baloo 2", "Arial Rounded MT Bold", "Nunito", sans-serif`;    // qu: two letters
+    g.font = `700 ${ch.length > 1 ? 140 : 190}px "Fredoka", "Arial Rounded MT Bold", "Nunito", sans-serif`;    // qu: two letters
     g.fillStyle = 'rgba(30,40,70,0.16)';                 // a soft print shadow
     g.fillText(ch, 131, 186);
     g.fillStyle = color;
@@ -624,6 +637,10 @@
       /* world-space point to look at (null = wander around the viewer) */
       look(p) { st.gaze = p ? p.clone() : null; },
       press(i) { P.teeth[i].pressed = true; },
+      /* teeth out of play (With-Ready: only the 6 front teeth of the lower jaw work). They used to sit sunk lower than a
+         pressed tooth in a muted pink-beige; the user then asked to delete the 4 back side teeth outright (2026-12-29:
+         "악어 이빨 양쪽 어금니 4개를 삭제해 주세요"), so an off tooth is hidden — mesh, letter decal and pick pad */
+      setOff(list = []) { P.teeth.forEach((t, k) => { t.off = list.includes(k); t.g.visible = !t.off; }); },
       release(i) { P.teeth[i].pressed = false; },
       /* the level's letter on every tooth (game.js setLevel), drawn on the same textures */
       setLetter(ch) {
@@ -641,8 +658,10 @@
       refreshLetters() {
         for (const t of P.teeth) { const tex = t.decal.material.map; drawLetter(tex.image, tex.userData.ch, tex.userData.color); tex.needsUpdate = true; }
       },
-      resetTeeth(stagger = 0.05) {
-        P.teeth.forEach((t, k) => setTimeout(() => { t.pressed = false; }, k * stagger * 1000));
+      /* every tooth pops back up, one after another — except the ones in `down` (With-Ready: the teeth out of play stay
+         pressed down) */
+      resetTeeth(stagger = 0.05, down = []) {
+        P.teeth.forEach((t, k) => setTimeout(() => { t.pressed = down.includes(k); }, k * stagger * 1000));
       },
       glow(i, v, color) { const t = P.teeth[i]; t.glow = v; if (color) t.glowColor.set(color); },
       hover(i) { P.teeth.forEach(t => { t.hoverTarget = t.i === i ? 1 : 0; }); },
@@ -683,7 +702,7 @@
         // teeth: sink when pressed, pop back up
         let glowing = null;
         for (const tooth of P.teeth) {
-          const target = tooth.pressed ? -TOOTH.press : 0;
+          const target = tooth.off ? -TOOTH.press * 1.45 : tooth.pressed ? -TOOTH.press : 0;   // off: out of play, lower
           tooth.vel = (tooth.vel || 0) + ((target - tooth.depth) * 320 - (tooth.vel || 0) * 24) * dt;
           tooth.depth += tooth.vel * dt;
           tooth.hover = (tooth.hover || 0) + ((tooth.hoverTarget || 0) - (tooth.hover || 0)) * Math.min(1, dt * 14);
@@ -691,7 +710,7 @@
           const e = tooth.mesh.material.emissive;
           const glowAmt = tooth.glow * (0.7 + 0.3 * Math.sin(t * 9));
           e.copy(tooth.glowColor).multiplyScalar(glowAmt * 1.6);
-          tooth.mesh.material.color.copy(TOOTH_WHITE).lerp(tooth.glowColor, Math.min(1, tooth.glow) * 0.55);
+          tooth.mesh.material.color.copy(tooth.off ? TOOTH_OFF : TOOTH_WHITE).lerp(tooth.glowColor, Math.min(1, tooth.glow) * 0.55);
           if (tooth.glow > 0.01) glowing = tooth;
           e.r += tooth.hover * 0.07; e.g += tooth.hover * 0.07; e.b += tooth.hover * 0.08;
         }

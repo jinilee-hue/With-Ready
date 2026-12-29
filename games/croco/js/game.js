@@ -25,7 +25,17 @@
   // 배워야하는 음가와 단어로 … 교재기반으로 계속 레벨 올라가게"). Level N = Lesson N: its letter on the teeth, the sound pill
   // and in bold in each word, its official letter sound, its words. WORDS / BY follow the current level (setLevel).
   const DATA = window.CROCO_WORDS;
-  const LEVELS = DATA.levels && DATA.levels.length ? DATA.levels
+  /* With-Ready (js/ready.js — PIVOT's request sheet for the pre-school curriculum, 2026-12-29): a ?week=W&day=D listed
+     there plays that day's 8 rounds — each [the answer = the trap word on the top card, 5 others] on the 6 front teeth
+     of the lower jaw (the 4 back side teeth stay down, out of play), one trap, no levels; after a round's chomp the
+     next round, after the 8th the result. Any other week/day plays as before. Words: js/ready-words.js. */
+  const READY = (window.CROCO_READY || {})[`w${parseInt(Q.get('week'), 10)}d${parseInt(Q.get('day'), 10)}`] || null;
+  const RW = window.CROCO_READY_WORDS || {};
+  const WORK = [2, 3, 4, 5, 6, 7], UNUSED = [0, 1, 8, 9];   // left side, the 4 front, right side · the back side teeth
+  const DOWN = READY ? UNUSED : [];                         // teeth kept pressed down (croc.resetTeeth)
+  const LEVELS = READY ? [{ level: 1, lesson: 1, title: '', letter: '', sound: '', kind: 'ready',
+      words: [...new Set(READY.flat())].map(w => RW[w] || { w, card: null, hl: 0, hn: 1 }) }]
+    : DATA.levels && DATA.levels.length ? DATA.levels
     : [{ level: 1, lesson: 1, title: 'Mm', letter: 'm', sound: 'm', kind: 'letter', words: DATA.words }];
   const ANY = {};
   LEVELS.forEach(l => l.words.forEach(w => { if (!ANY[w.w]) ANY[w.w] = w; }));
@@ -34,7 +44,7 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const rand = n => Math.floor(Math.random() * n);
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const cap = w => w[0].toUpperCase() + w.slice(1);
+  const cap = w => (w ? w[0].toUpperCase() + w.slice(1) : '');
   const EDGES = ['#f6b043', '#86c3ec', '#94d38a', '#f59ab8', '#b9a2f0', '#f7c95c', '#7fd6c8'];
   // croc framing: horizontal centre, bottom edge, height (fractions of the viewport)
   // camera framing: croc centre (fraction from the top), its height fraction, camera elevation (°). In the game the
@@ -59,10 +69,12 @@
     praise: { n: [0, 0], run: [0, 0] },   // each player's words said right this round / run in a row: when praise is said (praiseOk)
     last: null,               // the finished round's stat + each player's cards (cards: [p1, p2])
     step: 1, poor: 0,         // the game step inside the lesson (STEPS, 1…3) + poor rounds in a row there
+    round: 0, prevTeeth: null, prevAns: -1,   // With-Ready: the round (0…7), the last round's words per tooth and its answer's tooth
     plan: null };             // the result's next game { level, step, up: 'step' | 'lesson' | '', verdict } (planNext)
   // the shared progress record of the phonics games (js/phonics-progress.js, phonics-kit; localStorage 'phonics.progress')
   const PP = window.PhonicsProgress || null, GAME_ID = 'croco';
   const progress = () => (PP ? PP.get(GAME_ID) : { level: null, maxLevel: null, best: {} });
+  if (READY) app.classList.add('ready');
 
   // ── the 3D croc (js/croc.js) on the three.js stage (js/stage.js) ─────────────────────────────────────
   Stage.init($('#croc'), { preserve: /[?&]shot\b/.test(location.search) });
@@ -97,13 +109,16 @@
   fitRoom();
   window.addEventListener('resize', fitRoom);
   Stage.start();
-  if (document.fonts && document.fonts.load) document.fonts.load('700 100px "Baloo 2"').then(() => {
+  if (document.fonts && document.fonts.load) document.fonts.load('700 100px "Fredoka"').then(() => {
     croc.refreshLetters();
     document.querySelectorAll('.card[data-word]').forEach(fitCardWord);
   }).catch(() => {});
   // ready once the croc's parts are loaded (QA waits for window.__ready)
   (function waitCroc() {
-    if (croc.ready && window.__croco) { $('#loading').classList.add('done'); bootIntro(); window.__ready = true; } else setTimeout(waitCroc, 50);
+    if (croc.ready && window.__croco) {
+      if (READY) { croc.setOff(DOWN); croc.resetTeeth(0, DOWN); }   // With-Ready: the 4 teeth out of play, from the start
+      $('#loading').classList.add('done'); bootIntro(); window.__ready = true;
+    } else setTimeout(waitCroc, 50);
   })();
   const cvCroc = $('#croc');
 
@@ -117,37 +132,45 @@
   // (.13 on the wide target card) or smaller, so that it fits the card's inside with room for the say-it glow
   // (scale 1.12). Measured in the game font; measured again once that font has loaded.
   const measure = document.createElement('canvas').getContext('2d');
-  const FONT = getComputedStyle(document.documentElement).getPropertyValue('--font').trim() || '"Baloo 2", sans-serif';
-  /* the word as the cards show it: capitalised, the lesson's letter in bold (hl / hn from tools/build_words.py) — the
-     initial (Map), a short vowel (C-a-t) or the final x */
+  const FONT = getComputedStyle(document.documentElement).getPropertyValue('--font').trim() || '"Fredoka", sans-serif';
+  /* the word as the cards show it: lower case (With-Ready request 2026-12-29: "첫 글자를 소문자로 (dog)"; it was
+     capitalised), the lesson's letter in bold (hl / hn from tools/build_words.py) — the initial (map), a short vowel
+     (c-a-t) or the final x */
+  const wordOf = word => BY[word] || ANY[word] || RW[word] || { w: word, card: null, hl: 0, hn: 1 };
   function wordParts(word) {
-    const e = BY[word] || ANY[word] || {}, s = cap(word), i = e.hl || 0, n = e.hn || 1;
+    const e = wordOf(word), s = word, i = e.hl || 0, n = e.hn || 1;
     return [s.slice(0, i), s.slice(i, i + n), s.slice(i + n)];
   }
-  function wordFit(word, tgt) {
+  function wordWidth(word) {                                         // px at a 100 px font
     const [pa, pb, pc] = wordParts(word);
     measure.font = `800 100px ${FONT}`;
     let w = measure.measureText(pb).width;
     measure.font = `700 100px ${FONT}`;
-    w += measure.measureText(pa + pc).width + word.length;          // + letter-spacing .01em
-    // inside width: card .788 (border .036 + padding .07 a side), target card .808; × .88 for the glow
-    return Math.min(tgt ? 0.13 : 0.19, (tgt ? 0.71 : 0.69) / (w / 100));
+    return w + measure.measureText(pa + pc).width + word.length;    // + letter-spacing .01em
   }
-  function fitCardWord(el) { el.style.setProperty('--wf', wordFit(el.dataset.word, el.classList.contains('tgt')).toFixed(4)); }
+  function wordFit(word, tgt) {
+    // inside width: card .788 (border .036 + padding .07 a side), target card .808; × .88 for the glow
+    return Math.min(tgt ? 0.13 : 0.19, (tgt ? 0.71 : 0.69) / (wordWidth(word) / 100));
+  }
+  function fitCardWord(el) {
+    el.style.setProperty('--wf', wordFit(el.dataset.word, el.classList.contains('tgt')).toFixed(4));
+    // a word with no picture yet (With-Ready: elf, eggplant) fills the picture's place in big letters
+    if (el.classList.contains('nopic')) el.style.setProperty('--pwf', Math.min(0.3, 0.7 / (wordWidth(el.dataset.word) / 100)).toFixed(4));
+  }
   function makeCard(word, opts = {}) {
-    const w = BY[word] || ANY[word], [pa, pb, pc] = wordParts(word);
+    const w = wordOf(word), [pa, pb, pc] = wordParts(word);
     const el = document.createElement('div');
-    el.className = 'card' + (opts.cls ? ' ' + opts.cls : '') + (opts.sound ? ' has-snd' : '');
+    el.className = 'card' + (opts.cls ? ' ' + opts.cls : '') + (opts.sound ? ' has-snd' : '') + (w.card ? '' : ' nopic');
     el.style.setProperty('--edge', opts.edge || EDGES[edgeN++ % EDGES.length]);
     el.dataset.word = word;
     fitCardWord(el);
     // the top (trap) card fits each picture's DRAWN area, so every drawing comes out the same size (css .card.tgt
     // .pic img.fit; tools/card_boxes.py; user: "상단 카드에 이미지 크기 제각각 인거 같은데 크기 통일되게 맞춰줘")
-    const bx = (opts.cls || '').split(' ').includes('tgt') && window.CROCO_CARD_BOX
+    const bx = (opts.cls || '').split(' ').includes('tgt') && window.CROCO_CARD_BOX && w.card
       && CROCO_CARD_BOX[w.card.split('/').pop().replace(/\.\w+$/, '')];
     const ar = bx ? bx[2] / bx[3] * 0.9499 : 1;                     // the drawing's aspect in px (canvas 512×539)
     const fit = bx ? ` class="fit" style="--bx:${bx[0]};--by:${bx[1]};--bw:${bx[2]};--bh:${bx[3]};--r:${ar.toFixed(4)};--q:${(1 / Math.sqrt(ar)).toFixed(4)}"` : '';
-    el.innerHTML = `<div class="pic"><img src="${w.card}"${fit} alt="" draggable="false"></div>`
+    el.innerHTML = (w.card ? `<div class="pic"><img src="${w.card}"${fit} alt="" draggable="false"></div>` : `<div class="pic"><span class="pw">${pa}<b>${pb}</b>${pc}</span></div>`)
       + `<div class="word">${pa}<b>${pb}</b>${pc}</div>`
       + (opts.sound ? `<div class="snd" role="button" aria-label="Listen: ${word}">${SVG_SPK}</div>` : '')   // speaker only (no M)
       + (opts.mic ? `<div class="ok" aria-hidden="true">${SVG_OK}</div>` : '');
@@ -165,20 +188,19 @@
      다양한 스펠링으로 넣어줘"): m a p s t first, then the rest in book order — one per tooth (the front row m a p s,
      then t, the sides, the back) and on the clay letters going round the croc (orbitFrame). The explanation and the
      game keep the level's letter on every tooth. */
-  const MIX = (() => {
-    const all = [...new Set(LEVELS.map(L => L.letter))];
-    return [...'mapstnicfd'].filter(ch => all.includes(ch)).concat(all.filter(ch => !'mapstnicfd'.includes(ch)));
-  })();
-  const MIX_TEETH = [3, 4, 5, 6, 7, 2, 1, 8, 0, 9];          // tooth order: the front row left → right, t, sides, back
-  let teethMix = null;
-  function teethLetters(force) {
-    const mix = G.screen === 'title' && !T.on;
-    if (!force && mix === teethMix) return;
-    teethMix = mix;
-    if (!mix) { croc.setLetter(LV().letter); return; }
-    const arr = new Array(croc.N_TEETH).fill(LV().letter);
-    MIX_TEETH.forEach((t, k) => { if (t < arr.length) arr[t] = MIX[k % MIX.length]; });
-    croc.setLetters(arr);
+  const MIX = READY ? [...new Set(READY.map(r => r[0][0]))]          // With-Ready: the day's letters (a b c d …), twice round
+    : (() => {
+      const all = [...new Set(LEVELS.map(L => L.letter))];
+      return [...'mapstnicfd'].filter(ch => all.includes(ch)).concat(all.filter(ch => !'mapstnicfd'.includes(ch)));
+    })();
+  const RING = READY ? MIX.concat(MIX) : MIX;
+  /* no letters on the teeth (With-Ready request 2026-12-29: "이빨의 알파벳은 삭제") — on the title, in the explanation and
+     in the game: the teeth stay plain white */
+  let teethBlank = false;
+  function teethLetters() {
+    if (teethBlank) return;
+    teethBlank = true;
+    croc.setLetter('');
   }
   // the clay letters that go round the croc on the title (built here, moved by orbitFrame below)
   const ORBIT = { PERIOD: 26, SPIN: 1.1, MIN: 0.4, MAX: 1, FONT: 19, t0: 1e12, L: [] };   // FONT (u) = css .ol b
@@ -204,10 +226,13 @@
       layer.appendChild(o);
       return o;
     };
-    ORBIT.L = MIX.map((ch, i, all) => ({
+    // one colour per letter on every page (its baked sprite is one file): m a p s t n i c f d as before, b e g h
+    // (With-Ready) their own
+    const colOf = ch => COLS[('mapstnicfd'.indexOf(ch) + 1 || { b: 5, e: 3, g: 7, h: 6 }[ch] || 1) - 1];
+    ORBIT.L = RING.map((ch, i, all) => ({
       a0: Math.PI / 2 + (i / all.length) * Math.PI * 2,         // m in front first, the rest round the ring
       tilt: [-10, 8, -6, 11, -8, 6][i % 6], ph: i * 1.7, every: 6.5 + (i * 0.83) % 3.2, off: 1.6 + i * 1.1,
-      f: mk(front, ch, COLS[i % COLS.length]), b: mk(back, ch, COLS[i % COLS.length]),
+      f: mk(front, ch, colOf(ch)), b: mk(back, ch, colOf(ch)),
     }));
   })();
   /* game steps inside a lesson (phonics-kit README 공통 규칙: 레벨, user 2026-11-22): a lesson is played in 3 steps —
@@ -219,7 +244,7 @@
      Kept per device: croco.step.v1 {lesson, step, poor} (PhonicsProgress keeps the lesson) */
   const STEPS = [{ traps: 1, safe: 0 }, { traps: 2, safe: 1 }, { traps: 3, safe: 1 }];
   const STEP_KEY = 'croco.step.v1';
-  const STEP = () => STEPS[G.step - 1] || STEPS[0];
+  const STEP = () => (READY ? STEPS[0] : STEPS[G.step - 1] || STEPS[0]);   // With-Ready: one trap, always
   /* a level: the croc's teeth, the title's clay letters and cards, the level tag and banner follow it */
   const DECOR1 = ['monkey', 'map', 'mouse', 'moon'];          // level 1's title cards, as they were
   function setLevel(i) {
@@ -231,7 +256,8 @@
     app.dataset.level = String(G.level + 1);
     app.classList.toggle('lastlv', G.level >= LEVELS.length - 1);
     teethLetters(true);
-    const pick = G.level === 0 ? DECOR1.filter(w => BY[w]) : WORDS.map(w => w.w);
+    const pick = READY ? READY.map(r => r[0]).filter(w => BY[w] && BY[w].card)   // the day's answers with a picture
+      : G.level === 0 ? DECOR1.filter(w => BY[w]) : WORDS.map(w => w.w);
     document.querySelectorAll('.deco > [data-word]').forEach((slot, k) => { slot.dataset.word = pick[k % pick.length]; });
     placeDecor();
     levelText();
@@ -404,11 +430,14 @@
   // ── voice helpers ────────────────────────────────────────────────────────────────────────────────────
   const say = (key, minMs = 0) => Promise.all([A.say(key), sleep(minMs)]);
   async function sayWord(word, card, tok) {
-    if (card) card.classList.add('say-m');
-    await say('s:' + LV().sound, 900);
-    if (card) card.classList.remove('say-m');
-    if (tok !== G.token) return;
-    await sleep(140);
+    const s = READY ? 's:' + word[0] : 's:' + LV().sound;          // With-Ready: the word's first letter (it is in colour)
+    if (A.has(s)) {
+      if (card) card.classList.add('say-m');
+      await say(s, 900);
+      if (card) card.classList.remove('say-m');
+      if (tok !== G.token) return;
+      await sleep(140);
+    }
     if (card) card.classList.add('say-w');
     await say('w:' + word, 700);
     if (card) setTimeout(() => card.classList.remove('say-w'), 250);
@@ -432,7 +461,8 @@
     const card = makeCard(word, { cls: 'tgt', sound: true, edge: '#f5b54a' });
     const bite = document.createElement('div');
     bite.className = 'bite';
-    bite.innerHTML = '<img src="assets/img/bite_croc.webp" alt="" draggable="false">';
+    // (the With-Ready days play with the 6 front teeth: their badge has no back side teeth either — make_bite_badge.py --six)
+    bite.innerHTML = `<img src="assets/img/${READY ? 'bite_croc6.webp?v=1' : 'bite_croc.webp'}" alt="" draggable="false">`;
     card.appendChild(bite);
     t.appendChild(card);
     return card;
@@ -451,32 +481,39 @@
     G.winner = null;
     document.querySelectorAll('.player').forEach(p => p.classList.remove('win', 'lose', 'on'));
     $('#turn').classList.remove('show');
-    G.got = [[], []];
+    if (!READY || G.round === 0) G.got = [[], []];   // With-Ready: the piles go on over the day's 8 rounds
     renderStack(0); renderStack(1);
     G.stat = { said: 0, missed: 0, jumped: 0, skipped: 0, lost: 0, t0: performance.now() };
     G.praise = { n: [0, 0], run: [0, 0] };            // praise counts from 0 each round (praiseOk)
     G.jumpTold = false;                               // a round (판) at this level: the JUMP guide may show once again
-    if (PP) PP.setLevel(GAME_ID, G.level + 1);         // the level reached: the title offers to continue from it
+    // (With-Ready keeps no level or step: this copy shares the site's storage with the Croco Phonics game itself)
+    if (PP && !READY) PP.setLevel(GAME_ID, G.level + 1);   // the level reached: the title offers to continue from it
     G.plan = null;
-    store(STEP_KEY, { lesson: G.level + 1, step: G.step, poor: G.poor });   // … and the step played in it
-    const pool = WORDS.map(w => w.w);
+    if (!READY) store(STEP_KEY, { lesson: G.level + 1, step: G.step, poor: G.poor });   // … and the step played in it
+    const pool = WORDS.map(w => w.w), traps = STEP().traps;
     let target;
-    do { target = pool[rand(pool.length)]; } while (pool.length > 1 && target === G.lastTarget);
-    if (G.nextTarget) { target = G.nextTarget; G.nextTarget = null; }      // the word the intro's explanation used
-    if (window.__test && window.__test.target) target = window.__test.target;
-    if (BY[Q.get('target')]) target = Q.get('target');
+    if (READY) {
+      target = READY[G.round][0];
+      G.nextTarget = null;
+      G.teeth = readyTeeth(READY[G.round]);
+    } else {
+      do { target = pool[rand(pool.length)]; } while (pool.length > 1 && target === G.lastTarget);
+      if (G.nextTarget) { target = G.nextTarget; G.nextTarget = null; }      // the word the intro's explanation used
+      if (window.__test && window.__test.target) target = window.__test.target;
+      if (BY[Q.get('target')]) target = Q.get('target');
+      // 10 teeth: the trap word on the step's trap teeth (1–3), the level's other words on the rest (dealt again when a
+      // level has fewer)
+      const rest = pool.filter(w => w !== target), others = [];
+      while (rest.length && others.length < croc.N_TEETH - traps) others.push(...shuffle(rest.slice()));
+      others.length = Math.min(others.length, croc.N_TEETH - traps);
+      G.teeth = shuffle([...Array(traps).fill(target), ...others]);
+    }
     G.lastTarget = target; G.target = target;
-    // 10 teeth: the trap word on the step's trap teeth (1–3), the level's other words on the rest (dealt again when a
-    // level has fewer)
-    const traps = STEP().traps, rest = pool.filter(w => w !== target), others = [];
-    while (rest.length && others.length < croc.N_TEETH - traps) others.push(...shuffle(rest.slice()));
-    others.length = Math.min(others.length, croc.N_TEETH - traps);
-    G.teeth = shuffle([...Array(traps).fill(target), ...others]);
     if (window.__test && window.__test.teeth) G.teeth = window.__test.teeth.slice();
-    G.pressed = new Set();
+    G.pressed = new Set(DOWN);                        // With-Ready: the 4 back side teeth are out of play
     for (let i = 0; i < croc.N_TEETH; i++) croc.glow(i, 0);
     croc.reopen();
-    croc.resetTeeth(0.05);
+    croc.resetTeeth(0.05, DOWN);
     croc.surprise(0);
     croc.happy(0);
     const t = $('#target');
@@ -491,7 +528,7 @@
     A.sfxPlay('pop');
     await sleep(650);
     if (tok !== G.token) return;
-    if (A.has('t:rule')) await say('t:rule');
+    if (A.has('t:rule') && (!READY || G.round === 0)) await say('t:rule');   // With-Ready: the rule once, in round 1
     await sayWord(target, card, tok);
     if (tok !== G.token) return;
     croc.setOpen(0.18);                         // a warning snap: this word bites!
@@ -508,6 +545,26 @@
     await sleep(650);
     if (tok !== G.token) return;
     setTurn(G.starter);
+  }
+
+  /* With-Ready: the round's 6 words dealt over the 6 working teeth — never a word on the tooth it had the round before,
+     never the answer on the last answer's tooth (request: "보기 6개의 위치는 매번 앞뒤 라운드와 겹치지 않고 랜덤으로") */
+  function readyTeeth(round) {
+    const ans = round[0], prev = G.prevTeeth;
+    let best = null, bestBad = Infinity;
+    for (let n = 0; n < 500 && bestBad > 0; n++) {
+      const t = new Array(croc.N_TEETH).fill(null), w = shuffle(round.slice());
+      WORK.forEach((k, j) => { t[k] = w[j]; });
+      let bad = 0;
+      if (prev) {
+        WORK.forEach(k => { if (prev[k] && prev[k] === t[k]) bad++; });
+        if (t.indexOf(ans) === G.prevAns) bad += 10;
+      }
+      if (bad < bestBad) { best = t; bestBad = bad; }
+    }
+    G.prevTeeth = best;
+    G.prevAns = best.indexOf(ans);
+    return best;
   }
 
   function setTurn(p) {
@@ -572,7 +629,7 @@
     if (word === G.target) return chomp(i, p, tok);
     // tension: the fewer safe teeth are left, the faster the music; a heartbeat from half way (audio.js setTension);
     // the croc taps its toes more often
-    tense(G.pressed.size / (croc.N_TEETH - STEP().traps));
+    tense(READY ? (G.pressed.size - DOWN.length) / (WORK.length - 1) : G.pressed.size / (croc.N_TEETH - STEP().traps));
     await safe(i, p, word, tok);
   }
 
@@ -862,6 +919,18 @@
     if (tok !== G.token) return;
     await sleep(200);
     if (tok !== G.token) return;
+    if (READY && G.round < READY.length - 1) {         // With-Ready: the next round (the one bitten starts it)
+      G.starter = p;
+      G.round++;
+      await sleep(350);
+      if (tok !== G.token) return;
+      A.sfxPlay('whoosh');
+      await f.el.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.6 }], { duration: 380, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
+      if (tok !== G.token) return;
+      f.el.remove();
+      startRound();
+      return;
+    }
     const [n0, n1] = G.got.map(g => g.length);
     showResult(n0 > n1 ? 0 : n1 > n0 ? 1 : -1, tok, p);         // more cards wins; the same number = a tie
   }
@@ -915,7 +984,7 @@
     // pressed it, safe teeth pressed, words said right / not, seconds
     const st = G.stat || { said: 0, missed: 0, jumped: 0, skipped: 0, lost: 0, t0: performance.now() };
     st.cards = G.got.map(g => g.length);
-    if (PP) PP.played(GAME_ID, { level: G.level + 1, lesson: LV().lesson, step: G.step, winner: winner + 1, tie: winner < 0, cards1: st.cards[0], cards2: st.cards[1],
+    if (PP && !READY) PP.played(GAME_ID, { level: G.level + 1, lesson: LV().lesson, step: G.step, winner: winner + 1, tie: winner < 0, cards1: st.cards[0], cards2: st.cards[1],
       lost: st.lost, bitten: bitten + 1, teeth: G.pressed.size - 1, words: st.said,
       misses: st.missed, jumped: st.jumped, skipped: st.skipped, time: Math.round((performance.now() - st.t0) / 100) / 10 },
       { higher: ['teeth'] });
@@ -937,6 +1006,7 @@
      (user 2026-11-23: no "LEVEL UP! ★★☆" tag on it — the level tag's stars show the step); the same step or one down:
      Play Again only */
   function planNext(st) {
+    if (READY) { G.plan = { level: G.level, step: 1, up: '', verdict: '' }; app.classList.remove('go-next'); return; }   // level 1 only
     const good = st.said >= 3 && st.missed + st.jumped <= 1, poor = st.said <= 1;
     let level = G.level, step = G.step, up = '';
     G.poor = poor ? G.poor + 1 : 0;
@@ -968,6 +1038,7 @@
     croc.setFrame(FRAME.game, 900);
     croc.rest(OPEN_REST.game);
     A.setTrack('game');                          // the exciting, tense loop (user: "좀더 신나고 긴장감 넘치는 음악")
+    G.round = 0;
     startRound();
   }
   function goTitle() {
@@ -990,7 +1061,7 @@
     croc.setFrame(titleFrame(), 900);
     croc.rest(OPEN_REST.title);
     croc.reopen();
-    croc.resetTeeth(0.04);
+    croc.resetTeeth(0.04, DOWN);
     for (let i = 0; i < croc.N_TEETH; i++) croc.glow(i, 0);
     croc.surprise(0);
     croc.happy(0);
@@ -1194,10 +1265,11 @@
     charsOpen(false);
     app.classList.add('howto');
     teethLetters();
+    croc.resetTeeth(0, DOWN);
     $('#skip').classList.add('show');
     // the first round's trap word is picked now: the croc explains with it and the game starts with it
-    const pool = WORDS.map(w => w.w);
-    const target = (BY[Q.get('target')] && Q.get('target')) || (window.__test && window.__test.target) || pool[rand(pool.length)];
+    const pool = READY ? READY[0].slice() : WORDS.map(w => w.w);   // With-Ready: round 1's answer and its others
+    const target = READY ? READY[0][0] : (BY[Q.get('target')] && Q.get('target')) || (window.__test && window.__test.target) || pool[rand(pool.length)];
     G.nextTarget = target;
     const card = setTargetCard(target);
     T.card = card;
@@ -1327,7 +1399,7 @@
     A.stopVoice();
     if (T.card) T.card.classList.remove('say-m', 'say-w');
     for (let i = 0; i < croc.N_TEETH; i++) croc.glow(i, 0);
-    croc.resetTeeth(0);
+    croc.resetTeeth(0, DOWN);
     croc.surprise(0);
     croc.happy(0);
     croc.wide(1);
@@ -1585,9 +1657,9 @@
   // ?level=N (or ?lesson=N): start at level N (QA, a class on lesson N); else the saved level (continue), never past the open ones
   setLevel((parseInt(Q.get('level') || Q.get('lesson'), 10) || Math.min(progress().level || 1, unlockedTop())) - 1);
   const kept = load(STEP_KEY);                  // the step in that lesson (STEPS); one kept for another lesson starts over at ★
-  if (kept && kept.lesson === G.level + 1) { G.step = Math.max(1, Math.min(STEPS.length, kept.step | 0)); G.poor = kept.poor | 0; levelText(); }
+  if (!READY && kept && kept.lesson === G.level + 1) { G.step = Math.max(1, Math.min(STEPS.length, kept.step | 0)); G.poor = kept.poor | 0; levelText(); }
   // ?step=K (QA, with ?lesson=N): that step of the lesson (STEPS, 1…3)
-  if (parseInt(Q.get('step'), 10)) { G.step = Math.max(1, Math.min(STEPS.length, parseInt(Q.get('step'), 10))); G.poor = 0; levelText(); }
+  if (!READY && parseInt(Q.get('step'), 10)) { G.step = Math.max(1, Math.min(STEPS.length, parseInt(Q.get('step'), 10))); G.poor = 0; levelText(); }
   placeLevelPick();
 
   $('#start').addEventListener('click', () => {
@@ -1610,6 +1682,7 @@
     G.screen = 'game';
     app.dataset.screen = 'game';
     say('t:playagain');
+    G.round = 0;
     startRound();
   });
   // Next Level (user: "다시하기가 있고 다음레벨로 넘어가는 버튼이 있어야"): the next lesson's sound and words, or the next
@@ -1810,6 +1883,6 @@
   });
 
   // QA hooks (headless checks)
-  window.__croco = { G, croc, goGame, goTitle, onTooth, startRound, showResult, toothScreen, revealSlot, makeCard, T, LANG_KEY, lang: () => LANG, howtoSeen: () => howtoSeen, LEVELS, setLevel, levelUp, STEPS, STEP_KEY,
+  window.__croco = { READY, WORK, G, croc, goGame, goTitle, onTooth, startRound, showResult, toothScreen, revealSlot, makeCard, T, LANG_KEY, lang: () => LANG, howtoSeen: () => howtoSeen, LEVELS, setLevel, levelUp, STEPS, STEP_KEY,
     chars: { CHARS, WALLET_KEY, OWNED_KEY, PICK_KEY, wallet, balance, owned, picks, open: charsOpen, tap: charTap } };
 })();

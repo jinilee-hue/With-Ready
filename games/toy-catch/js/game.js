@@ -45,6 +45,11 @@
   const unitPool = () => UNIT ? UNIT_SET[UNIT].pool : POOL;
   const unitOthers = () => UNIT ? UNIT_SET[UNIT].others : OTHERS;
   const unitLabel = () => UNIT ? UNIT_SET[UNIT].label : 'M A S T';
+  /* With-Ready (js/ready.js, PIVOT's request sheet 2026-12-29, sheet Toy Catch): a listed ?week=W&day=D plays its own
+     questions — 2 a day, each with 3 ROBOT toys (2 in front, 1 at the back; js/robot.js) carrying a word picture on the
+     belly, "Catch a toy that starts with /g/.", tapping a toy says its word, level 1 only. Any other week/day: as before. */
+  const RD = window.TOY_READY && TOY_READY.key ? TOY_READY.days[TOY_READY.key] : null;
+  const RD_WD = RD ? TOY_READY.key.match(/w(\d+)d(\d+)/).slice(1).map(Number) : null;   // [week, day]
   const ROUND_SEC = +(qs.get('sec') || 45);
   const PS = 1.3;                                       // plush scale in the machine
   /* aiming: how far (machine units, along x) the claw is from the middle of the friend's head when it comes down.
@@ -95,7 +100,7 @@
     G.level = Math.max(1, Math.min(LEVELS.length, Math.round(+(a && a.level) || 1)));
     G.poor = Math.max(0, Math.min(1, Math.round(+(a && a.poor) || 0)));
   }
-  const LV = () => LEVELS[G.demo ? 0 : G.level - 1];   // (the how-to demo plays level 1: it always catches)
+  const LV = () => LEVELS[G.demo || RD ? 0 : G.level - 1];   // (a With-Ready day: level 1 only)   // (the how-to demo plays level 1: it always catches)
   let machine, claw, spot, burst;
   window.__claw = G;
 
@@ -109,19 +114,26 @@
       if (d) rolls.forEach(r => (r.style.transform = `rotate(${(run / (Math.PI * d) * 360).toFixed(1)}deg)`));
     };
     window.__loadBar = setBar;                          // (QA: the loading screen's bar at any point)
-    try { await Promise.race([document.fonts.load('800 100px "Baloo 2"'), A.sleep(2500)]); } catch (e) { /* fallback font */ }
+    try { await Promise.race([Promise.all([document.fonts.load('800 100px "Baloo 2"'), document.fonts.load('700 100px "Fredoka"')]), A.sleep(2500)]); } catch (e) { /* fallback font */ }
     setBar(30);
     buildStart();
     S.init($('#stage'), { preserve: qs.has('preserve') });
     app.classList.toggle('timer', TIMER);               // (the round clock only with ?sec=N)
     machine = Machine.build(); claw = machine.claw;
     S.machine = machine; S.scene.add(machine.group);
-    machine.setScreen(['LEVEL ' + G.level, unitLabel()]);   // (the panel's little screen: the level START goes on at)
+    machine.setScreen(RD ? ['WEEK ' + RD_WD[0], 'DAY ' + RD_WD[1]] : ['LEVEL ' + G.level, unitLabel()]);   // (the panel's little screen: the level START goes on at)
     FX.init($('#fx'));
     setBar(55);
     await A.sleep(20);
     await Friends.load();
     for (const k of Friends.KINDS) { G.all[k] = Friends.build(k); G.icons[k] = G.all[k].icon; }
+    if (RD) {                                            // the day's robots: 3 per question, the word picture on each belly
+      G.rounds = RD.map((q, r) => ({ sound: q.sound, robots: [q.front[0], q.front[1], q.back].map((w, i) => {
+        const kind = `rb${r}_${w}`, p = Robot.build({ kind, word: w, sound: w[0], pic: TOY_READY.pics[w], color: i });
+        G.all[kind] = p; G.icons[kind] = p.icon;
+        return p;
+      }) }));
+    }
     setBar(85);
     spot = makeSpot(); machine.group.add(spot.group);
     skinCoin();
@@ -353,7 +365,7 @@
     const PLATE = opts.plate !== false;                  // (no plate: the letters stand straight on their pill — HUD)
     let F = opts.F || 220;
     if (opts.H) {                                        // H = F · (ascent + descent + E + 2 (PL + G + B)) / F + 2 · 6
-      const g1 = document.createElement('canvas').getContext('2d'); g1.font = "800 100px 'Baloo 2', 'Arial Rounded MT Bold', sans-serif";
+      const g1 = document.createElement('canvas').getContext('2d'); g1.font = "700 100px 'Fredoka', 'Baloo 2', 'Arial Rounded MT Bold', sans-serif";
       const m1 = [...text].map(ch => g1.measureText(ch));
       const k = (Math.max(...m1.map(m => m.actualBoundingBoxAscent)) + Math.max(0, ...m1.map(m => m.actualBoundingBoxDescent))) / 100;
       F = Math.max(40, (opts.H - 12) / (k + 0.09 + 2 * ((PLATE ? 0.095 : 0) + 0.022 + 0.075)));
@@ -361,7 +373,7 @@
     // (B: fatter than Baloo 800, like the logo's letters — but the small holes of a / s / e must stay open: kids read
     //  the shape (B .13 closed them: "a" and "s" looked like "8"); R: a thin bevel, so the face is most of the letter)
     const B = F * 0.075, E = F * 0.09, G = F * 0.022, R = F * 0.03, PL = PLATE ? F * 0.095 : 0, TRACK = -F * 0.02;
-    const font = `800 ${F}px 'Baloo 2', 'Arial Rounded MT Bold', sans-serif`;
+    const font = `700 ${F}px 'Fredoka', 'Baloo 2', 'Arial Rounded MT Bold', sans-serif`;   // (Fredoka: the a and t the request sheet asks for, item 9)
     const hex = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
     const mix = (a, b, k) => 'rgb(' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * k)).join(',') + ')';
     const rgba = (a, al) => 'rgba(' + hex(a).join(',') + ',' + al + ')';
@@ -834,6 +846,7 @@
   function setupPlushes() {
     for (const p of Object.values(G.all)) { if (p.root.parent) p.root.parent.remove(p.root); p.hold(false); p.st.cheer = 0; p.excite(0); }
     claw.setHolding(false);
+    if (RD) { placeRound(0); return; }
     const shuffle = arr => arr.slice().sort(() => Math.random() - 0.5);
     const fixed = qs.get('kinds');
     let kinds;
@@ -905,6 +918,35 @@
       p.drift = amp && hi - lo > 0.04 ? { mid: (lo + hi) / 2, half: (hi - lo) / 2, ph: Math.random() * 6.283 } : null;
     });
     for (const p of G.inMachine) if (!pit.includes(p)) p.drift = null;
+  }
+  /* a With-Ready question's 3 robots: two in the balls in front (left, right), one on the shelf between them, so all
+     three belly pictures show (request sheet: "3개로 수정 (앞 2개, 뒤 1개)"). The left one keeps clear of the prize
+     chute, the outer ones of the glass. `pop`: the new toys pop up out of the balls / onto the shelf */
+  // (the front two sit up on the balls, not in them as the friends do: down at y 0.2 the balls covered the bottom of the
+  // belly pictures — the girl's legs, half the egg)
+  const RD_SEATS = [{ x: -1.05, y: 0.52, z: 0.74, row: 'front' }, { x: 1.6, y: 0.52, z: 0.74, row: 'front' }];
+  function placeRound(r, pop) {
+    for (const p of Object.values(G.all)) { if (p.root.parent) p.root.parent.remove(p.root); p.hold(false); p.st.cheer = 0; p.excite(0); }
+    const back = machine.slots.find(s => s.row === 'back') || { y: 1.2, z: -1.02 };
+    const seats = [...RD_SEATS, { x: 0.28, y: back.y, z: back.z, row: 'back' }];
+    const CH = machine.chute.box, WALL = machine.W / 2 - 0.02;
+    G.inMachine = [];
+    G.rounds[r].robots.forEach((p, i) => {
+      const s = seats[i], lo = s.row === 'front' && s.x < CH.x1 + 1.5 ? CH.x1 + 0.03 : -WALL, hi = WALL;
+      const x = Math.min(hi - p.span[1] * PS, Math.max(lo - p.span[0] * PS, s.x));
+      p.root.position.set(x, s.y, s.z); p.root.rotation.set(0, 0, 0); p.root.scale.setScalar(PS);
+      p.home = { x, y: s.y, z: s.z, ry: 0, lo: lo - p.span[0] * PS, hi: hi - p.span[1] * PS };
+      p.x = x; p.z = s.z; p.drift = null; p.tilt = 0;
+      machine.group.add(p.root);
+      G.inMachine.push(p);
+    });
+    if (!pop) return Promise.resolve();
+    A.sfxPlay('pop');
+    G.inMachine.forEach((p, i) => setTimeout(() => { machine.balls.splash(p.home.x, p.home.z, p.home.y < 0.6 ? 0.8 : 0.3); p.bump(0.6); }, 120 + i * 140));
+    return S.tween(700, k => G.inMachine.forEach((p, i) => {
+      const q = Math.max(0, Math.min(1, (k * 700 - i * 140) / 420));
+      p.root.scale.setScalar(PS * Math.max(0.001, S.EASE.back(q)));
+    }), 'linear');
   }
   /* the friends in the balls wander (LEVELS drift) while you aim — never while the claw is busy (DOWN freezes them where
      they are) and never in the demo (LV() = level 1). Back from a slip or a put-back they walk to their path, no jump. */
@@ -1129,6 +1171,7 @@
       const p = hit ? hit.object.userData.plush : null;
       interact();
       if (p && p.pose) p.pose(0.85);                                                // (it answers the tap with its pose)
+      if (p && RD) A.say(`w:${p.word}`);                                            // (a With-Ready robot says its word — request sheet 5)
       if (p) { G.aimX = machine.group.worldToLocal(hit.point.clone()).x; A.sfxPlay('tap'); drag = null; return; }   // where it was tapped: aiming counts
       const x = xAt(e.clientX, e.clientY);
       const glassTop = S.project(V(0, machine.H, 0)).y, floorY = S.project(V(0, 0, machine.D / 2)).y;
@@ -1206,7 +1249,7 @@
     setTimeout(() => { if (tok === G.tok) addScore(coins); }, 500);   // this game's coins come in as the HUD shows
     const base = (G.roundLetters || LETTERS).slice();
     const order = (qs.get('order') || '').split(',').filter(x => base.includes(x));
-    G.targets = order.length ? order : base.sort(() => Math.random() - 0.5);
+    G.targets = RD ? RD.map(q => q.sound) : order.length ? order : base.sort(() => Math.random() - 0.5);
     buildTray();
     G.aimX = 0;
     await dolly(1, 1000);
@@ -1219,6 +1262,7 @@
     G.round++;
     if (G.round >= G.targets.length) return finish(tok);
     G.target = G.targets[G.round]; G.tries = 0; G.miss = 0; G.time = ROUND_SEC; G.shownSec = -1;
+    if (RD && G.round > 0) { await placeRound(G.round, true); if (tok !== G.tok) return; }   // (question 2's three robots)
     findScreen(G.target);
     setTarget(G.target);
     [...$('#tray').children].forEach((s, i) => s.classList.toggle('now', i === G.caught.length && i === G.round - (G.round - G.caught.length)));
@@ -1232,7 +1276,7 @@
     if (G.round === 0 && !G.interacted && !NOHINT && !G.demoRan) runHint(tok);   // (not right after the how-to demo: it just showed this)
   }
   /* the panel's little screen in a round: the level over the sound to find */
-  function findScreen(L) { machine.setScreen(['LEVEL ' + G.level, 'FIND ' + L.toUpperCase() + ' ' + L], '#ff8fd0'); }
+  function findScreen(L) { machine.setScreen([RD ? 'DAY ' + RD_WD[1] : 'LEVEL ' + G.level, 'FIND ' + L.toUpperCase() + ' ' + L], '#ff8fd0'); }
   function setTarget(L) {
     const up = L.toUpperCase();
     // the letters and the speaker button as one set: jelly letters straight on the blue pill (no plate of their own —
@@ -1250,11 +1294,13 @@
     const b = $('#tgSnd'); b.classList.remove('play'); void b.offsetWidth; b.classList.add('play');
     return announce(G.target, true);
   }
-  /* "Catch a friend that starts with /m/" (Korean: "/m/ 소리로 시작하는 친구를 뽑아 봐!") */
+  /* "Catch a friend that starts with /m/" (Korean: "/m/ 소리로 시작하는 친구를 뽑아 봐!"); a With-Ready day's robots:
+     "Catch a toy that starts with /g/." (request sheet 4; js/ready.js t:findtoy / k:findtoy) */
   async function announce(L, again) {
     A.stopVoice();
-    if (A.lang === 'ko') return A.seq([`s:${L}`, 't:find']);
-    return A.seq(['t:find', `s:${L}`, again ? null : 250, again ? null : `s:${L}`]);
+    const find = RD ? 't:findtoy' : 't:find';
+    if (A.lang === 'ko') return A.seq([`s:${L}`, find]);
+    return A.seq([find, `s:${L}`, again ? null : 250, again ? null : `s:${L}`]);
   }
 
   async function drop() {
@@ -1461,7 +1507,7 @@
     pd.flap = 1; A.sfxPlay('open');                                             // taken out: the flap swings up
     await S.wait(220);
     if (tok !== G.tok) return;
-    G.caught.push(p.kind); keepFriend(p.kind);          // (MY FRIENDS: one more of this friend)
+    G.caught.push(p.kind); if (!RD) keepFriend(p.kind);   // (MY FRIENDS: one more of this friend — not the robots)
     await prize(p, tok, true);
     pd.flap = 0; pd.lit = false;
     if (tok !== G.tok) return;
@@ -1612,7 +1658,7 @@
     const stars = all ? 3 : n >= 2 ? 2 : n >= 1 ? 1 : 0;
     saveProgress(tok, n, all, stars);                    // (the game is over now, even if Exit comes during the dolly)
     keepStars(tok, stars);
-    const lv = nextLevel(tok, stars), up = !!lv && lv.to > lv.from;
+    const lv = RD ? null : nextLevel(tok, stars), up = !!lv && lv.to > lv.from;   // (a With-Ready day: level 1 only)
     const title = all ? 'PERFECT!' : n >= 2 ? 'GREAT JOB!' : 'NICE TRY!';
     const titleCv = resultTitle(title);                  // (drawn now, the first time, while nothing moves yet)
     await dolly(0, 900);
@@ -1626,7 +1672,7 @@
     setTimeout(() => { if (tok === G.tok) S.tween(900, k => { if (tok === G.tok) fs.textContent = Math.round(total * k); }, 'out'); }, 700);
     // (the word under each friend in navy, its first letter in that letter's jelly colour — the HUD target's)
     $('#caught').innerHTML = G.targets.map((L, i) => {
-      const k = G.caught.find(kind => G.all[kind].sound === L);
+      const k = RD ? G.caught.find(kind => kind.startsWith(`rb${i}_`)) : G.caught.find(kind => G.all[kind].sound === L);
       return k ? `<div class="slot got"><img src="${G.icons[k]}" alt=""><em style="--lc:${JELLY[LETTER_JELLY[L] || 'pink'][3]}"><b>${G.all[k].word[0]}</b>${G.all[k].word.slice(1)}</em></div>` : `<div class="slot">${L}</div>`;
     }).join('');
     // LEVEL UP! (2+ stars): a sticker by the stars with the new level, popping in after them (css .res-level)
@@ -1870,6 +1916,9 @@
      the glass and the claw. */
   async function insertCoin(tok) {
     if (G.score > 0 && !G.demo) { G.score--; scoreBox('minus'); scoreTag(-1); countTo(300); }   // (the demo's coin is free)
+    // a go still costs a coin (the count above), but the coin no longer pops up and drops into the slot before the claw
+    // moves — PIVOT's request sheet 2026-12-29, Toy Catch 6: "동전 들어가는 부분 삭제". The scene below is kept for ?coinshow
+    if (!qs.has('coinshow')) return;
     const coin = machine.coin, local = machine.group.worldToLocal(machine.slotPoint());
     const e = new T.Euler(0, 0, 0, 'YXZ');
     // (it pops up and to the LEFT of the slot: straight up it hid behind the letter coins down the right side)

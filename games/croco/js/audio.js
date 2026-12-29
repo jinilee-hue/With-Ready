@@ -13,7 +13,8 @@
     ctx: null, master: null, sfx: null, voice: null, bgm: null, muted: false, buffers: {}, playing: new Set(),
     talking: 0, listening: false, bgmOn: false, bgmLevel: 0.25,
   };
-  try { A.muted = localStorage.getItem('croco-muted') === '1'; } catch (e) { /* private mode */ }
+  const MUTE_KEY = 'croco-wr-music-off';
+  try { A.muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { /* private mode */ }
 
   A.has = key => !!V.clips[key];
   /* language (game.js EN | 한): 't:x' plays the Korean take 'k:x' when there is one, else the English line */
@@ -25,7 +26,7 @@
       if (!C) return;
       A.ctx = new C();
       A.master = A.ctx.createGain();
-      A.master.gain.value = A.muted ? 0 : 1;
+      A.master.gain.value = 1;                    // the sound button mutes the music only (A.setMuted)
       A.master.connect(A.ctx.destination);
       A.sfx = A.ctx.createGain(); A.sfx.gain.value = 0.5; A.sfx.connect(A.master);
       A.voice = A.ctx.createGain(); A.voice.gain.value = 1; A.voice.connect(A.master);
@@ -87,14 +88,17 @@
   function duck() {
     if (!A.bgm) return;
     const t = A.ctx.currentTime;
-    const v = A.bgmOn ? (A.listening ? 0 : A.talking ? 0.3 : 1) * A.bgmLevel : 0;
+    const v = A.bgmOn && !A.muted ? (A.listening ? 0 : A.talking ? 0.3 : 1) * A.bgmLevel : 0;
     A.bgm.gain.cancelScheduledValues(t);
     A.bgm.gain.setTargetAtTime(v, t, 0.12);
   }
+  /* the sound button = the music on / off (With-Ready request 2026-12-29: "배경음악(BGM)만 꺼지도록 … 단어 음성 등 다른
+     소리는 계속 나와야 함"): the voices and the effects keep playing. Its own key — the Croco Phonics game on the same
+     site mutes everything with 'croco-muted' */
   A.setMuted = function (m) {
     A.muted = m;
-    try { localStorage.setItem('croco-muted', m ? '1' : '0'); } catch (e) { /* ignore */ }
-    if (A.master) A.master.gain.setTargetAtTime(m ? 0 : 1, A.ctx.currentTime, 0.03);
+    try { localStorage.setItem(MUTE_KEY, m ? '1' : '0'); } catch (e) { /* ignore */ }
+    if (A.ctx) duck();
   };
 
   // ── synthesized effects ────────────────────────────────────────────────────────────────────────────
