@@ -8,6 +8,7 @@
 import { PLAN } from '../../With-Family/js/plan.js';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 
 const HERE = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const WF = path.resolve(HERE, '../With-Family');
@@ -82,8 +83,15 @@ const DELIVERED = {
   'review:1:1': { cat: 'game', name: 'Picture Match', sub: 'Quick Review', url: 'games/picture-match/w1d1.html', thumb: '../img/thumbs-wr/pm-w1d1.webp', bar: 1 },
 };
 const REVIEW = () => soon('review', 'Quick Review', 'Picture Match');   // that day's words (Day 5: the week's)
-const dayGame = (name, w, d) => item('game', C.games.find(g => g.label === name), name, 'POLY Game',   // that day's game (its letter later)
-  `games/${GAMES[name]}/?week=${w}&day=${d}` + (LESSON.has(name) ? `&lesson=${w}` : ''));
+// the one game page (2026-12-30, "한 개 html 페이지로"): a day in games/days.js — the table the three games share — opens as
+// games/play.html?week=W&day=D (play.html opens the row's game with its words); a day not in it keeps the game's own url
+const DAYS = (() => { const ctx = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(HERE, 'games/days.js'), 'utf8'), ctx); return ctx.window.WR_DAYS; })();
+const dayGame = (name, w, d) => {                                                                     // that day's game
+  const row = DAYS[`${w}-${d}`];
+  if (row && row.game !== GAMES[name]) throw new Error(`games/days.js ${w}-${d} plays ${row.game}, the curriculum ${name}`);
+  return item('game', C.games.find(g => g.label === name), name, 'POLY Game',
+    row ? `games/play.html?week=${w}&day=${d}` : `games/${GAMES[name]}/?week=${w}&day=${d}` + (LESSON.has(name) ? `&lesson=${w}` : ''));
+};
 const DAY_GAMES = [            // slide 11: [Day 1–2, Day 3–4, Day 5]; null = Picture Reveal (not ours)
   [null, 'Phonics Puzzle', 'Croco Phonics'],
   ['Phonics Puzzle', 'Toy Catch', 'Croco Phonics'],   // W2 Day 5 = Croco (user 2026-12-29, PIVOT's request sheet)

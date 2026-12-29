@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""With-Ready rounds (js/ready.js) → the pictures and voices their words need, from Constella only:
+"""With-Ready rounds (../days.js, the table the three games share: rows with "game": "croco") → the pictures and voices their words need, from Constella only:
 
   - card picture: the FP.K lesson packs (phonics-kit lessonpack.picture), else 공통자료/constella-words/<w>.png (pictures
     downloaded from the Constella asset library, 2026-12-29), cut and fitted exactly like tools/rep_cards.py
@@ -29,13 +29,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from rep_cards import cut_white, fit_card  # noqa: E402
 import lessonpack  # noqa: E402  (rep_cards put phonics-kit/tools on the path)
 
-# ── the rounds ──
-src = (ROOT / 'js/ready.js').read_text(encoding='utf-8')
-body = src.split('window.CROCO_READY =', 1)[1].rsplit(';', 1)[0]
-body = re.sub(r'//[^\n]*', '', body).replace("'", '"')
-body = re.sub(r'(\w+):\s*\[', r'"\1": [', body)
-body = re.sub(r',(\s*[\]}])', r'\1', body)
-READY = json.loads(body)
+# ── the rounds: the croco rows of ../days.js ──
+TABLE = json.loads((ROOT.parent / 'days.js').read_text(encoding='utf-8').split('window.WR_DAYS =', 1)[1].rsplit(';', 1)[0])
+READY = {'w' + k.replace('-', 'd'): r['rounds'] for k, r in TABLE.items() if r['game'] == 'croco'}
 WORDS = list(dict.fromkeys(w for rounds in READY.values() for r in rounds for w in r))
 print(len(READY), 'days ·', len(WORDS), 'words')
 

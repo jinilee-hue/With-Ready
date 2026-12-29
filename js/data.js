@@ -181,7 +181,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Phonics Puzzle",
      "sub": "POLY Game",
-     "url": "games/puzzle/?week=1&day=3&lesson=1",
+     "url": "games/play.html?week=1&day=3",
      "thumb": "48c8c971cc0b.webp"
     },
     {
@@ -208,7 +208,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Phonics Puzzle",
      "sub": "POLY Game",
-     "url": "games/puzzle/?week=1&day=4&lesson=1",
+     "url": "games/play.html?week=1&day=4",
      "thumb": "48c8c971cc0b.webp"
     },
     {
@@ -227,7 +227,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Croco Phonics",
      "sub": "POLY Game",
-     "url": "games/croco/?week=1&day=5&lesson=1",
+     "url": "games/play.html?week=1&day=5",
      "thumb": "6f92ab943476.webp"
     },
     {
@@ -360,7 +360,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Phonics Puzzle",
      "sub": "POLY Game",
-     "url": "games/puzzle/?week=2&day=1&lesson=2",
+     "url": "games/play.html?week=2&day=1",
      "thumb": "48c8c971cc0b.webp"
     },
     {
@@ -386,7 +386,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Phonics Puzzle",
      "sub": "POLY Game",
-     "url": "games/puzzle/?week=2&day=2&lesson=2",
+     "url": "games/play.html?week=2&day=2",
      "thumb": "48c8c971cc0b.webp"
     },
     {
@@ -412,7 +412,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Toy Catch",
      "sub": "POLY Game",
-     "url": "games/toy-catch/?week=2&day=3",
+     "url": "games/play.html?week=2&day=3",
      "thumb": "996aded9a9d1.webp"
     },
     {
@@ -438,7 +438,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Toy Catch",
      "sub": "POLY Game",
-     "url": "games/toy-catch/?week=2&day=4",
+     "url": "games/play.html?week=2&day=4",
      "thumb": "996aded9a9d1.webp"
     },
     {
@@ -457,7 +457,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Croco Phonics",
      "sub": "POLY Game",
-     "url": "games/croco/?week=2&day=5&lesson=2",
+     "url": "games/play.html?week=2&day=5",
      "thumb": "6f92ab943476.webp"
     },
     {

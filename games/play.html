@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phonics Ready Game</title>
+<!-- the one game page (2026-12-30, "한 개 html 페이지로"): the app opens every game day as play.html?week=W&day=D.
+     days.js (the table the three games share) says which game that day plays; the page opens it with the same week/day,
+     and the game takes its words from the same row. Other query values (QA: fake, nohowto …) pass through. -->
+<style>
+  html, body { margin: 0; height: 100%; }
+  .none { display: none; height: 100%; place-items: center; font: 600 18px/1.5 system-ui, sans-serif; color: #5b6478; }
+  html.no-day .none { display: grid; }
+</style>
+<script src="days.js?v=20261230a"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), w = parseInt(q.get('week'), 10), d = parseInt(q.get('day'), 10);
+  const row = (window.WR_DAYS || {})[`${w}-${d}`];
+  if (!row) { document.documentElement.classList.add('no-day'); return; }
+  q.set('week', w); q.set('day', d);
+  if (row.game === 'puzzle' || row.game === 'croco') q.set('lesson', w);   // (as the app opened these two before)
+  location.replace(`${row.game}/?${q}`);                                    // replace: Back / the game's exit still leave the game
+})();
+</script>
+</head>
+<body>
+<p class="none">이 날은 아직 게임이 없어요.</p>
+</body>
+</html>
