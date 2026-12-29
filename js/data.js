@@ -5,8 +5,8 @@ window.WR_DATA = {
   {
    "n": 1,
    "from": "2027-01-11",
-   "label": "1/11 – 1/15",
-   "open": "1/11",
+   "label": "1.11 – 1.15",
+   "open": "1.11",
    "letters": [
     "Aa",
     "Bb",
@@ -110,8 +110,8 @@ window.WR_DATA = {
   {
    "n": 2,
    "from": "2027-01-18",
-   "label": "1/18 – 1/22",
-   "open": "1/18",
+   "label": "1.18 – 1.22",
+   "open": "1.18",
    "letters": [
     "Ee",
     "Ff",
@@ -215,8 +215,8 @@ window.WR_DATA = {
   {
    "n": 3,
    "from": "2027-01-25",
-   "label": "1/25 – 1/29",
-   "open": "1/25",
+   "label": "1.25 – 1.29",
+   "open": "1.25",
    "letters": [
     "Ii",
     "Jj",
@@ -313,8 +313,8 @@ window.WR_DATA = {
   {
    "n": 4,
    "from": "2027-02-01",
-   "label": "2/1 – 2/5",
-   "open": "2/1",
+   "label": "2.1 – 2.5",
+   "open": "2.1",
    "letters": [
     "Mm",
     "Nn",
@@ -411,8 +411,8 @@ window.WR_DATA = {
   {
    "n": 5,
    "from": "2027-02-08",
-   "label": "2/8 – 2/12",
-   "open": "2/8",
+   "label": "2.8 – 2.12",
+   "open": "2.8",
    "letters": [
     "Qq",
     "Rr",
@@ -509,8 +509,8 @@ window.WR_DATA = {
   {
    "n": 6,
    "from": "2027-02-15",
-   "label": "2/15 – 2/19",
-   "open": "2/15",
+   "label": "2.15 – 2.19",
+   "open": "2.15",
    "letters": [
     "Uu",
     "Vv",
@@ -600,8 +600,8 @@ window.WR_DATA = {
   {
    "n": 7,
    "from": "2027-02-22",
-   "label": "2/22 – 2/26",
-   "open": "2/22",
+   "label": "2.22 – 2.26",
+   "open": "2.22",
    "letters": [
     "Yy",
     "Zz"

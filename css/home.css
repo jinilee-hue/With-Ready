@@ -124,7 +124,8 @@
 .player[hidden] { display: none; }
 .player.bare .pl-top { display: none; }   /* G-Learning: the game alone, edge to edge */
 .pl-top { height: 60px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 16px; color: #fff; }
-.pl-top b { font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-top b { flex: 1; min-width: 0; padding-left: 8px; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-top .pl-x { order: 1; }   /* the title on the left, ✕ at the right end (user 2026-12-29) */
 .pl-x { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .14); color: #fff; }
 .pl-x:hover { background: rgba(255, 255, 255, .24); }
 .player iframe { flex: 1; width: 100%; border: 0; background: #000; }
@@ -349,7 +350,8 @@
 .cheer .ch-in > b { font-size: 40px; font-weight: 800; letter-spacing: -.02em; }
 .ch-stars { display: flex; gap: 6px; color: var(--gold); }
 .ch-stars svg { width: 46px; height: 46px; animation: dpop .5s cubic-bezier(.3, 1.6, .5, 1) both; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .15)); }
-.ch-stars svg:nth-child(2) { animation-delay: .15s; } .ch-stars svg:nth-child(3) { animation-delay: .3s; }
+.ch-stars .lk3d { width: 54px; height: 54px; animation: dpop .5s cubic-bezier(.3, 1.6, .5, 1) both; }   /* winter: the 3D stars */
+.ch-stars > :nth-child(2) { animation-delay: .15s; } .ch-stars > :nth-child(3) { animation-delay: .3s; }
 
 /* ================================================================ leaving: the weekly attendance stamp card (user 2026-12-29;
    look from Pinterest "출석 도장" — ink seals with a double ring, stars and a ribbon, scalloped empty spots, a ribbon title) */

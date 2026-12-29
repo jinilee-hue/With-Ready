@@ -61,7 +61,7 @@ const LETTER_WEEKS = [4, 4, 4, 4, 4, 4, 2];
 const cut = (list, sizes) => { let k = 0; return sizes.map(n => list.slice(k, k += n)); };
 const parts = { letter: cut(letters, LETTER_WEEKS), abc: split(abc).map((a, w) => [...a, ...split(dance)[w]]), chant: split(chants), game: polyGames };
 const day = (d, n) => { const t = new Date(d + 'T00:00:00'); t.setDate(t.getDate() + n); return t; };
-const md = t => `${t.getMonth() + 1}/${t.getDate()}`;
+const md = t => `${t.getMonth() + 1}.${t.getDate()}`;   // 1.11 (user 2026-12-29: 1/11 → 1.11)
 const iso = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;   // local date (toISOString would shift a day in KST)
 const weeks = Array.from({ length: N }, (_, w) => {
   const from = day(START, w * 7), to = day(START, w * 7 + 4);

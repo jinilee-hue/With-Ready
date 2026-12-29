@@ -67,7 +67,7 @@ window.WRHome = (() => {
 
   // ---------------------------------------------------------------- pieces
   // what was watched / played gets a check badge (user 2026-12-22 — it was the friend's face stamped on the card)
-  const sticker = () => `<span class="seen-b" title="봤어요"><i>${IC.check}</i></span>`;   // the check only — no words (user 2026-12-22)
+  const sticker = () => `<span class="seen-b" title="봤어요"><i>${IC.check}</i></span>`;   // the check only — no words (user 2026-12-22); a status mark, kept flat (user 2026-12-29)
   // i = place in its row: earlier cards sit on top, so the friend leaning out of a card's right edge isn't covered by the next card
   // (user 2026-12-22: the hands were cut)
   // Letter Song cards (user 2026-12-22, 1안): the letter itself as a character (Figma AI 132:2–132:11, cut by letters/cut_letters.py into
@@ -710,7 +710,7 @@ window.WRHome = (() => {
   function cheer(w) {   // a finished week: the three friends jump up once (no words of praise — With Family rule: praise rarely)
     const el = $('#cheer');
     el.innerHTML = `<div class="ch-in"><div class="ch-fr">${FRIENDS.map((f, i) => `<img src="assets/img/chars/${f}-jump.webp" alt="" style="--i:${i}">`).join('')}</div>
-      <b>Week ${w.n}</b><span class="ch-stars">${IC.star}${IC.star}${IC.star}</span></div>`;
+      <b>Week ${w.n}</b><span class="ch-stars">${STAR}${STAR}${STAR}</span></div>`;
     el.hidden = false; confetti(el.querySelector('.ch-in'), 26);
     const bye = () => { el.hidden = true; el.onclick = null; };
     el.onclick = bye; setTimeout(bye, 2800);
