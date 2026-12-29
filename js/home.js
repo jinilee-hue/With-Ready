@@ -319,7 +319,7 @@ window.WRHome = (() => {
     return `<div class="mscene" id="mscene"><div class="ms-bg"></div><i class="snowfall" aria-hidden="true"></i>
       <div class="ms-row">${CATS.map((c, i) => { const o = MO[c.k];
         return `<button class="mo" data-mo="${c.k}" style="--c:${c.c};--h:${o.h};--ar:${o.ar};--bd:${(i * -.45).toFixed(2)}s;--sd:${i * 90}ms" aria-label="${c.name}">
-          <span class="mo-art"><img src="assets/img/winter/menu-${c.k}.webp?v=1" alt="" draggable="false">${c.k === 'letter' ? ABC.map(([l, x, y, col]) => `<b style="left:${x}%;top:${y}%;--lc:${col}">${l}</b>`).join('') : ''}</span>
+          <span class="mo-art"><img src="assets/img/winter/menu-${c.k}.webp?v=${c.k === 'abc' ? 4 : 1}" alt="" draggable="false">${c.k === 'letter' ? ABC.map(([l, x, y, col]) => `<b style="left:${x}%;top:${y}%;--lc:${col}">${l}</b>`).join('') : ''}</span>
           <span class="mo-nm"><b>${c.name}</b></span></button>`; }).join('')}
         <img class="mf bobo" src="assets/img/chars/bobo-point.webp" alt="" draggable="false"><img class="mf nunu" src="assets/img/chars/nunu-book.webp" alt="" draggable="false"></div></div>`;   // Bobo and Nunu on the snow at the row's ends (user 2026-12-24)   // the name only — no count (user 2026-12-24)
   }
