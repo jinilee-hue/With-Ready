@@ -180,15 +180,17 @@ window.WRHome = (() => {
   // at the week you're on. First visit: the whole map → the signs pop in → the camera eases to this week → Tata drops in. Tap a week: Tata
   // hops sign by sign with the camera following, the camera dives into the sign, then the week's own screen; 전체 주차 pulls back out of it.
   // A locked week: the camera glides over, the sign shakes and says when it opens. Drag (or trackpad-scroll) to look around.
-  const WM = { W: 1536, H: 1024, img: 'assets/img/winter/map.webp?v=7', flag: 'assets/img/winter/flag-map.webp?v=1', sign: n => `assets/img/winter/sign-${n}.webp?v=1`, tag: 'assets/img/winter/new.webp?v=2',
-    s: [[16.7, 85.5], [36.5, 78], [48.8, 68], [37, 54.5], [50.8, 46], [61.7, 35.8], [72.6, 28.6]].map(([x, y]) => [x / 100 * 1536, y / 100 * 1024]),   // the platforms
+  /* the round wooden platforms under the signs are OFF (user 2026-12-30: "주차 표지판 아래 동그란 나무판을 빼 주세요 … 없는 게 낫습니다"):
+     they are painted into map.webp, so map-noplat.webp is that picture with the 7 discs and their shadows inpainted out (local LaMa,
+     ~/.cache/agent-scratch/with-ready/noplat/lama.py) and each sign (with Tata beside it) comes down by the disc's thickness onto the
+     path (PLAT_DROP, map px). map.webp is kept: WOOD = true brings the platforms back. */
+  const WOOD = false, PLAT_DROP = [20, 19, 17, 16, 15, 14, 14];
+  const WM = { W: 1536, H: 1024, img: WOOD ? 'assets/img/winter/map.webp?v=8' : 'assets/img/winter/map-noplat.webp?v=3', flag: 'assets/img/winter/flag-map.webp?v=1', sign: n => `assets/img/winter/sign-${n}.webp?v=1`, tag: 'assets/img/winter/new.webp?v=2',
+    s: [[16.7, 85.5], [36.5, 78], [48.8, 68], [37, 54.5], [50.8, 46], [61.7, 35.8], [72.6, 28.6]].map(([x, y], i) => [x / 100 * 1536, y / 100 * 1024 + (WOOD ? 0 : PLAT_DROP[i])]),   // where each sign stands
     // the sign: height in map px, its blank face (% of the cut-out). v2 = smooth glossy toy plastic like the letter characters, not wood
     // (Figma AI 149:2 — user 2026-12-30: "나무질감인데 … 이런 질감으로 통일")
     mk: { h: 165, lift: -4, ar: 280 / 453, fx: 50, fy: 38.4, fw: 71.4 },
     nw: { ar: 348 / 274, fx: 49.9, fy: 47.4 },
-    // the platforms (user 2026-12-30: smooth like the signs, in the sign's colour, crisp): the painted wooden discs are taken out of
-    // the map (v7, inpainted) and a clean smooth disc (Figma AI 150:2) in the week's colour sits in each place [x, y, w, h]
-    plat: [[156.3, 832.5, 200.3, 122], [467.7, 755.4, 186.6, 108.3], [664.1, 651.1, 171.7, 95.8], [489.5, 518.7, 157.9, 86.6], [704.7, 434.2, 150.5, 77.5], [873.9, 330.3, 145.2, 76.4], [1044, 263.9, 141, 66.1]],
     // the warm lights in the picture (user 2026-12-24: "집에 불빛이 은은하게"): [x, y, size, lamp?] — windows breathe slowly, lamps flicker
     glow: [[1123, 203, 70], [1265, 203, 76], [450, 372, 50], [375, 430, 46], [262, 549, 70], [304, 624, 56], [216, 647, 56], [147, 647, 56], [1360, 732, 60], [1317, 789, 64], [1447, 806, 54],
       [1049, 212, 74, 1], [1255, 234, 80, 1], [570, 415, 90, 1], [80, 767, 110, 1], [1227, 776, 96, 1]] };                          // the NEW tag (snow on top, icicles under): its blank face
@@ -219,7 +221,7 @@ window.WRHome = (() => {
     const [hx, hy] = WM.s[wAt];
     return `<div class="wmap" id="wmap"><div class="w-par" id="wPar"><div class="w-world off pre" id="wWorld"><img class="w-img" src="${WM.img}" alt="" draggable="false"><img class="w-flag" src="${WM.flag}" alt="" draggable="false">
         ${WM.glow.map(([x, y, sz, lamp], i) => `<i class="wglow${lamp ? ' lamp' : ''}" style="left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;--d:${(i * -1.1).toFixed(1)}s"></i>`).join('')}
-        ${WM.plat.map(([x, y, w, h], i) => `<img class="w-plat${isOpen(i + 1) ? '' : ' lock'}" src="assets/img/winter/plat-${i + 1}.webp?v=3" alt="" draggable="false" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">`).join('')}${stops}
+        ${stops}
         <div class="w-hero hide" id="wHero" style="left:${hx + WHX}px;top:${hy + WHY}px"><div class="hb"><img src="assets/img/chars/tata-jump.webp" alt="" draggable="false"></div></div></div></div>
       <i class="snowfall" aria-hidden="true"></i></div>`;   // no map button: the wheel zooms (user 2026-12-24)
   }
