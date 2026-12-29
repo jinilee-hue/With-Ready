@@ -76,7 +76,8 @@ const soon = (cat, name, sub) => ({ cat, name, sub, soon: true });
 const chant = (L, w) => w % 2 ? letters.find(x => x.name === L) : soon('letter', L, 'New Letter Chant');
 const REVEAL = () => soon('game', 'Picture Reveal', 'Picture Game');
 const REVIEW = () => soon('review', 'Quick Review', 'Picture Match');   // that day's words (Day 5: the week's)
-const dayGame = (name, w) => game(name, w);   // the week's game card (the same one 메뉴별 shows)
+const dayGame = (name, w, d) => item('game', C.games.find(g => g.label === name), name, 'POLY Game',   // that day's game (its letter later)
+  `games/${GAMES[name]}/?week=${w}&day=${d}` + (LESSON.has(name) ? `&lesson=${w}` : ''));
 const DAY_GAMES = [            // slide 11: [Day 1–2, Day 3–4, Day 5]; null = Picture Reveal (not ours)
   [null, 'Phonics Puzzle', 'Croco Phonics'],
   ['Phonics Puzzle', 'Toy Catch', 'Eye Catch'],
@@ -87,11 +88,11 @@ const DAY_GAMES = [            // slide 11: [Day 1–2, Day 3–4, Day 5]; null 
   [null, 'Phonics Puzzle', 'Croco Phonics'],
 ];
 const planWeek = (w, L) => {   // w 1-7, L = the week's letters ['Aa', …]
-  const g = d => { const name = DAY_GAMES[w - 1][d <= 2 ? 0 : d <= 4 ? 1 : 2]; return name ? dayGame(name, w) : REVEAL(); };
+  const g = d => { const name = DAY_GAMES[w - 1][d <= 2 ? 0 : d <= 4 ? 1 : 2]; return name ? dayGame(name, w, d) : REVEAL(); };
   const as = AS[w % 2 ? 1 : 2], days = [];
   if (w < 7) {
     L.forEach((l, i) => days.push({ d: i + 1, letter: l, items: [as, chant(l, w), g(i + 1), REVIEW()] }));
-    days.push({ d: 5, letter: null, title: `${L[0]}~${L.at(-1)}`, family: true, items: [...L.map(l => chant(l, w)), g(5), REVIEW()] });
+    days.push({ d: 5, letter: null, title: `${L[0]}~${L.at(-1)}`, family: true, items: [soon('letter', `${L[0]}~${L.at(-1)}`, 'Letter Chant 4곡 이어 보기'), g(5), REVIEW()] });
   } else {
     L.forEach((l, i) => days.push({ d: i + 1, letter: l, items: [as, chant(l, w), g(i + 1), REVIEW()] }));
     days.push({ d: 3, letter: null, title: 'Aa~Mm', items: [as, soon('letter', 'Aa~Mm', 'Letter Chant 이어 보기'), g(3), REVIEW('Aa~Mm 단어')] });
@@ -104,10 +105,10 @@ const planWeek = (w, L) => {   // w 1-7, L = the week's letters ['Aa', …]
 const weeks = Array.from({ length: N }, (_, w) => {
   const from = day(START, w * 7), to = day(START, w * 7 + 4);
   const L = parts.letter[w].map(x => x.name);
-  // the week opens all at once (no days in the UI — user 2026-12-29: "요일별로 오픈 … 아니라 … 콘텐츠 순서만"): its cards in the
-  // order the days use them, each once (the same song / game / place every day shows at its first day only)
-  const seenK = new Set(), plan = [];
-  planWeek(w + 1, L).flatMap(x => x.items).forEach(x => { const k = x.soon ? `soon:${x.cat}:${x.name}:${x.sub}` : x.url; if (!seenK.has(k)) { seenK.add(k); plan.push(x); } });
+  // the week opens all at once (no days in the UI — user 2026-12-29: "요일별로 오픈 … 아니라 … 콘텐츠 순서만"): its cards day by day
+  // exactly as the deck's table (slide 6) — every day its song, chant, game and Quick Review, the same song again each day
+  // (user picked "매일 넣기"); Day 5 = the four chants as one "이어 보기" place, the family game, Quick Review
+  const plan = planWeek(w + 1, L).flatMap(x => x.items);
   return { n: w + 1, from: iso(from), label: `${md(from)} – ${md(to)}`, open: md(from), letters: L,
     items: [...parts.chant[w], ...parts.abc[w], ...parts.letter[w], ...parts.game[w]],   // 메뉴별's lists (unchanged)
     plan };                                                                              // 주차별: the curriculum's order

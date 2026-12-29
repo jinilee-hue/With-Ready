@@ -67,6 +67,7 @@ window.WRHome = (() => {
   if (DEMO_WEEK || q.has('demo')) { const a = get(ATTEND, {}); D.weeks.filter(w => w.n < cur && !a[w.n]).forEach(w => { a[w.n] = w.from; }); put(ATTEND, a); }
 
   let root, opts, view = ['week', 'menu'].includes(q.get('view')) ? q.get('view') : get(VIEW, 'week') === 'menu' ? 'menu' : 'week';
+  let stampAt = -1;
   let selWeek = cur, selCat = 'chant', tvIdx = 0, stampUrl = null, phone = false, listOpen = false, busy = false;
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   const $ = s => root.querySelector(s) || document.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
@@ -588,7 +589,7 @@ window.WRHome = (() => {
     }
     $$('#hSecs .card, #hSecs .lb, #hSecs .tv-play').forEach(b => b.onclick = () => {
       if (b.classList.contains('lock')) { shake(b); return; }
-      const x = BYURL.get(b.dataset.url); if (x) play(x);
+      const x = BYURL.get(b.dataset.url); if (x) { stampAt = b.parentNode ? [...b.parentNode.children].indexOf(b) : -1; play(x); }   // the card pressed (a week repeats some)
     });
     $$('#hSecs .ch').forEach(b => b.onclick = () => {   // a channel: first tap tunes the TV, a tap on the tuned channel plays it
       if (b.classList.contains('lock')) { shake(b); return; }
@@ -711,7 +712,7 @@ window.WRHome = (() => {
   }
   function closePlayer() { $('#player').hidden = true; $('#plF').src = 'about:blank'; draw(); }
   function stamp(url) {
-    const el = $(`#hSecs [data-url="${CSS.escape(url)}"]:not(.tv-play)`); if (!el) return;
+    const pick = $('#hRail') && $('#hRail').children[stampAt], el = pick && pick.dataset.url === url ? pick : $(`#hSecs [data-url="${CSS.escape(url)}"]:not(.tv-play)`); if (!el) return;
     const st = el.querySelector('.seen-b'); if (!st) return;
     el.classList.add('stamping'); st.classList.add('stamp');
     setTimeout(() => { el.classList.remove('stamping'); st.classList.remove('stamp'); }, 900);
