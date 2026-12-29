@@ -739,15 +739,22 @@ window.WRHome = (() => {
       <feComposite in="SourceGraphic" in2="m" operator="in" result="g"/>
       <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="1" seed="9" result="w"/>
       <feDisplacementMap in="g" in2="w" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
+  // the title ribbon (game-UI style): a gently arched band, its tails tucked behind and folded under, all in the week's colour
+  const RIBBON = `<svg viewBox="0 0 320 76" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="atRibG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:color-mix(in srgb, var(--c), #fff 12%)"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--c), #000 8%)"/></linearGradient></defs>
+      <path class="rb-tail" d="M0 24 H46 V72 H0 L13 48 Z M320 24 H274 V72 H320 L307 48 Z"/>
+      <path class="rb-fold" d="M30 60 L46 62 V72 Z M290 60 L274 62 V72 Z"/>
+      <path d="M30 12 Q160 -2 290 12 V60 Q160 46 30 60 Z" fill="url(#atRibG)"/>
+      <path class="rb-hi" d="M38 15.5 Q160 3 282 15.5" fill="none"/><path class="rb-lo" d="M30 60 Q160 46 290 60" fill="none"/></svg>`;
   function attend(leave) {
     const el = $('#attend'), a = attended(), nx = D.weeks[cur];   // nx = next week (none after week 7)
     let k0 = 0;
     const st = w => { const k = w.n === cur ? 'now' : a[w.n] ? 'on' : w.n < cur ? 'miss' : 'off';
       return `<li class="at-st ${k}" style="--c:${WEEKC[w.n - 1]};--t:${TILT[w.n - 1]}deg;--k:${k === 'on' ? k0++ : 0}"><span class="at-slot">${spot(w.n)}${k === 'on' || k === 'now' ? seal(w.n) : ''}</span><small>${w.label.split(' – ').map((d, i) => `<span>${i ? '~' : ''}${d}</span>`).join('')}</small></li>`; };   // the week's span, not one day (user 2026-12-29)
     const count = D.weeks.filter(w => a[w.n] || w.n === cur).length;
-    el.innerHTML = `${GRAIN}<div class="at-in" role="dialog" aria-modal="true" aria-labelledby="atT" style="--c:${WEEKC[cur - 1]}">
+    el.innerHTML = `${GRAIN}<div class="at-in" role="dialog" aria-modal="true" aria-labelledby="atT" tabindex="-1" style="--c:${WEEKC[cur - 1]}">
         <div class="at-fr">${FRIENDS.map((f, i) => `<img src="assets/img/chars/${f}-jump.webp" alt="" style="--i:${i}">`).join('')}</div>
-        <h2 class="at-rib" id="atT"><span>Week ${cur} 출석 도장</span></h2>
+        <h2 class="at-rib" id="atT">${RIBBON}<span>Week ${cur} 출석 도장</span></h2>
         <div class="at-card"><i class="at-ring2 l"></i><i class="at-ring2 r"></i>
           <ol class="at-row" aria-label="7주 출석, ${count}주 출석">${D.weeks.map(st).join('')}</ol>
           <span class="at-cnt"><b>${count}</b> / ${D.weeks.length}</span></div>
@@ -760,8 +767,8 @@ window.WRHome = (() => {
     el.onclick = e => { if (e.target === el) close(); };
     $('#atStay').onclick = close;
     $('#atGo').onclick = () => { close(); leave(); };
-    $('#atGo').focus();
     const card = el.querySelector('.at-in'), slot = el.querySelector('.at-st.now');
+    card.focus();   // the dialog itself takes focus (Tab reaches the buttons) — no focus ring sitting on a button
     const ink = () => { if (!gone) slot.classList.add('inked'); };
     if (RM.matches) { ink(); return; }
     // after the card rises and the earlier weeks' stamps pop in one by one: the tool comes down on this week
