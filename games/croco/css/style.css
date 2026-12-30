@@ -116,7 +116,7 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
 .card.tgt .pic img.fit { --hc: min(96cqh, 96cqh * var(--q), 96cqw / var(--r));   /* the drawing's height */
   inset: auto; height: calc(var(--hc) / var(--bh)); width: calc(var(--hc) / var(--bh) * .9499); max-width: none; object-fit: fill;
   left: calc(50cqw - var(--hc) / var(--bh) * .9499 * (var(--bx) + var(--bw) / 2)); top: calc(50cqh - var(--hc) / var(--bh) * (var(--by) + var(--bh) / 2)); }
-.card.tgt .snd { font-size: calc(var(--cw) * .085); bottom: calc(var(--cw) * -.07); }
+.card.tgt .snd { font-size: calc(var(--cw) * .1); bottom: calc(var(--cw) * -.07); }   /* .2cw (user 2026-12-30: "너무 작은거 아냐?" at .17cw, "너무 큰데 … 이미지 보다는 작아야" at .24cw): about half the picture */
 /* With-Ready 2nd feedback (2026-12-30, Croco 2차 1 "일부 알파벳은 오디오 버튼 부근에서 잘림"): under the word the button covered
    the descenders (egg, gate, guitar, girl …); it sits beside the card on its right edge at mid-height, as on phones */
 .card.tgt .snd { left: calc(100% - var(--cw) * .05); top: 50%; bottom: auto; transform: translateY(-50%); }
@@ -717,7 +717,7 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
   .card .snd { font-size: 32px; bottom: -54px; }   /* (-44 covered the descenders of egg / gate / guitar: Croco 2차 1) */
   /* the target card's speaker beside the card, on its right edge at mid-height: hanging under the card it reached
      down over the croc's head */
-  .card.tgt .snd { font-size: 32px; left: calc(100% - var(--cw) * .05); top: 50%; bottom: auto; transform: translateY(-50%); }
+  .card.tgt .snd { font-size: 18px; left: calc(100% - var(--cw) * .05); top: 50%; bottom: auto; transform: translateY(-50%); }   /* (32 px drew it bigger than the card's picture — user 2026-12-30: "이미지 보다는 작아야") */
   .card.tgt.say-m .snd { animation-name: pillPulseSide; }
   .jump { --js: 64px; }        /* JUMP on the reveal card's top corner toward the croc, as before */
   .mic { --ms: 52px; }
