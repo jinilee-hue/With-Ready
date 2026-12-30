@@ -109,7 +109,7 @@
   fitRoom();
   window.addEventListener('resize', fitRoom);
   Stage.start();
-  if (document.fonts && document.fonts.load) document.fonts.load('700 100px "Fredoka"').then(() => {
+  if (document.fonts && document.fonts.load) document.fonts.load('700 100px "Poly Teachers"').then(() => {
     croc.refreshLetters();
     document.querySelectorAll('.card[data-word]').forEach(fitCardWord);
   }).catch(() => {});
@@ -132,7 +132,7 @@
   // (.13 on the wide target card) or smaller, so that it fits the card's inside with room for the say-it glow
   // (scale 1.12). Measured in the game font; measured again once that font has loaded.
   const measure = document.createElement('canvas').getContext('2d');
-  const FONT = getComputedStyle(document.documentElement).getPropertyValue('--font').trim() || '"Fredoka", sans-serif';
+  const FONT = getComputedStyle(document.documentElement).getPropertyValue('--font').trim() || '"Poly Teachers", sans-serif';
   /* the word as the cards show it: lower case (With-Ready request 2026-12-29: "첫 글자를 소문자로 (dog)"; it was
      capitalised), the lesson's letter in bold (hl / hn from tools/build_words.py) — the initial (map), a short vowel
      (c-a-t) or the final x */
@@ -221,7 +221,7 @@
       o.className = 'ol';
       // the letter is a baked puffy sprite like the logo's letters (tools/make_orbit_letters.py reads ch + colours
       // from here); the text stays (transparent) for the box and the QA, and shows in colour if the image fails
-      o.innerHTML = `<b style="--c:${c.c};--top:${c.top};--deep:${c.deep};--rim:${c.rim}">${ch}<img src="assets/img/ol_${ch}.webp"`
+      o.innerHTML = `<b style="--c:${c.c};--top:${c.top};--deep:${c.deep};--rim:${c.rim}">${ch}<img src="assets/img/ol_${ch}.webp?v=1230"`
         + ` alt="" draggable="false" onerror="this.parentNode.classList.add('noimg')"></b>`;
       layer.appendChild(o);
       return o;
@@ -1086,10 +1086,10 @@
     $('#rbText').textContent = t;
     const ok = !!(RB[key] && RB[key].t === t);
     $('.ribbon').classList.toggle('noimg', !ok);
-    if (ok) im.src = `assets/img/rb_${key}.webp`; else im.removeAttribute('src');
+    if (ok) im.src = `assets/img/rb_${key}.webp?v=1230`; else im.removeAttribute('src');
   }
   $('#rbImg').addEventListener('error', () => $('.ribbon').classList.add('noimg'));
-  Object.keys(window.CROCO_RB || {}).filter(k => k.startsWith('en_')).forEach(k => { new Image().src = `assets/img/rb_${k}.webp`; });   // ready before a win
+  Object.keys(window.CROCO_RB || {}).filter(k => k.startsWith('en_')).forEach(k => { new Image().src = `assets/img/rb_${k}.webp?v=1230`; });   // ready before a win
   function applyLang() {
     document.documentElement.lang = LANG;
     app.dataset.lang = LANG;

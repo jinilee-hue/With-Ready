@@ -114,7 +114,7 @@
       if (d) rolls.forEach(r => (r.style.transform = `rotate(${(run / (Math.PI * d) * 360).toFixed(1)}deg)`));
     };
     window.__loadBar = setBar;                          // (QA: the loading screen's bar at any point)
-    try { await Promise.race([Promise.all([document.fonts.load('800 100px "Baloo 2"'), document.fonts.load('700 100px "Fredoka"')]), A.sleep(2500)]); } catch (e) { /* fallback font */ }
+    try { await Promise.race([Promise.all([document.fonts.load('800 100px "Baloo 2"'), document.fonts.load('700 100px "Poly Teachers"')]), A.sleep(2500)]); } catch (e) { /* fallback font */ }
     setBar(30);
     buildStart();
     S.init($('#stage'), { preserve: qs.has('preserve') });
@@ -365,7 +365,7 @@
     const PLATE = opts.plate !== false;                  // (no plate: the letters stand straight on their pill — HUD)
     let F = opts.F || 220;
     if (opts.H) {                                        // H = F · (ascent + descent + E + 2 (PL + G + B)) / F + 2 · 6
-      const g1 = document.createElement('canvas').getContext('2d'); g1.font = "700 100px 'Fredoka', 'Baloo 2', 'Arial Rounded MT Bold', sans-serif";
+      const g1 = document.createElement('canvas').getContext('2d'); g1.font = "700 100px 'Poly Teachers', 'Arial Rounded MT Bold', sans-serif";
       const m1 = [...text].map(ch => g1.measureText(ch));
       const k = (Math.max(...m1.map(m => m.actualBoundingBoxAscent)) + Math.max(0, ...m1.map(m => m.actualBoundingBoxDescent))) / 100;
       F = Math.max(40, (opts.H - 12) / (k + 0.09 + 2 * ((PLATE ? 0.095 : 0) + 0.022 + 0.075)));
@@ -373,7 +373,7 @@
     // (B: fatter than Baloo 800, like the logo's letters — but the small holes of a / s / e must stay open: kids read
     //  the shape (B .13 closed them: "a" and "s" looked like "8"); R: a thin bevel, so the face is most of the letter)
     const B = F * 0.075, E = F * 0.09, G = F * 0.022, R = F * 0.03, PL = PLATE ? F * 0.095 : 0, TRACK = -F * 0.02;
-    const font = `700 ${F}px 'Fredoka', 'Baloo 2', 'Arial Rounded MT Bold', sans-serif`;   // (Fredoka: the a and t the request sheet asks for, item 9)
+    const font = `700 ${F}px 'Poly Teachers', 'Arial Rounded MT Bold', sans-serif`;   // (the FPR font guide, user 2026-12-30)
     const hex = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
     const mix = (a, b, k) => 'rgb(' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * k)).join(',') + ')';
     const rgba = (a, al) => 'rgba(' + hex(a).join(',') + ',' + al + ')';

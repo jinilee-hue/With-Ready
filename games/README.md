@@ -21,4 +21,9 @@ pre-school curriculum. The original game repos are left alone, and a change here
   - Then run `node tools/build_data.mjs`. That day's app card now opens `play.html`.
   - Days without a row (W3–7) open the game's own URL, as before.
 - Live: https://jinilee-hue.github.io/With-Ready/games/puzzle/ (and so on). Locally: http://127.0.0.1:5471/games/puzzle/
+- Font (2026-12-30): Puzzle, Croco and Toy Catch draw their text in Poly Teachers, the font the FPR font guide
+  (Poly_Phonics_Font_Pack v1.1) asks for. `fonts/build.py` writes each game's `css/font.css` and Toy Catch's 3D
+  letters (`toy-catch/js/font3d.js`) from `fonts/poly-teachers/` (SIL OFL 1.1, full text in `OFL.txt`). After a font
+  change, re-bake Croco's title letters and result banners (`croco/tools/make_orbit_letters.py`, `make_banner_text.py`).
+  Report (the guide's commercial font) is not in this repo and must not be added.
 - The games' build tools still read the shared `phonics-kit` from `~/Documents/Jini/2026/Phonics/phonics-kit`.

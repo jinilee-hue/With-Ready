@@ -132,7 +132,7 @@ svg.fill { fill: currentColor; stroke: none; }
 .eye { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #a3a8b8; }
 .eye.on { color: var(--acc); background: var(--acc-l); }
 .err { margin: 0; color: var(--bad); font-weight: 700; font-size: 14px; padding-left: 4px; }
-.lnote { margin: 4px 0 0; text-align: center; color: var(--ink2); font: 600 13.5px/1.5 var(--ko); word-break: keep-all; }   /* under the button: which ID to use (user 2026-12-30) */
+.lnote { margin: 4px 0 0; text-align: center; color: var(--ink2); font: 600 13.5px/1.5 var(--ko); word-break: keep-all; }   /* under the button: who it is for + PC/tablet, two lines (user 2026-12-30) */
 .err:empty { display: none; }
 .lbtn { width: 100%; height: 54px; border-radius: 27px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; font-family: var(--ko);
   font-size: 16px; font-weight: 700; transition: transform .1s, filter .2s; }

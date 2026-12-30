@@ -10,7 +10,7 @@
   --cream: #fffaf1;
   --p1: #59b3ff;
   --p2: #ffad3a;
-  --font: 'Fredoka', 'Jua', 'Baloo 2', 'Arial Rounded MT Bold', 'Nunito', system-ui, sans-serif;
+  --font: 'Poly Teachers', 'Jua', 'Arial Rounded MT Bold', 'Nunito', system-ui, sans-serif;   /* the FPR font guide (user 2026-12-30) */
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe7ee; }

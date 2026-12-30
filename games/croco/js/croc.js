@@ -230,7 +230,7 @@
     g.clearRect(0, 0, 256, 256);
     g.textAlign = 'center';
     g.textBaseline = 'alphabetic';
-    g.font = `700 ${ch.length > 1 ? 140 : 190}px "Fredoka", "Arial Rounded MT Bold", "Nunito", sans-serif`;    // qu: two letters
+    g.font = `700 ${ch.length > 1 ? 140 : 190}px "Poly Teachers", "Arial Rounded MT Bold", "Nunito", sans-serif`;    // qu: two letters
     g.fillStyle = 'rgba(30,40,70,0.16)';                 // a soft print shadow
     g.fillText(ch, 131, 186);
     g.fillStyle = color;

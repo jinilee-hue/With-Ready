@@ -8,7 +8,7 @@
   --u: min(1vh, calc(100vw / 177.78));
   --hb: calc(7.6 * var(--u));
   --slot: calc(46 / 3 * var(--u));   /* one tray slot (3 show) */
-  --font: 'Fredoka', 'Jua', 'Arial Rounded MT Bold', system-ui, sans-serif;   /* Fredoka: a, t as the With Ready workbook asks */
+  --font: 'Poly Teachers', 'Jua', 'Arial Rounded MT Bold', system-ui, sans-serif;   /* Poly Teachers: the FPR font guide (user 2026-12-30; games/fonts/build.py) */
   --sky: #9fd8f0;
   --ink: #3d2a5c;
   --white: #ffffff;

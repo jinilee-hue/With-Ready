@@ -64,7 +64,7 @@ def texts():
 def render(pg, s):
     """coverage (float, at F·SS) of the string laid out like css .ribbon, plus its box (advance, height) at F"""
     box = pg.evaluate("""async ([s, F, px, pt]) => {
-      await document.fonts.load(`800 ${F}px "Fredoka"`, s); await document.fonts.load(`800 ${F}px Jua`, s);
+      await document.fonts.load(`800 ${F}px "Poly Teachers"`, s); await document.fonts.load(`800 ${F}px Jua`, s);
       document.body.innerHTML = '';
       const b = document.createElement('b');
       b.textContent = s;

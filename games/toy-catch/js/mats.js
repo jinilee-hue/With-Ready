@@ -120,7 +120,7 @@
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
   });
 
-  const FONT = '"Fredoka", "Baloo 2", "Arial Rounded MT Bold", system-ui, sans-serif';   // (Fredoka: request sheet item 9 — a, t)
+  const FONT = '"Poly Teachers", "Arial Rounded MT Bold", system-ui, sans-serif';   // (the FPR font guide, user 2026-12-30)
   M.FONT = FONT;
   /* an embroidered letter: thick rounded glyph, a darker rim, a stitched line inside the rim and a soft shadow;
      optional patch behind it (round / rounded square) with a stitched border */

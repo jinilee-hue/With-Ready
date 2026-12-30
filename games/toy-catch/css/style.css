@@ -8,7 +8,7 @@
   --hb: calc(7.6 * var(--u));
   --mu: 1vh; --mx: 50vw; --mt: 12.5vh;
   --dropX: 50vw; --dropY: 93vh; --joyX: 62vw; --joyY: 92vh; --downX: 50vw; --downY: 95vh; --downW: 20vh; --downH: 9vh;
-  --font: 'Fredoka', 'Baloo 2', 'Arial Rounded MT Bold', system-ui, sans-serif;   /* Fredoka: single-storey a, t with a curved foot (request sheet 2026-12-29, item 9); START keeps its own Baloo drawing */
+  --font: 'Poly Teachers', 'Arial Rounded MT Bold', system-ui, sans-serif;   /* Poly Teachers: the FPR font guide (user 2026-12-30; was Fredoka); START keeps its own Baloo drawing */
   --ink: #2b2a55;
   --navy: #213a8f;
 }

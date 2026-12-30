@@ -43,7 +43,7 @@
         <label class="field">${IC.user}<input id="lgId" placeholder="폴리 학생 아이디" autocomplete="username" spellcheck="false" autocapitalize="off"></label>
         <p class="err" id="lgErr"></p>
         <button class="lbtn go" type="submit">${IC.login}<span>로그인</span></button>
-        <p class="lnote">예비 등록 시 발급받은 아이디로 로그인해서 사용할 수 있어요.</p></div>
+        <p class="lnote">본 콘텐츠는 2027학년도 유치부 신규 등록생 전용 서비스입니다.<br>PC 및 태블릿 PC 환경에 최적화되어 있습니다.</p></div>
       </form>
     </section>
     <section class="fs home" data-s="home"></section>`;
