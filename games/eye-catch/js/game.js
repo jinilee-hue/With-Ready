@@ -171,7 +171,7 @@
   let started = false;
   function firstTouch() {
     S.unlock();
-    if (!started) { started = true; S.startBgm(); STT.preload(); }
+    if (!started) { started = true; S.startBgm(); G.sttWanted = true; sttIfNeeded(); }   // whisper only without the server
   }
   addEventListener('pointerdown', (e) => {
     const was = started;
@@ -336,7 +336,11 @@
         return j.verdict === 'ok' ? 'ok' : j.verdict === 'wrong' ? 'wrong' : 'unclear';
       }
       if (Q.has('log')) console.log('phonics-api failed -> on-device', r.reason, r.status || '');
+      // the server couldn't this time (expired token, busy, too many tries — GAME-SPEECH.md): whisper isn't fetched while
+      // the server judges, so it starts loading now; this word can't be judged (no card, never a pass), the next ones use it
+      if (STT.state !== 'ready') { STT.preload(); return null; }
     }
+    if (STT.state === 'off') STT.preload();
     return dev();
   }
   function round(tok) {
@@ -827,7 +831,15 @@
   lang.addEventListener('click', () => { S.setLang(S.lang === 'ko' ? 'en' : 'ko'); showLang(); S.sfx('tap'); if (G.screen === 'title') { S.stopVoice(); S.say('t:pressstart'); } });
   showLang();
   // phonics-api key (title only): a teacher enters it once per device; the dot shows who judges the words
+  // Phonics Ready opens the game with its login token after # (GAME-SPEECH.md): the words go to the Ready server, which adds
+  // the service key. No key on this device and none stored (no setKey: an expired token would stay); the key button hides
+  const readyToken = new URLSearchParams(location.hash.slice(1)).get('token');
+  if (readyToken) { PhonicsAPI.base = 'https://phonics-ready.polarislabs.ai.kr/phonics'; PhonicsAPI.key = readyToken; }
+  // whisper (~51 MB) only when the server can't judge — from the first touch on, and again whenever the server's state changes
+  function sttIfNeeded() { const s = PhonicsAPI.status(); if (G.sttWanted && s !== 'on' && s !== 'unknown') STT.preload(); }
+  addEventListener('phonicsapi:status', sttIfNeeded);
   const keyBtn = $('#btnKey');
+  if (readyToken) keyBtn.style.display = 'none';
   const showApi = () => { keyBtn.dataset.api = PhonicsAPI.status(); };
   addEventListener('phonicsapi:status', showApi);
   keyBtn.addEventListener('click', async () => { S.sfx('tap'); await PhonicsAPI.keyDialog(); showApi(); });

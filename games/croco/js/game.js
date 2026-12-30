@@ -810,6 +810,9 @@
         return 'other';
       }
       if (Q.has('log')) console.log('phonics-api failed -> on-device', r.reason, r.status || '');
+      // the server couldn't this time (expired token, busy, too many tries — GAME-SPEECH.md): whisper isn't fetched while
+      // the server judges, so it starts loading now; this word can't be judged (no card), the next ones use it
+      if (window.STT && STT.state !== 'ready') { STT.preload(); return null; }
     }
     if (!window.STT || STT.state === 'off' || STT.state === 'error') return null;
     const v = await STT.judge(forDevice(pcm16), word, rivals);         // null: it failed / timed out → can't judge
@@ -1187,7 +1190,15 @@
   }
   // phonics-api key (title only): a teacher enters it once per device; the dot shows whether the SERVER judges the word
   // (green) — without it the on-device recogniser does, so the game works with no key too
+  // Phonics Ready opens the game with its login token after # (GAME-SPEECH.md): the words go to the Ready server, which adds
+  // the service key. No key on this device and none stored (no setKey: an expired token would stay); the key button hides
+  const readyToken = new URLSearchParams(location.hash.slice(1)).get('token');
+  if (readyToken) { PhonicsAPI.base = 'https://phonics-ready.polarislabs.ai.kr/phonics'; PhonicsAPI.key = readyToken; }
+  // whisper (~51 MB) only when the server can't judge — from the first touch on, and again whenever the server's state changes
+  function sttIfNeeded() { const s = PhonicsAPI.status(); if (G.sttWanted && s !== 'on' && s !== 'unknown') STT.preload(); }
+  addEventListener('phonicsapi:status', sttIfNeeded);
   const keyBtn = $('#btnKey');
+  if (readyToken) keyBtn.style.display = 'none';
   const showApi = () => { keyBtn.dataset.api = PhonicsAPI.status(); };
   addEventListener('phonicsapi:status', showApi);
   keyBtn.addEventListener('click', async e => { e.stopPropagation(); A.unlock(); A.sfxPlay('tap'); await PhonicsAPI.keyDialog(); showApi(); });
@@ -1750,7 +1761,7 @@
     A.stopVoice();
     A.sfxPlay('pop');
     Mic.init();
-    STT.preload();                               // the on-device backup recogniser loads while the round starts
+    G.sttWanted = true; sttIfNeeded();           // the on-device backup recogniser loads while the round starts (only without the server)
     A.startBgm(BGM_LEVEL);
     clearTimeout(G.bootHowto);                   // pressed before the explanation began: straight into the game
     G.bootHowto = null;
@@ -1859,7 +1870,7 @@
   window.addEventListener('pointerdown', e => {
     const first = !A.ctx;
     A.unlock();
-    STT.preload();                               // the on-device recogniser (~55 MB, a worker) loads in the background
+    G.sttWanted = true; sttIfNeeded();           // the on-device recogniser (~55 MB, a worker) loads in the background — only without the server
     // the explanation runs silent until the first tap (the browser's rule): that tap → the croc says the line on screen
     // aloud now. Buttons keep their own job.
     if (first && T.on && T.line && T.wake && !e.target.closest('button')) { T.again = true; T.wake(); }
