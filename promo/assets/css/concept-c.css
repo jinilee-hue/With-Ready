@@ -30,7 +30,9 @@
   --c-muted: #5F6A8A;
   --c-white-a12: rgba(255, 255, 255, .12);
   --c-white-a20: rgba(255, 255, 255, .20);
+  --c-white-a60: rgba(255, 255, 255, .60);
   --c-white-a80: rgba(255, 255, 255, .80);
+  --c-black-a55: rgba(0, 0, 0, .55);
   --c-navy-a10: rgba(28, 49, 90, .10);
   --c-navy-a25: rgba(28, 49, 90, .25);
   --c-navy-a35: rgba(28, 49, 90, .35);
@@ -749,7 +751,7 @@ button.g:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--c-n
 .qa p { padding: 0 22px 22px; font-size: 16px; line-height: 1.8; color: var(--c-ink-2); font-weight: 500; }
 
 /* ---------- cta ---------- */
-.cta { background: var(--c-yellow); border-top: var(--bd); overflow: hidden; padding: clamp(30px, 3.5vw, 52px) 0 0; }
+.cta { position: relative; background: var(--c-yellow); border-top: var(--bd); overflow: hidden; padding: clamp(30px, 3.5vw, 52px) 0 0; }
 .cta-in { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: end; }
 .cta-copy { padding-bottom: clamp(70px, 9vw, 120px); align-self: center; }
 .cta-copy > p { margin-top: 18px; font-size: 17px; font-weight: 600; color: var(--c-navy); }
@@ -1263,6 +1265,7 @@ button.g:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--c-n
 .sv-sbar { position: absolute; right: 8px; top: 0; width: 6px; border-radius: 999px; background: var(--c-navy-a35); opacity: 0; pointer-events: none; z-index: 5; transition: opacity .25s var(--ease); }
 
 /* AI 생성 콘텐츠 표기 — one quiet line under the closing section (guide: 12px · 500, muted; user 2026-12-30) */
-.ai-foot { border-top: var(--bd); background: var(--c-cream); padding: 16px var(--gutter) calc(16px + env(safe-area-inset-bottom, 0px)); text-align: center; }
-.ai-foot p { margin: 0; font-size: 12px; font-weight: 500; line-height: 1.4; color: var(--c-muted); letter-spacing: 0; }
-@media (max-width: 767px) { .ai-foot { text-align: left; padding-right: 72px; } }   /* phones: clear of the 맨 위로 button */
+/* AI notice: see-through white chip, bottom-right of the last section, left of the floating 피드백/맨 위로 buttons */
+.ai-note { position: absolute; right: 112px; bottom: 16px; z-index: 3; margin: 0; padding: 10px 20px; border-radius: 12px;
+  background: var(--c-white-a60); color: var(--c-black-a55); font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: 0; pointer-events: none; }
+@media (max-width: 767px) { .ai-note { right: 86px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding: 8px 14px; font-size: 11px; } }
