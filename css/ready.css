@@ -230,3 +230,10 @@ svg.fill { fill: currentColor; stroke: none; }
   .fan-card, .lg-fr, .lg-fr img, .hero, .fs.on, .lcard { animation: none !important; }
   .snowfall { display: none; } .wglow { animation: none !important; opacity: .55; }
 }
+/* phones only (touch + a phone-sized side): the AI notice comes in for ~5 s when sign-in / home opens, then fades out and stays out
+   (user 2026-12-30: "모바일에서는 보였다가 안보이게" — it covered G-Learning on an iPhone SE). js/ready.js peekNote() replays it. */
+@media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 520px) {
+  .ai-notice { opacity: 0; visibility: hidden; }
+  .ai-notice.peek { animation: aiPeek 5.6s ease both; }
+}
+@keyframes aiPeek { 0% { opacity: 0; visibility: visible; } 8%, 86% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }

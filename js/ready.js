@@ -50,9 +50,15 @@
     <p class="ai-notice">본 콘텐츠는 AI가 생성한 내용을 포함하고 있습니다.</p>`;   // AI notice: sign-in + home (user 2026-12-30)
 
   const $ = s => app.querySelector(s), $$ = s => [...app.querySelectorAll(s)];
+  // phones: the AI notice shows for about 5 s each time sign-in or home opens, then fades (user 2026-12-30: on an iPhone SE it sat on
+  // G-Learning; the company guide asks for the notice on the intro screen and allows a first-screen notice) — css/ready.css .peek
+  const note = $('.ai-notice');
+  note.addEventListener('animationend', () => note.classList.remove('peek'));
+  const peekNote = () => { note.classList.remove('peek'); void note.offsetWidth; note.classList.add('peek'); };
   function show(s) {
     $$('.fs').forEach(el => el.classList.toggle('on', el.dataset.s === s));
     app.dataset.s = s;                                  // (css: the AI notice shows on sign-in and home)
+    if (s === 'login' || s === 'home') peekNote();
     if (s === 'home') WRHome.enter(get(AUTH, {}).id || 'Guest');
     if (s === 'login') setTimeout(() => { if (matchMedia('(pointer: fine)').matches) $('#lgId').focus(); }, 300);
   }

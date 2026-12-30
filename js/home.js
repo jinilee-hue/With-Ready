@@ -544,6 +544,11 @@ window.WRHome = (() => {
   const RNAV = `<div class="rnav"><button class="rn" data-d="-1" aria-label="이전">${IC.prev}</button><button class="rn" data-d="1" aria-label="다음">${IC.next}</button></div>`;
   const fitRail = () => { const r = $('#hRail'); if (!r) return; r.classList.remove('fits'); r.classList.toggle('fits', /^w/.test(r.dataset.k || '') && r.scrollWidth <= r.clientWidth + 2); };
   addEventListener('resize', fitRail);
+  // the white pill under WEEKLY / PLAY ZONE takes the chosen tab's own place and width (user 2026-12-30: "weekly 박스가 커" —
+  // a half-width pill spilled 19 px into PLAY ZONE and sat on its icon); measured again whenever a tab changes size (the font
+  // coming in, a media query) — mount() hangs a ResizeObserver on both tabs
+  const fitSeg = () => { const s = root && $('.seg'), b = s && s.querySelector('.on'); if (!b || !b.offsetWidth) return;
+    s.style.setProperty('--sx', b.offsetLeft + 'px'); s.style.setProperty('--sw', b.offsetWidth + 'px'); s.classList.add('fit'); };
   function railNav() {
     const r = $('#hRail'); if (!r) return;
     // a week's day that fits = cards in the middle (css .rail.fits): its end spacer (::after) would leave the right side a gap wider
@@ -571,7 +576,7 @@ window.WRHome = (() => {
 
   // ---------------------------------------------------------------- draw
   function draw({ fly } = {}) {
-    $$('.seg [data-view]').forEach(b => { const on = b.dataset.view === view; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    $$('.seg [data-view]').forEach(b => { const on = b.dataset.view === view; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }); fitSeg();
     const pick = $('#hPick'), secs = $('#hSecs');
     root.classList.toggle('winter', WK === 'winter');   // the winter village look on every home screen (user 2026-12-24)
     const r0 = $('#hRail'), keep = r0 && r0.dataset.k === (WK === 'winter' ? sheetKey() : view === 'week' ? 'w' + selWeek : selCat) ? r0.scrollLeft : 0;   // same row redrawn (player closed): stay where you were
@@ -894,6 +899,7 @@ window.WRHome = (() => {
       <div class="cheer" id="cheer" hidden></div><div class="attend" id="attend" hidden></div>`;
     document.body.appendChild(layer);
     $('#hOut').onclick = () => attend(o.logout);   // leaving the platform: this week's attendance stamp first
+    if (window.ResizeObserver) { const ro = new ResizeObserver(() => fitSeg()); $$('.seg [data-view]').forEach(b => ro.observe(b)); }
     $$('.seg [data-view]').forEach(b => b.onclick = () => {
       if (view === b.dataset.view) { if (WK === 'winter') closeSheet(); else if (view === 'week' && listOpen) toMap(); return; }   // 주차별 again on a week's screen = back to the map
       if (WK === 'winter') { if (busy) return; sheet = null; }

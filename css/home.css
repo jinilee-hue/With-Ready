@@ -594,9 +594,11 @@
   background: rgba(255, 255, 255, .36); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
   box-shadow: 0 10px 28px -12px rgba(30, 80, 150, .45), inset 0 1px 0 rgba(255, 255, 255, .9); transition: translate .15s, box-shadow .2s; }
 .home.winter .seg { padding: 6px; gap: 0; }
-.home.winter .seg::before { content: ''; position: absolute; z-index: 0; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 2); border-radius: 99px;
-  background: rgba(255, 255, 255, .96); box-shadow: 0 6px 14px -6px rgba(30, 80, 150, .45); transition: translate .45s cubic-bezier(.3, 1.35, .5, 1); }
+.home.winter .seg::before { content: ''; position: absolute; z-index: 0; top: 6px; bottom: 6px; left: var(--sx, 6px); width: var(--sw, calc((100% - 12px) / 2)); border-radius: 99px;
+  background: rgba(255, 255, 255, .96); box-shadow: 0 6px 14px -6px rgba(30, 80, 150, .45);
+  transition: translate .45s cubic-bezier(.3, 1.35, .5, 1), left .45s cubic-bezier(.3, 1.35, .5, 1), width .45s cubic-bezier(.3, 1.35, .5, 1); }
 .home.winter .seg:has([data-view="menu"].on)::before { translate: 100% 0; }
+.home.winter .seg.fit:has([data-view].on)::before { translate: none; }   /* home.js fitSeg: the pill sits on the chosen tab itself (--sx, --sw) */
 .home.winter .seg button { position: relative; z-index: 1; height: 56px; min-width: 168px; justify-content: center; padding: 0 26px 0 22px; gap: 10px; background: none; box-shadow: none;
   font-family: 'Jua', var(--ko); font-weight: 400; font-size: 24px; letter-spacing: .01em; color: #1d4f86; transition: color .3s; white-space: nowrap; }
 .home.winter .seg button svg { width: 26px; height: 26px; stroke-width: 2.4; }
@@ -724,4 +726,8 @@
   .card .peek, .player, .gb.shut .gb-art, .new.pin, .ch-fr img, .seen-b.stamp, .stamping, .pk-eye b, .pk, .pin-sh { animation: none !important; }
   .ws-sh, .ws-obj, .ws-glow, .ws-sp, .ws-new, .w-hero img { animation: none !important; } .w-world, .w-par, .ws { transition-duration: .01s !important; }
   .mo-art, .mf { animation: none !important; } .wsheet, .ms-row, .ms-bg, .mo { transition-duration: .01s !important; }
+}
+@media (max-height: 520px) and (max-width: 720px) {   /* small phones landscape (iPhone SE 667×375): WEEKLY / PLAY ZONE pushed the logout off the right edge (ego check 2026-12-30) */
+  .home.winter .seg button { font-size: 16px; padding: 0 10px; gap: 6px; min-width: 0; }
+  .home.winter .hchip { padding: 0 12px 0 10px; font-size: 16px; }
 }
