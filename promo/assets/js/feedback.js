@@ -27,6 +27,25 @@
   document.body.appendChild(quick);
   const hero = document.querySelector('.hero');
   if (hero) new IntersectionObserver(([e]) => quick.classList.toggle('is-past', !e.isIntersecting), { rootMargin: '-120px 0px 0px 0px' }).observe(hero);
+  /* the AI notice chip sits on the content grid's right edge at the page end — when it is on screen and under the
+     buttons, the buttons rise just above it (user 2026-12-30: "그리드에 맞춰줘") */
+  const note = document.querySelector('.ai-note');
+  if (note) {
+    let raf = 0;
+    const place = () => {
+      raf = 0;
+      quick.style.bottom = '';
+      const n = note.getBoundingClientRect(), q = quick.getBoundingClientRect();
+      if (n.right < q.left - 8 || n.top > innerHeight) return;
+      const lift = innerHeight - n.top + 12;
+      if (lift > innerHeight - q.bottom) quick.style.bottom = lift + 'px';
+    };
+    const onMove = () => { if (!raf) raf = requestAnimationFrame(place); };
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { place(); addEventListener('scroll', onMove, { passive: true }); addEventListener('resize', onMove); }
+      else { removeEventListener('scroll', onMove); removeEventListener('resize', onMove); quick.style.bottom = ''; }
+    }).observe(note);
+  }
 
   /* ---------- the popup: text + attachments ---------- */
   const dlg = document.createElement('dialog');

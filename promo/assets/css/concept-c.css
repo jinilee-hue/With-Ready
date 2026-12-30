@@ -1265,7 +1265,8 @@ button.g:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--c-n
 .sv-sbar { position: absolute; right: 8px; top: 0; width: 6px; border-radius: 999px; background: var(--c-navy-a35); opacity: 0; pointer-events: none; z-index: 5; transition: opacity .25s var(--ease); }
 
 /* AI 생성 콘텐츠 표기 — one quiet line under the closing section (guide: 12px · 500, muted; user 2026-12-30) */
-/* AI notice: see-through white chip, bottom-right of the last section, left of the floating 피드백/맨 위로 buttons */
-.ai-note { position: absolute; right: 112px; bottom: 16px; z-index: 3; margin: 0; padding: 10px 20px; border-radius: 12px;
+/* AI notice: see-through white chip, bottom-right of the last section, right edge on the content grid (.wrap);
+   feedback.js lifts the floating 피드백/맨 위로 buttons above it when they would cover it */
+.ai-note { position: absolute; right: calc(max(0px, (100% - var(--wrap)) / 2) + var(--gutter)); bottom: 16px; z-index: 3; margin: 0; padding: 10px 20px; border-radius: 12px;
   background: var(--c-white-a60); color: var(--c-black-a55); font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: 0; pointer-events: none; }
-@media (max-width: 767px) { .ai-note { right: 86px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding: 8px 14px; font-size: 11px; } }
+@media (max-width: 767px) { .ai-note { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding: 8px 14px; font-size: 11px; } }
