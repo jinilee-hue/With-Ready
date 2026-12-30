@@ -575,10 +575,12 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
 #app[data-screen="title"] .lvtag, #app[data-screen="result"] .lvtag { opacity: 0; }
 
 /* With-Ready 2nd feedback (2026-12-30, Croco 2차 2 · 6 "현재 몇 라운드인지 눈에 보이게" / "왼쪽 상단에 게임 진행도 … 별"):
-   the day's 8 rounds as 8 stars under the game logo — finished rounds filled gold, the one being played outlined and
-   pulsing, the rest pale (game.js renderRounds); game screen only */
+   the day's 8 rounds as 8 stars — finished rounds filled gold, the one being played outlined and pulsing, the rest pale
+   (game.js renderRounds); game screen only. In the top-right bar, just in front of the sound button (user 2026-12-30:
+   "별 위치를 소리제어 버튼 앞으로"; was under the logo): hung off the bar's left edge so the bar's own layout (the title's
+   language toggle) doesn't move; off the title the toggle is hidden, so the bar starts at the sound button */
 .rounds { display: none; }
-#app.ready .rounds { position: absolute; left: calc(var(--u) * 2.4); top: calc(var(--u) * 13.75); z-index: 5; display: flex; align-items: center;
+#app.ready .rounds { position: absolute; right: calc(100% + var(--u) * 1.05); top: 50%; transform: translateY(-50%); z-index: 5; display: flex; align-items: center;
   gap: calc(var(--u) * .45); padding: calc(var(--u) * .75) calc(var(--u) * 1.2); border-radius: 999px; background: rgba(255,255,255,.92);
   box-shadow: 0 calc(var(--u) * .4) calc(var(--u) * 1.1) rgba(80,60,120,.16); pointer-events: none; transition: opacity .4s; }
 #app[data-screen="title"] .rounds, #app[data-screen="result"] .rounds { opacity: 0; }
@@ -722,9 +724,7 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
   /* HUD labels */
   .glogo { left: calc(14px + env(safe-area-inset-left)); top: calc(14px + env(safe-area-inset-top)); }   /* (14: out of the rounded corner) */
   .lvtag { left: calc(14px + env(safe-area-inset-left)); top: calc(14px + env(safe-area-inset-top) + var(--u) * 11.25 + 6px); font-size: 12.5px; }   /* 6 px under the logo (16u wide = 11.25u high), was 2 px */
-  /* beside the logo, its middle on the logo's middle (16u × 11.25u): under it the row touched the reveal card's top */
-  #app.ready .rounds { left: calc(14px + env(safe-area-inset-left) + var(--u) * 16 + 8px); top: calc(14px + env(safe-area-inset-top) + var(--u) * 5.625 - 13px);
-    gap: 3px; padding: 5px 8px; }
+  #app.ready .rounds { right: calc(100% + 8px); gap: 3px; padding: 5px 8px; }   /* (8 px = the bar's own gap here) */
   .rounds i { --ss: 16px; }
   .player { bottom: calc(14px + env(safe-area-inset-bottom)); }
   .player.p1 { left: calc(12px + env(safe-area-inset-left)); }
@@ -753,6 +753,11 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
   .ch-who { font-size: 13px; }
   .ch-close { width: 42px; height: 42px; right: -14px; top: -14px; }
   .ch-wallet { right: 34px; }
+}
+/* 16:9 phones (iPhone SE / 8 Plus held sideways): in front of the sound button the row ran into the top card and its big
+   speaker — there it hangs under the two buttons, flush with their right edge */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) and (max-aspect-ratio: 2/1) {
+  #app.ready .rounds { right: 0; top: calc(100% + 8px); transform: none; }
 }
 
 @keyframes pillPulseSide { to { transform: translateY(-50%) scale(1.1); } }   /* (the phone's side speaker, above) */

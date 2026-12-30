@@ -580,7 +580,7 @@
        (readyTeeth)
      - 5 "한 라운드를 이기면 왕관을 얻게 … 마지막에 누가 이기는 지": a round's winner = the player who did NOT press the trap
        tooth (the croc bit the other one); +1 crown on the chip by their name plate; most crowns after 8 rounds wins
-     - 2 · 6 the round row: 8 stars under the game logo (top left) — finished rounds filled, the one being played outlined
+     - 2 · 6 the round row: 8 stars in front of the sound button (top right; under the logo until the user moved it, 12-30) — finished rounds filled, the one being played outlined
        and pulsing, the rest pale */
   const RD = () => READY[G.order ? G.order[G.round] : G.round];
   function readyPlay() {

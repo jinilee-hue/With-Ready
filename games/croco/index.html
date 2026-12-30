@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%8A%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/font.css?v=wr1230a">
 <link rel="stylesheet" href="css/font-ko.css">
-<link rel="stylesheet" href="css/style.css?v=wr1230b">
+<link rel="stylesheet" href="css/style.css?v=wr1230d">
 <link rel="stylesheet" href="../ai-notice.css?v=1">
 <!-- the "turn your phone sideways" hint is for phones only: an iPad's narrow Split View / Slide Over pane looks like an
      upright phone to the CSS query, so a screen whose short side is over 500 px (every tablet) never shows it -->
@@ -67,7 +67,6 @@
   <section class="hud">
     <img class="glogo" src="assets/img/logo.webp" alt="" draggable="false">
     <div class="lvtag" id="lvTag" aria-live="polite"><span class="n">Level 1</span><span class="s">Mm</span></div>
-    <div class="rounds" id="rounds" role="img"></div>
     <div class="lvup" id="lvUp" aria-live="polite"><div class="lv-rb"><span class="t">Level 1!</span></div><div class="lv-ltr"><b>Mm</b></div><div class="lv-sub"></div></div>
     <div class="player p1" data-p="0">
       <div class="ava"><img src="assets/img/p1.webp" alt="" draggable="false"></div>
@@ -111,6 +110,7 @@
     <button id="btnChars" class="sysbtn" aria-label="Characters" data-i18n-aria="a_chars"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20.2c.8-3.9 3.8-6.3 7.4-6.3s6.6 2.4 7.4 6.3"/></svg></button>
   </div>
   <div class="sys">
+    <div class="rounds" id="rounds" role="img"></div><!-- the round stars, in front of the sound button (user 2026-12-30) -->
     <button id="btnLang" class="lang-tog" data-l="en" aria-label="Language: English or Korean" data-i18n-aria="a_lang" aria-pressed="false">
         <span class="knob"></span>
         <span class="flag on" data-l="en"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="flag-en"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#flag-en)"><rect width="24" height="24" fill="#fff"/><rect y="0" width="24" height="1.85" fill="#b22234"/><rect y="3.69" width="24" height="1.85" fill="#b22234"/><rect y="7.38" width="24" height="1.85" fill="#b22234"/><rect y="11.08" width="24" height="1.85" fill="#b22234"/><rect y="14.77" width="24" height="1.85" fill="#b22234"/><rect y="18.46" width="24" height="1.85" fill="#b22234"/><rect y="22.15" width="24" height="1.85" fill="#b22234"/><rect width="12" height="12.92" fill="#3c3b6e"/><g fill="#fff"><circle cx="1.6" cy="1.8" r=".7"/><circle cx="4.5" cy="1.8" r=".7"/><circle cx="7.4" cy="1.8" r=".7"/><circle cx="10.3" cy="1.8" r=".7"/><circle cx="3.05" cy="3.7" r=".7"/><circle cx="5.95" cy="3.7" r=".7"/><circle cx="8.85" cy="3.7" r=".7"/><circle cx="1.6" cy="5.6" r=".7"/><circle cx="4.5" cy="5.6" r=".7"/><circle cx="7.4" cy="5.6" r=".7"/><circle cx="10.3" cy="5.6" r=".7"/><circle cx="3.05" cy="7.5" r=".7"/><circle cx="5.95" cy="7.5" r=".7"/><circle cx="8.85" cy="7.5" r=".7"/><circle cx="1.6" cy="9.4" r=".7"/><circle cx="4.5" cy="9.4" r=".7"/><circle cx="7.4" cy="9.4" r=".7"/><circle cx="10.3" cy="9.4" r=".7"/><circle cx="3.05" cy="11.3" r=".7"/><circle cx="5.95" cy="11.3" r=".7"/><circle cx="8.85" cy="11.3" r=".7"/></g></g></svg></span>
@@ -144,6 +144,6 @@
 <script src="js/stt.js"></script>
 <script src="js/phonics-progress.js"></script>
 <script src="js/fx.js"></script>
-<script src="js/game.js?v=wr1230b"></script>
+<script src="js/game.js?v=wr1230c"></script>
 </body>
 </html>

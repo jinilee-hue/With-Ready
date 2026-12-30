@@ -181,8 +181,20 @@ svg.fill { fill: currentColor; stroke: none; }
   .lg-fr .bobo { left: 3%; right: auto; bottom: 3%; height: 20%; } .lg-fr .nunu { left: auto; right: 3%; bottom: 3%; height: 20%; }
   .lg-fr .tata { left: auto; right: 17%; bottom: 2.5%; height: 15%; }   /* tablets: under the card, clear of it */
 }
+/* AI 생성 콘텐츠 표기 — Poly AI Playground「AI 생성 콘텐츠 표기 가이드」SECTION 2 문구(플랫폼: AI가 만든 그림이 들어 있음).
+   Ready 에는 COPYRIGHT 푸터가 없어서 게임 첫 화면 배너와 같은 모양으로 판(.fs) 안 오른쪽 아래에 둔다: 로그인·홈에서만,
+   게임 플레이어(.player z 50)가 열리면 그 밑에 가린다. 모양은 games/ai-notice.css 와 같음(흰색 60%, 글자 검정 55%, 선 없음,
+   12px · 500, padding 10px 20px, radius 12px — 사용자 12-30). */
+.ai-notice { position: absolute; right: calc(16px + 16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + 14px + env(safe-area-inset-bottom, 0px));
+  z-index: 20; display: none; margin: 0; padding: 10px 20px; border-radius: 12px; border: 0; background: rgba(255, 255, 255, .6); color: rgba(0, 0, 0, .55);
+  font: 500 12px/1.2 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; letter-spacing: 0;
+  white-space: nowrap; pointer-events: none; user-select: none; -webkit-user-select: none; }
+#app[data-s="login"] .ai-notice, #app[data-s="home"] .ai-notice { display: block; }
+#app:has(.wsheet.up) .ai-notice { display: none; }   /* a week / menu sheet is up: its cards reach the bottom right corner */
+
 @media (max-width: 600px) {                  /* phones portrait */
   .fs { inset: 10px; border-radius: 24px; }
+  .ai-notice { right: calc(10px + 12px + env(safe-area-inset-right, 0px)); bottom: calc(10px + 12px + env(safe-area-inset-bottom, 0px)); }
   .splash { padding: 24px 20px calc(290px * var(--fk, 1)); }
   .sp-txt { gap: 14px; }
   .sp-txt .tag { font-size: 17px; }
@@ -195,6 +207,7 @@ svg.fill { fill: currentColor; stroke: none; }
 }
 @media (max-height: 520px) {                 /* phones landscape: the title fits above the fan, the login card in two columns */
   .fs { inset: 8px; border-radius: 22px; }
+  .ai-notice { right: calc(8px + 12px + env(safe-area-inset-right, 0px)); bottom: calc(8px + 10px + env(safe-area-inset-bottom, 0px)); }
   .splash { padding: 14px 24px calc(290px * var(--fk, 1)); }
   .sp-txt { gap: 10px; }
   .sp-txt .tag { font-size: 16px; }

@@ -46,11 +46,13 @@
         <p class="lnote">본 콘텐츠는 2027학년도 유치부 신규 등록생 전용 서비스입니다.<br>PC 및 태블릿 PC 환경에 최적화되어 있습니다.</p></div>
       </form>
     </section>
-    <section class="fs home" data-s="home"></section>`;
+    <section class="fs home" data-s="home"></section>
+    <p class="ai-notice">본 콘텐츠는 AI가 생성한 내용을 포함하고 있습니다.</p>`;   // AI notice: sign-in + home (user 2026-12-30)
 
   const $ = s => app.querySelector(s), $$ = s => [...app.querySelectorAll(s)];
   function show(s) {
     $$('.fs').forEach(el => el.classList.toggle('on', el.dataset.s === s));
+    app.dataset.s = s;                                  // (css: the AI notice shows on sign-in and home)
     if (s === 'home') WRHome.enter(get(AUTH, {}).id || 'Guest');
     if (s === 'login') setTimeout(() => { if (matchMedia('(pointer: fine)').matches) $('#lgId').focus(); }, 300);
   }
