@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/font.css?v=wr1229">
 <link rel="stylesheet" href="css/font-ko.css">
 <link rel="stylesheet" href="css/style.css?v=wr1229">
+<link rel="stylesheet" href="../ai-notice.css?v=1">
 <!-- the "turn your phone sideways" hint is for phones only: an iPad's narrow Split View / Slide Over pane looks like an
      upright phone to the CSS query, so a screen whose short side is over 500 px (every tablet) never shows it -->
 <style>.not-phone .rotate-hint { display: none !important; }</style>
@@ -16,6 +17,8 @@
 </head>
 <body>
 <div id="app" data-screen="title" data-turn="0">
+  <!-- AI 생성 콘텐츠 고지 (AI 표기 가이드 §4): 첫 화면 오른쪽 아래, ../ai-notice.css -->
+  <p class="ai-notice" role="note">이 콘텐츠는 AI에 의해 생성되었습니다.</p>
   <!-- playroom backdrop (the user's croco_phonics_bg2.png → assets/img/bg.webp, tools/import_art.py) + floating sparkles -->
   <div class="room" aria-hidden="true">
     <i class="mote" style="--x:31%;--y:13%;--c:#ff9fc4;--d:0s"></i><i class="mote" style="--x:63%;--y:11%;--c:#b3a2ff;--d:-1.2s"></i>
