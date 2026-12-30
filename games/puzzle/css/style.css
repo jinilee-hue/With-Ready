@@ -831,3 +831,10 @@ img { -webkit-user-drag: none; user-select: none; }
 .score-box .pic-stars i { width: calc(.74 * var(--hb)); height: calc(.74 * var(--hb)); }
 /* the result card of a With Ready day: two big stars, a matching pair (the lessons' middle star is the big one) */
 #app.ready .clear-stars i:nth-child(2) { width: calc(15 * var(--u)); height: calc(15 * var(--u)); rotate: 14deg; translate: 0 calc(2.2 * var(--u)); }
+/* the 4th big star: only the week-7 review days (4 pictures) — the lessons keep their three; the four stand in an arc */
+.clear-stars i:nth-child(4) { display: none; rotate: 14deg; translate: 0 calc(2.2 * var(--u)); animation-delay: .85s, 2.1s; }
+#app.ready .clear-stars.n4 i { width: calc(13 * var(--u)); height: calc(13 * var(--u)); }
+#app.ready .clear-stars.n4 i:nth-child(1) { rotate: -14deg; translate: 0 calc(2.4 * var(--u)); }
+#app.ready .clear-stars.n4 i:nth-child(2) { rotate: -5deg; translate: 0 0; }
+#app.ready .clear-stars.n4 i:nth-child(3) { rotate: 5deg; translate: 0 0; }
+#app.ready .clear-stars.n4 i:nth-child(4) { display: block; rotate: 14deg; translate: 0 calc(2.4 * var(--u)); }

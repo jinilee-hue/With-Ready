@@ -30,6 +30,7 @@ URL = __import__('os').environ.get('CROCO_URL', 'http://127.0.0.1:5211/index.htm
 F = 420                       # px: font size of a sprite (a front letter is 19u ≈ 204 CSS px at 1728×1117 → ~408 at DPR 2)
 SS = 3                        # supersampling of the shading
 PAD_X, PAD_T, PAD_B = 0.2, 0.2, 0.38          # em round the css box (glyph overhang, gloss, shadow); = css .ol b img
+PAD_XL = {'q': 0.32}          # a wider side pad for a glyph that overhangs its advance more (q, 12-30); css centres the sprite
 LIGHT = np.array([-0.4, -0.8, 0.75])          # from the top left, toward the viewer (x right, y down, z out)
 FATTEN = 0.016                # em: the strokes grow by this all round (rounded): the logo's letters are chubbier than Baloo 800
 BEVEL = 0.72                  # bevel width / stroke half width (the logo's rounded edge is wide: ~30-40 % of the stroke)
@@ -65,9 +66,9 @@ def glyphs(pg, letters):
           document.body.appendChild(b);
           const r = b.getBoundingClientRect();
           return [r.width, r.height];
-        }""", [ch, F, PAD_X * F, PAD_T * F])
+        }""", [ch, F, PAD_XL.get(ch, PAD_X) * F, PAD_T * F])
         w, h = box
-        cw, chh = w + 2 * PAD_X * F, h + (PAD_T + PAD_B) * F
+        cw, chh = w + 2 * PAD_XL.get(ch, PAD_X) * F, h + (PAD_T + PAD_B) * F
         png = pg.screenshot(clip={'x': 0, 'y': 0, 'width': cw, 'height': chh}, omit_background=True)
         a = np.asarray(Image.open(io.BytesIO(png)).convert('RGBA'))[..., 3].astype(np.float32) / 255
         out[ch] = (a, (w, h))

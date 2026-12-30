@@ -28,13 +28,17 @@
   /* With-Ready (js/ready.js — PIVOT's request sheet for the pre-school curriculum, 2026-12-29): a ?week=W&day=D listed
      there plays that day's 8 rounds — each [the answer = the trap word on the top card, 5 others] on the 6 front teeth
      of the lower jaw (the 4 back side teeth stay down, out of play), one trap, no levels; after a round's chomp the
-     next round, after the 8th the result. Any other week/day plays as before. Words: js/ready-words.js. */
-  const READY = (window.CROCO_READY || {})[`w${parseInt(Q.get('week'), 10)}d${parseInt(Q.get('day'), 10)}`] || null;
+     next round, after the 8th the result. Any other week/day plays as before. Words: js/ready-words.js.
+     ?week=W with no day (the app's 메뉴별 list) = that week's Day 5 row. A row's `again` (week 7, PIVOT's manuscript
+     12-30: "다시하기 … 처음과 다른 음가 8개") = the Play Again set: plays alternate rounds / again / rounds … (readyPlay). */
+  const R_KEY = `w${parseInt(Q.get('week'), 10)}d${Q.has('day') ? parseInt(Q.get('day'), 10) : 5}`;
+  const READY = ((window.CROCO_READY || {})[R_KEY] || null) && (window.CROCO_READY || {})[R_KEY].slice();   // (a copy: readyPlay swaps the set in)
+  const R_SETS = READY ? [READY.slice(), ...((window.CROCO_READY_AGAIN || {})[R_KEY] ? [window.CROCO_READY_AGAIN[R_KEY]] : [])] : [];
   const RW = window.CROCO_READY_WORDS || {};
   const WORK = [2, 3, 4, 5, 6, 7], UNUSED = [0, 1, 8, 9];   // left side, the 4 front, right side · the back side teeth
   const DOWN = READY ? UNUSED : [];                         // teeth kept pressed down (croc.resetTeeth)
   const LEVELS = READY ? [{ level: 1, lesson: 1, title: '', letter: '', sound: '', kind: 'ready',
-      words: [...new Set(READY.flat())].map(w => RW[w] || { w, card: null, hl: 0, hn: 1 }) }]
+      words: [...new Set(R_SETS.flat(2))].map(w => RW[w] || { w, card: null, hl: 0, hn: 1 }) }]
     : DATA.levels && DATA.levels.length ? DATA.levels
     : [{ level: 1, lesson: 1, title: 'Mm', letter: 'm', sound: 'm', kind: 'letter', words: DATA.words }];
   const ANY = {};
@@ -64,7 +68,7 @@
   const SVG_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
   // a rounded star for the With-Ready round row (#rounds)
 
-  const G = { order: null, playAns: {}, lastPlayAns: null, finished: 0, screen: 'title', token: 0, busy: true, target: null, nextTarget: null, winner: null, lastTarget: null, teeth: [], pressed: new Set(), turn: 0, starter: 0, got: [[], []], idle: null, said: new Set(), level: 0, bootHowto: null, wins: {},
+  const G = { order: null, playAns: {}, lastPlayAns: null, plays: 0, set: -1, setMem: [], finished: 0, screen: 'title', token: 0, busy: true, target: null, nextTarget: null, winner: null, lastTarget: null, teeth: [], pressed: new Set(), turn: 0, starter: 0, got: [[], []], idle: null, said: new Set(), level: 0, bootHowto: null, wins: {},
     jumpTold: false,          // the JUMP guide was shown in this round (once per round/level, on the first quiet turn)
     stat: null,               // this round's say turns: said / missed / jumped / skipped, cards lost on the trap, + its start time (progress record)
     praise: { n: [0, 0], run: [0, 0] },   // each player's words said right this round / run in a row: when praise is said (praiseOk)
@@ -156,7 +160,9 @@
   function fitCardWord(el) {
     el.style.setProperty('--wf', wordFit(el.dataset.word, el.classList.contains('tgt')).toFixed(4));
     // a word with no picture yet (With-Ready: elf, eggplant) fills the picture's place in big letters
-    if (el.classList.contains('nopic')) el.style.setProperty('--pwf', Math.min(0.3, 0.7 / (wordWidth(el.dataset.word) / 100)).toFixed(4));
+    // (the top card: a little smaller and lower, clear of the bite badge on its top-left corner — css .card.tgt.nopic)
+    if (el.classList.contains('nopic')) el.style.setProperty('--pwf', (el.classList.contains('tgt') ? Math.min(0.2, 0.6 / (wordWidth(el.dataset.word) / 100))
+      : Math.min(0.3, 0.7 / (wordWidth(el.dataset.word) / 100))).toFixed(4));
   }
   function makeCard(word, opts = {}) {
     const w = wordOf(word), [pa, pb, pc] = wordParts(word);
@@ -228,8 +234,8 @@
       return o;
     };
     // one colour per letter on every page (its baked sprite is one file): m a p s t n i c f d as before, b e g h
-    // (With-Ready) their own
-    const colOf = ch => COLS[('mapstnicfd'.indexOf(ch) + 1 || { b: 5, e: 3, g: 7, h: 6 }[ch] || 1) - 1];
+    // (With-Ready) their own, and weeks 3–7's letters (12-30) so that no two of a week's ring share a colour
+    const colOf = ch => COLS[('mapstnicfd'.indexOf(ch) + 1 || { b: 5, e: 3, g: 7, h: 6, j: 2, k: 5, l: 8, o: 9, q: 2, r: 6, u: 7, v: 8, w: 3, y: 6, z: 10 }[ch] || 1) - 1];
     ORBIT.L = RING.map((ch, i, all) => ({
       a0: Math.PI / 2 + (i / all.length) * Math.PI * 2,         // m in front first, the rest round the ring
       tilt: [-10, 8, -6, 11, -8, 6][i % 6], ph: i * 1.7, every: 6.5 + (i * 0.83) % 3.2, off: 1.6 + i * 1.1,
@@ -583,6 +589,16 @@
        and pulsing, the rest pale */
   const RD = () => READY[G.order ? G.order[G.round] : G.round];
   function readyPlay() {
+    // the set this play: the table's rounds, then (a row with `again`) the again set, alternating; each set keeps its own
+    // last order / answer teeth, so its next play avoids them
+    const si = (G.plays++) % R_SETS.length;
+    if (R_SETS.length > 1) {
+      if (G.set >= 0) G.setMem[G.set] = { order: G.order, playAns: G.playAns };
+      READY.splice(0, READY.length, ...R_SETS[si]);
+      const m = G.setMem[si] || { order: null, playAns: {} };
+      G.order = m.order; G.playAns = m.playAns; G.prevTeeth = null; G.prevAns = -1;
+    }
+    G.set = si;
     const n = READY.length, last = G.order;
     let order = [...Array(n).keys()];
     if (last) {
@@ -781,7 +797,7 @@
      'ok' | 'miss' (a try at it, not right) | 'other' (far from the word: not the child's) | null (can't judge: no card).
      QA: scripted listens (__test.heard) are judged by the script — true → 'ok', or the verdict itself ('miss', 'other',
      'cant' = can't judge) */
-  const PH = window.CROCO_PH || {};
+  const PH = Object.assign({}, window.CROCO_PH || {}, Object.fromEntries(Object.values(RW).filter(w => w.ph).map(w => [w.w, w.ph])));   // + With-Ready words (ready-words.js ph)
   const scripted = () => !!(window.__test && window.__test.heard != null);
   const apiOk = word => !!(window.PhonicsAPI && PhonicsAPI.usable() && PH[word]);
   const devOk = () => !!(window.STT && STT.state === 'ready');

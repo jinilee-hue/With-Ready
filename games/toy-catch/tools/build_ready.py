@@ -9,7 +9,9 @@ This tool builds the pictures and voices every row's words need.
 
 Pictures and voices come from Constella only:
   - picture / word voice: the FP.K lesson packs (공통자료/<tb>-lesson-pack/words/<w>.png|mp3), else
-    공통자료/constella-words/<w>.png|mp3
+    공통자료/constella-words/<w>.png|mp3, else the temporary stand-in in 공통자료/constella-words/_pending/ (a white
+    word card / a TTS take for the words Constella has no picture or recording of yet — igloo, insect, snake, tomato …;
+    the multimodal team delivers the real ones). Put the real file in constella-words/ and run this again.
   - letter sounds: the Constella sound recordings Phonics Island keeps (Phonics_island/fpr_assets/audio/음가), for every
     sound a day's words start with (the day's own and the wrong answers' "It starts with /f/")
   - "Catch a toy that starts with" (+ Korean): the unified tutor voice (phonics-kit tutor_takes, read back with whisper),
@@ -38,7 +40,10 @@ VOICE = ROOT / 'assets/voice'
 TABLE = json.loads((ROOT.parent / 'days.js').read_text(encoding='utf-8').split('window.WR_DAYS =', 1)[1].rsplit(';', 1)[0])
 DAYS = {'w' + k.replace('-', 'd'): r['rounds'] for k, r in TABLE.items() if r['game'] == 'toy-catch'}
 # a letter -> its Constella sound file (car starts with a hard c = /k/; egg, elephant with a short e)
-SOUND_FILE = {'g': 's-g', 'h': 's-h', 'e': 's-short e', 'b': 's-b', 'f': 's-f', 'c': 's-hard c'}
+# weeks 3-7 (manuscript 12-30): short vowels i o u, s = s-s1 (음가_목록.csv: the FPR book's own /s/ take)
+SOUND_FILE = {'g': 's-g', 'h': 's-h', 'e': 's-short e', 'b': 's-b', 'f': 's-f', 'c': 's-hard c', 'd': 's-d',
+              'i': 's-short i', 'j': 's-j', 'm': 's-m', 'n': 's-n', 'o': 's-short o', 'p': 's-p', 'q': 's-q', 'r': 's-r',
+              's': 's-s1', 't': 's-t', 'u': 's-short u', 'v': 's-v'}
 
 SR = 24000
 LEAD, TAIL = .10, .25
@@ -80,9 +85,9 @@ def source(w, ext):
         f = d / 'words' / f'{w}.{ext}'
         if f.exists():
             return f
-    f = CONSTELLA / f'{w}.{ext}'
-    if f.exists():
-        return f
+    for f in (CONSTELLA / f'{w}.{ext}', CONSTELLA / '_pending' / f'{w}.{ext}'):
+        if f.exists():
+            return f
     raise SystemExit(f'no Constella {ext} for {w}')
 
 
@@ -110,7 +115,8 @@ for w in words:
     dst = VOICE / f'rw_{w}.mp3'
     clips[f'w:{w}'] = [dst.name, *trim(src, dst)]
     pics[w] = picture(w)
-    made.append(f'{w} ({"pack" if "lesson-pack" in str(src) else "constella-words"})')
+    tag = lambda f: 'pack' if 'lesson-pack' in str(f) else 'PENDING' if '_pending' in str(f) else 'constella'
+    made.append(f'{w} ({tag(source(w, "png"))}/{tag(src)})')
 for L in letters:
     dst = VOICE / f'rs_{L}.mp3'
     clips[f's:{L}'] = [dst.name, *trim(SOUNDS / f'{SOUND_FILE[L]}.mp3', dst)]

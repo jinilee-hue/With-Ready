@@ -4,12 +4,19 @@
   - card picture: the FP.K lesson packs (phonics-kit lessonpack.picture), else 공통자료/constella-words/<w>.png (pictures
     downloaded from the Constella asset library, 2026-12-29), cut and fitted exactly like tools/rep_cards.py
     → assets/cards/<w>.webp. A card that is already there stays. No picture anywhere (elf, eggplant) → a word-only card.
-  - word voice: a clip already in js/voice.js stays; else the pack's recording, else constella-words/<w>.mp3, trimmed and
-    levelled like tools/build_voice.py → assets/voice/w_<w>.mp3. No recording anywhere (eggplant) → no voice.
-  - letter sounds for the words' first letters that the game lacks (b, e, g, h): Constella's letter sounds as Phonics
-    Island keeps them (Phonics_island/fpr_assets/audio/음가) → assets/voice/s_<l>.mp3.
-  - js/ready-words.js (each word: card or null, the coloured letter = the first one), js/voice.js + js/voice-data.js
+  - word voice: a clip already in js/voice.js stays; else the pack's recording, else constella-words/<w>.mp3, else
+    constella-words/_pending/<w>.mp3 (a temporary stand-in until Constella has one: panda, tomato = TTS, 2026-12-30),
+    trimmed and levelled like tools/build_voice.py → assets/voice/w_<w>.mp3. No recording anywhere → no voice.
+    (The _pending word-card PNGs are NOT used here: a word with no picture keeps Croco's word-only card.)
+  - letter sounds for the words' first letters that the game lacks: Constella's letter sounds as Phonics Island keeps
+    them (Phonics_island/fpr_assets/audio/음가, 음가_목록.csv) → assets/voice/s_<l>.mp3.
+  - expected phonemes for the server judge (the company phonics-api's own G2P, phonics-kit papi.g2p, cached; key
+    ~/.config/phonics-api/key, never printed) for the words js/phonemes.js lacks → ready-words.js `ph`.
+  - js/ready-words.js (each word: card or null, the coloured letter = the first one, ph), js/voice.js + js/voice-data.js
     (the new clips added; the others untouched), then tools/card_boxes.py.
+  The rounds include each row's `again` (the Play Again set, week 7).
+  When a real picture / recording comes for a word (constella-words/<w>.png|mp3): delete assets/cards/<w>.webp or the
+  w:<w> clip's entry in js/voice.js first, then run this again (a card or clip that is already there stays).
 
 usage: uv run --with pillow --with numpy --with scipy python tools/build_ready.py
 """
@@ -23,15 +30,19 @@ PH = pathlib.Path.home() / 'Documents/Jini/2026/Phonics'
 PACKS = PH / '공통자료'
 CONSTELLA = PACKS / 'constella-words'
 SOUNDS = PH / 'Phonics_island/fpr_assets/audio/음가'
+PENDING = CONSTELLA / '_pending'
 SOUND_FILE = {'a': 's-short a.mp3', 'b': 's-b.mp3', 'c': 's-hard c.mp3', 'd': 's-d.mp3', 'e': 's-short e.mp3', 'f': 's-f.mp3',
-              'g': 's-g.mp3', 'h': 's-h.mp3'}
+              'g': 's-g.mp3', 'h': 's-h.mp3', 'i': 's-short i.mp3', 'j': 's-j.mp3', 'k': 's-k.mp3', 'l': 's-l.mp3',
+              'm': 's-m.mp3', 'n': 's-n.mp3', 'o': 's-short o.mp3', 'p': 's-p.mp3', 'q': 's-q.mp3', 'r': 's-r.mp3',
+              's': 's-s1.mp3', 't': 's-t.mp3', 'u': 's-short u.mp3', 'v': 's-v.mp3', 'w': 's-w.mp3', 'y': 's-y.mp3',
+              'z': 's-z.mp3'}
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from rep_cards import cut_white, fit_card  # noqa: E402
 import lessonpack  # noqa: E402  (rep_cards put phonics-kit/tools on the path)
 
 # ── the rounds: the croco rows of ../days.js ──
 TABLE = json.loads((ROOT.parent / 'days.js').read_text(encoding='utf-8').split('window.WR_DAYS =', 1)[1].rsplit(';', 1)[0])
-READY = {'w' + k.replace('-', 'd'): r['rounds'] for k, r in TABLE.items() if r['game'] == 'croco'}
+READY = {'w' + k.replace('-', 'd'): r['rounds'] + r.get('again', []) for k, r in TABLE.items() if r['game'] == 'croco'}
 WORDS = list(dict.fromkeys(w for rounds in READY.values() for r in rounds for w in r))
 print(len(READY), 'days ·', len(WORDS), 'words')
 
@@ -109,7 +120,7 @@ added, no_voice = [], []
 for w in WORDS:
     if f'w:{w}' in clips:
         continue
-    raw = pack_audio(w) or (CONSTELLA / f'{w}.mp3' if (CONSTELLA / f'{w}.mp3').exists() else None)
+    raw = pack_audio(w) or next((f for f in (CONSTELLA / f'{w}.mp3', PENDING / f'{w}.mp3') if f.exists()), None)
     if not raw:
         no_voice.append(w)
         continue
@@ -133,9 +144,23 @@ if added:
         data[k] = base64.b64encode((ROOT / 'assets/voice' / clips[k][0]).read_bytes()).decode()
     DJ.write_text(dtxt.split('=', 1)[0] + '= ' + json.dumps(data) + ';\n', encoding='utf-8')
 
+# ── expected phonemes (server judge) for the words js/phonemes.js lacks ──
+PHJ = json.loads((ROOT / 'js/phonemes.js').read_text(encoding='utf-8').split('=', 1)[1].rstrip().rstrip(';'))
+sys.path.insert(0, str(PH / 'phonics-kit/tools'))
+import papi  # noqa: E402
+ph = {}
+for w in WORDS:
+    if w in PHJ:
+        continue
+    try:
+        ph.update(papi.g2p([w], log=lambda *a: None))
+    except Exception as e:  # (a word the server's G2P can't read: the on-device check only)
+        print('no phonemes:', w, str(e)[:80])
+print('phonemes:', ', '.join(f'{w} {" ".join(p)}' for w, p in ph.items()) or '-')
+
 # ── the words for the game ──
-out = {w: {'w': w, 'card': cards[w], 'hl': 0, 'hn': 1} for w in WORDS}
+out = {w: {'w': w, 'card': cards[w], 'hl': 0, 'hn': 1, **({'ph': ph[w]} if w in ph else {})} for w in WORDS}
 (ROOT / 'js/ready-words.js').write_text('/* generated by tools/build_ready.py — the With-Ready words (js/ready.js): card picture or null '
-                                       '(a word-only card), the coloured letter = the first one */\nwindow.CROCO_READY_WORDS = '
+                                       '(a word-only card), the coloured letter = the first one, ph = expected phonemes js/phonemes.js lacks */\nwindow.CROCO_READY_WORDS = '
                                        + json.dumps(out, separators=(',', ':')) + ';\n', encoding='utf-8')
 subprocess.run([sys.executable, str(ROOT / 'tools/card_boxes.py')], check=True)

@@ -48,9 +48,9 @@ const PLAY = [                                        // each week's games in da
   ['Phonics Puzzle', 'Croco Phonics'],                // W1  Puzzle C D · Croco A–D
   ['Phonics Puzzle', 'Toy Catch', 'Croco Phonics'],   // W2  Puzzle E F · Toy Catch G H · Croco E–H (xlsx 12-29: Day 5 = Croco, not Eye Catch)
   ['Toy Catch', 'Croco Phonics'],                     // W3  Toy Catch I J · Croco I–L
-  ['Phonics Puzzle', 'Eye Catch'],                    // W4  Puzzle O P · Eye Catch M–P
+  ['Phonics Puzzle', 'Croco Phonics'],                // W4  Puzzle O P · Croco M–P (manuscript 12-30: Day 5 = Croco)
   ['Phonics Puzzle', 'Toy Catch', 'Croco Phonics'],   // W5  Puzzle Q R · Toy Catch S T · Croco Q–T
-  ['Toy Catch', 'Eye Catch'],                         // W6  Toy Catch U V · Eye Catch U–X
+  ['Toy Catch', 'Croco Phonics'],                     // W6  Toy Catch U V · Croco U–X (manuscript 12-30)
   ['Phonics Puzzle', 'Croco Phonics'],                // W7  Puzzle A–M, N–Z · Croco A–Z
 ];
 const game = (name, w) => item('game', C.games.find(g => g.label === name), name, 'POLY Game',
@@ -96,9 +96,9 @@ const DAY_GAMES = [            // slide 11: [Day 1–2, Day 3–4, Day 5]; null 
   [null, 'Phonics Puzzle', 'Croco Phonics'],
   ['Phonics Puzzle', 'Toy Catch', 'Croco Phonics'],   // W2 Day 5 = Croco (user 2026-12-29, PIVOT's request sheet)
   ['Toy Catch', null, 'Croco Phonics'],
-  [null, 'Phonics Puzzle', 'Eye Catch'],
+  [null, 'Phonics Puzzle', 'Croco Phonics'],          // W4/W6 Day 5 = Croco (PIVOT's manuscript 12-30)
   ['Phonics Puzzle', 'Toy Catch', 'Croco Phonics'],
-  ['Toy Catch', null, 'Eye Catch'],
+  ['Toy Catch', null, 'Croco Phonics'],
   [null, 'Phonics Puzzle', 'Croco Phonics'],
 ];
 const planWeek = (w, L) => {   // w 1-7, L = the week's letters ['Aa', …]

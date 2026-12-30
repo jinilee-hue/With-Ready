@@ -37,8 +37,13 @@
   const RD = window.PP_READY || { days: {}, words: [] };
   RD.words.forEach(w => { if (!ALLW.has(w.w)) ALLW.set(w.w, w); });
   const DAYROW = RD.days[`${+Q.get('week')}-${+Q.get('day')}`];
-  const READY = DAYROW ? { n: 0, letters: DAYROW.letters, sound: DAYROW.sound, kind: 'consonant',
-    words: DAYROW.words.map(w => ALLW.get(w)).filter(Boolean) } : null;
+  // (PIVOT's manuscript 2026-12-30: the week-7 review days play 4 pictures, each with its own sound — sounds {word: sound};
+  // again = Play Again's words, pick = how many of them a play draws at random; plays alternate the words and the again words)
+  const READY = DAYROW ? { n: 0, letters: DAYROW.letters, sound: DAYROW.sound || (DAYROW.sounds || {})[DAYROW.words[0]], kind: 'consonant',
+    words: DAYROW.words.map(w => ALLW.get(w)).filter(Boolean),
+    again: (DAYROW.again || []).map(w => ALLW.get(w)).filter(Boolean), pick: DAYROW.pick } : null;
+  /** the sound chanted before a word: the row's own for that word (a review day), else the day's / the lesson's */
+  const soundOf = w => (READY && DAYROW.sounds && DAYROW.sounds[w]) || LES.sound;
   if (READY) app.classList.add('ready');
   let LES = READY || LESSONS[0], WORDS = LES.words;
   /** a word with the lesson's letter in pink: a consonant lesson's first letter, a short-vowel lesson's vowel (c<b>a</b>t) */
@@ -359,7 +364,8 @@
   /** play lesson n: its words (and its sound clips ready) */
   function useLesson(n) {
     LES = READY || lessonOf(n); WORDS = LES.words; G.lesson = LES.n;
-    if (S.preload) S.preload(['s:' + LES.sound, ...WORDS.map(w => 'w:' + w.w)]);
+    const all = READY ? [...WORDS, ...READY.again] : WORDS;
+    if (S.preload) S.preload([...new Set(all.map(w => 's:' + soundOf(w.w))), ...all.map(w => 'w:' + w.w)]);
   }
   /** the next game's lesson + level from its stars a picture: 2+ = up (past the last level: the next lesson at level 1;
    *  Lesson 10's last level repeats), under 1.5 twice in a row = one level down (never below level 1, never an earlier
@@ -384,10 +390,22 @@
   function nextSet() {
     // the day's pictures: the first game in the workbook's order; Again deals them in another order than the last game
     // (2차 피드백 2026-12-30: "다시 했을 때 문제 순서 랜덤하게" — with two pictures that is the other order)
+    // A row with again words (week 7): the plays alternate the day's words and the again words (manuscript: "다시하기일 때,
+    // 다음의 단어로 적용"); pick = a random pick of them each time, not the same pick as the last again play when it can
     if (READY) {
-      const last = G.order && G.order.length ? G.order.map(w => w.w).join() : null;
+      const p = G.readyPlay = (G.readyPlay || 0) + 1, key = s => s.map(w => w.w).join();
+      if (READY.again.length && p % 2 === 0) {
+        const n = Math.min(READY.pick || READY.again.length, READY.again.length), whole = n === READY.again.length;
+        const same = s => G.lastAgain && (whole ? key(s) === G.lastAgain : key(s.slice().sort((a, b) => a.w < b.w ? -1 : 1)) === G.lastAgainSet);
+        let set = shuffle(READY.again).slice(0, n);
+        for (let k = 0; k < 30 && same(set); k++) set = shuffle(READY.again).slice(0, n);
+        G.lastAgain = key(set); G.lastAgainSet = key(set.slice().sort((a, b) => a.w < b.w ? -1 : 1));
+        return set;
+      }
+      const last = G.lastWords || null;
       let set = READY.words.slice();
-      if (last) for (let n = 0; n < 20 && set.map(w => w.w).join() === last; n++) set = shuffle(READY.words);
+      if (last) for (let n = 0; n < 20 && key(set) === last; n++) set = shuffle(READY.words);
+      G.lastWords = key(set);
       return set;
     }
     const byW = new Map(WORDS.map(w => [w.w, w]));
@@ -431,6 +449,7 @@
   /** START: the saved level, the star total from 0, the explanation on this first game */
   function newGame() {
     useLesson(savedLesson()); G.level = savedLevel(); G.stars = 0; G.taught = false;
+    G.readyPlay = 0;                                  // With Ready: START plays the day's words first (Again alternates)
     setRib(E.score, 0);
     dealGame();
   }
@@ -1034,7 +1053,7 @@
     S.stopVoice();
     // the letter hops on each /m/ (the lesson's sound), the word on the word
     hop(m); setTimeout(() => hop(m), 520); setTimeout(() => hop(word), 1050);
-    await S.chant(w, LES.sound);
+    await S.chant(w, soundOf(w));
   }
   function pointAt(el) {
     const sr = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
@@ -1113,6 +1132,7 @@
     candyText(E.clearTitle, all ? 'ALL CLEAR!' : 'GOOD TRY!');
     const tilt = [-3, 2, -2, 3];
     E.clearPics.innerHTML = played.map((w, i) => `<figure><img src="${w.img}" alt="${w.w}" style="--d:${(0.35 + i * 0.08).toFixed(2)}s;--r:${tilt[i % 4]}deg"></figure>`).join('');
+    $('.clear-stars').classList.toggle('n4', G.order.length === 4);   // the week-7 review days: four stars in an arc
     document.querySelectorAll('.clear-stars i').forEach((st, i) => {
       st.style.display = i < G.order.length ? '' : 'none';
       st.classList.toggle('off', i >= got);
@@ -1122,7 +1142,7 @@
     E.go.querySelector('svg').innerHTML = '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.8 4.2v4.6h-4.6"/>';
     restartAnim(E.clear, 'show');
     S.sfx('fanfare'); FX.confetti(160);
-    [.25, .45, .65].forEach((d, i) => setTimeout(() => {
+    [.25, .45, .65, .85].forEach((d, i) => setTimeout(() => {
       const st = document.querySelectorAll('.clear-stars i')[i]; if (!st || st.classList.contains('off') || st.style.display === 'none' || !E.clear.classList.contains('show')) return;
       const r = st.getBoundingClientRect(); FX.sparkles(r.left + r.width / 2, r.top + r.height / 2, 12, 120, u() / 9); S.sfx('sparkle');
     }, (d + .3) * 1000));

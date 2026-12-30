@@ -87,6 +87,11 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
 .card.nopic .pw { font: 700 calc(var(--cw) * var(--pwf, .3))/1 var(--font); color: #000; letter-spacing: .01em; white-space: nowrap; }
 .card.nopic .pw b { color: #f27a1f; font-weight: 800; }
 .card.nopic .word { visibility: hidden; }
+/* … on the top card (With-Ready weeks 3–7: igloo, tomato … are answers, 12-30) the word alone in the card's middle, below
+   the bite badge's chin (it sat high in the picture's place and the badge hid its first letter) */
+.card.tgt.nopic { grid-template-rows: minmax(0, 1fr); }
+.card.tgt.nopic .word { display: none; }
+.card.tgt.nopic .pic { padding-top: calc(var(--cw) * .12); }
 /* listen again = ONE round speaker button (user: "카드에 다시듣기 버튼 m 빼고 그냥 스피커 버튼만 원버튼으로 넣어줘"; it was a
    pill with an M circle + the speaker): the pill's orange, spot and height (2em = .24cw, on the target card .17cw), no
    light band; the word's orange letter still shows the sound */

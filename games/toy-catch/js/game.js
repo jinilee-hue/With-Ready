@@ -938,20 +938,36 @@
      front-left / front-right / back as listed); every later game — PLAY AGAIN, or home and START — takes another question
      order than the last game and puts each question's right toy on another seat than last time, the other two on the
      seats left, at random. G.rdOrder[round] = question; G.rdSeat[question][toy] = seat (0 front-left, 1 front-right, 2 back). */
+  /* the right toy's seat (manuscript 2026-12-30, every Toy Catch day: "정답이 앞줄, 뒷줄, 왼쪽, 오른쪽 자리에 골고루 나오고,
+     같은 자리에 연달아 나오지 않게"): never the seat the round before had — also across games (the last round of a game →
+     the first of the next) — and, of the seats still free, the one used least so far this visit (ties at random); a
+     question's right toy also leaves its own seat of the last game when another seat is still free. G.rdLast = the seat of
+     the last round's right toy, G.rdUse[seat] = how often a right toy sat there. */
   function rdShuffle() {
     const n = RD.length, perm = (k) => { const a = [...Array(k).keys()]; for (let i = k - 1; i > 0; i--) { const j = Math.floor(G.rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    if (!G.rdOrder) { G.rdOrder = [...Array(n).keys()]; G.rdSeat = RD.map(() => [0, 1, 2]); return; }
+    const right = qi => Math.max(0, G.rounds[qi].robots.findIndex(p => p.word === RD[qi].answer));
+    const used = (order, seat) => { G.rdUse = G.rdUse || [0, 0, 0]; order.forEach(q => G.rdUse[seat[q][right(q)]]++); G.rdLast = seat[order[n - 1]][right(order[n - 1])]; };
+    if (!G.rdOrder) { G.rdOrder = [...Array(n).keys()]; G.rdSeat = RD.map(() => [0, 1, 2]); used(G.rdOrder, G.rdSeat); return; }
     const was = G.rdOrder.join();
     let order = perm(n);
     for (let k = 0; k < 20 && n > 1 && order.join() === was; k++) order = perm(n);
+    const seatOf = [], prevSeat = G.rdSeat;
+    let last = G.rdLast;
+    for (const q of order) {
+      let free = [0, 1, 2].filter(x => x !== last);
+      const own = free.filter(x => x !== prevSeat[q][right(q)]);
+      if (own.length) free = own;
+      const least = Math.min(...free.map(x => G.rdUse[x]));
+      const pick = free.filter(x => G.rdUse[x] === least);
+      seatOf[q] = last = pick[Math.floor(G.rand() * pick.length)];
+    }
     G.rdOrder = order;
     G.rdSeat = G.rounds.map((q, qi) => {
-      const right = q.robots.findIndex(p => p.sound === q.sound), prev = G.rdSeat[qi][right];
-      const seat = [0, 1, 2].filter(x => x !== prev)[Math.floor(G.rand() * 2)];
-      const rest = perm(3).filter(x => x !== seat), out = [];
-      q.robots.forEach((p, i) => { out[i] = i === right ? seat : rest.shift(); });
+      const ri = right(qi), rest = perm(3).filter(x => x !== seatOf[qi]), out = [];
+      q.robots.forEach((p, i) => { out[i] = i === ri ? seatOf[qi] : rest.shift(); });
       return out;
     });
+    used(order, G.rdSeat);
   }
   function placeRound(r, pop) {
     for (const p of Object.values(G.all)) { if (p.root.parent) p.root.parent.remove(p.root); p.hold(false); p.st.cheer = 0; p.excite(0); }

@@ -8,7 +8,7 @@ window.PP_READY = {
     "eh",
     "g"
    ],
-   "img": "assets/pics/egg.webp"
+   "img": "assets/pics/egg.webp?v=3d0af0e4"
   },
   {
    "w": "elephant",
@@ -22,7 +22,7 @@ window.PP_READY = {
     "n",
     "t"
    ],
-   "img": "assets/pics/elephant.webp"
+   "img": "assets/pics/elephant.webp?v=4b5ef9b6"
   },
   {
    "w": "frog",
@@ -33,33 +33,469 @@ window.PP_READY = {
     "aa",
     "g"
    ],
-   "img": "assets/pics/frog.webp"
+   "img": "assets/pics/frog.webp?v=d4202a6a"
+  },
+  {
+   "w": "octopus",
+   "ko": "문어",
+   "ph": [
+    "aa",
+    "k",
+    "t",
+    "ah",
+    "p",
+    "ah",
+    "s"
+   ],
+   "img": "assets/pics/octopus.webp?v=8ff26e4f"
+  },
+  {
+   "w": "ostrich",
+   "ko": "타조",
+   "ph": [
+    "aa",
+    "s",
+    "t",
+    "r",
+    "ih",
+    "ch"
+   ],
+   "img": "assets/pics/ostrich.webp?v=47081076"
+  },
+  {
+   "w": "pig",
+   "ko": "돼지",
+   "ph": [
+    "p",
+    "ih",
+    "g"
+   ],
+   "img": "assets/pics/pig.webp?v=c1389df6"
+  },
+  {
+   "w": "panda",
+   "ko": "판다",
+   "ph": [
+    "p",
+    "ae",
+    "n",
+    "d",
+    "ah"
+   ],
+   "img": "assets/pics/panda.webp?v=3c40fadc"
+  },
+  {
+   "w": "queen",
+   "ko": "여왕",
+   "ph": [
+    "k",
+    "w",
+    "iy",
+    "n"
+   ],
+   "img": "assets/pics/queen.webp?v=d40b22cd"
+  },
+  {
+   "w": "quilt",
+   "ko": "누비이불",
+   "ph": [
+    "k",
+    "w",
+    "ih",
+    "l",
+    "t"
+   ],
+   "img": "assets/pics/quilt.webp?v=9d4a25dc"
+  },
+  {
+   "w": "rabbit",
+   "ko": "토끼",
+   "ph": [
+    "r",
+    "ae",
+    "b",
+    "ih",
+    "t"
+   ],
+   "img": "assets/pics/rabbit.webp?v=eac2fa42"
+  },
+  {
+   "w": "robot",
+   "ko": "로봇",
+   "ph": [
+    "r",
+    "ow",
+    "b",
+    "aa",
+    "t"
+   ],
+   "img": "assets/pics/robot.webp?v=3a30a73e"
+  },
+  {
+   "w": "goat",
+   "ko": "염소",
+   "ph": [
+    "g",
+    "ow",
+    "t"
+   ],
+   "img": "assets/pics/goat.webp?v=64d15f05"
+  },
+  {
+   "w": "igloo",
+   "ko": "이글루",
+   "ph": [
+    "ih",
+    "g",
+    "l",
+    "uw"
+   ],
+   "img": "assets/pics/igloo.webp?v=c41a8ed7"
+  },
+  {
+   "w": "bear",
+   "ko": "곰",
+   "ph": [
+    "b",
+    "eh",
+    "r"
+   ],
+   "img": "assets/pics/bear.webp?v=bce6b8ef"
+  },
+  {
+   "w": "king",
+   "ko": "왕",
+   "ph": [
+    "k",
+    "ih",
+    "ng"
+   ],
+   "img": "assets/pics/king.webp?v=d301ff7c"
+  },
+  {
+   "w": "lion",
+   "ko": "사자",
+   "ph": [
+    "l",
+    "ay",
+    "ah",
+    "n"
+   ],
+   "img": "assets/pics/lion.webp?v=ae646b42"
+  },
+  {
+   "w": "snake",
+   "ko": "뱀",
+   "ph": [
+    "s",
+    "n",
+    "ey",
+    "k"
+   ],
+   "img": "assets/pics/snake.webp?v=6502fb58"
+  },
+  {
+   "w": "fox",
+   "ko": "여우",
+   "ph": [
+    "f",
+    "aa",
+    "k",
+    "s"
+   ],
+   "img": "assets/pics/fox.webp?v=fb0598a7"
+  },
+  {
+   "w": "tomato",
+   "ko": "토마토",
+   "ph": [
+    "t",
+    "ah",
+    "m",
+    "ey",
+    "t",
+    "ow"
+   ],
+   "img": "assets/pics/tomato.webp?v=8aa565a2"
+  },
+  {
+   "w": "umbrella",
+   "ko": "우산",
+   "ph": [
+    "ah",
+    "m",
+    "b",
+    "r",
+    "eh",
+    "l",
+    "ah"
+   ],
+   "img": "assets/pics/umbrella.webp?v=2561b3e4"
+  },
+  {
+   "w": "wolf",
+   "ko": "늑대",
+   "ph": [
+    "w",
+    "uh",
+    "l",
+    "f"
+   ],
+   "img": "assets/pics/wolf.webp?v=ff8a886f"
+  },
+  {
+   "w": "zebra",
+   "ko": "얼룩말",
+   "ph": [
+    "z",
+    "iy",
+    "b",
+    "r",
+    "ah"
+   ],
+   "img": "assets/pics/zebra.webp?v=2c829acb"
+  },
+  {
+   "w": "yogurt",
+   "ko": "요거트",
+   "ph": [
+    "y",
+    "ow",
+    "g",
+    "er",
+    "t"
+   ],
+   "img": "assets/pics/yogurt.webp?v=97aedfe0"
   }
  ],
  "clips": {
   "w:egg": [
-   "w_egg.mp3",
+   "w_egg.mp3?v=27306677",
    0.31,
    0.464,
    0.8
   ],
   "w:elephant": [
-   "w_elephant.mp3",
+   "w_elephant.mp3?v=8444f927",
    0.43,
    0.51,
    1.11
   ],
   "w:frog": [
-   "w_frog.mp3",
+   "w_frog.mp3?v=8f45e085",
    0.43,
    0.384,
    1.04
+  ],
+  "w:octopus": [
+   "w_octopus.mp3?v=b8bbc48d",
+   0.42,
+   0.519,
+   1.21
+  ],
+  "w:ostrich": [
+   "w_ostrich.mp3?v=d8bcf91e",
+   0.42,
+   0.575,
+   1.29
+  ],
+  "w:pig": [
+   "w_pig.mp3?v=11a83225",
+   0.42,
+   0.594,
+   0.83
+  ],
+  "w:panda": [
+   "w_panda.mp3?v=eccaf1e8",
+   0.0,
+   1.101,
+   0.87
+  ],
+  "w:queen": [
+   "w_queen.mp3?v=c666af0f",
+   0.49,
+   0.446,
+   1.01
+  ],
+  "w:quilt": [
+   "w_quilt.mp3?v=337ca6ea",
+   0.42,
+   0.447,
+   1.01
+  ],
+  "w:rabbit": [
+   "w_rabbit.mp3?v=e3d42e58",
+   0.43,
+   0.559,
+   1.16
+  ],
+  "w:robot": [
+   "w_robot.mp3?v=081c49e6",
+   0.43,
+   0.555,
+   1.12
+  ],
+  "w:goat": [
+   "w_goat.mp3?v=1289c74a",
+   0.41,
+   0.443,
+   0.91
+  ],
+  "w:igloo": [
+   "w_igloo.mp3?v=2f4f2e00",
+   0.43,
+   0.613,
+   1.01
+  ],
+  "w:bear": [
+   "w_bear.mp3?v=2b6d6f01",
+   0.42,
+   0.672,
+   0.89
+  ],
+  "w:king": [
+   "w_king.mp3?v=866c0ccd",
+   0.43,
+   0.577,
+   0.94
+  ],
+  "w:lion": [
+   "w_lion.mp3?v=9a7d21a0",
+   0.43,
+   0.532,
+   1.06
+  ],
+  "w:snake": [
+   "w_snake.mp3?v=8ddb5b9e",
+   0.43,
+   0.385,
+   1.07
+  ],
+  "w:fox": [
+   "w_fox.mp3?v=6974e6f2",
+   0.44,
+   0.465,
+   1.15
+  ],
+  "w:tomato": [
+   "w_tomato.mp3?v=5282b610",
+   0.0,
+   0.821,
+   0.92
+  ],
+  "w:umbrella": [
+   "w_umbrella.mp3?v=8edf7bea",
+   0.42,
+   0.536,
+   1.07
+  ],
+  "w:wolf": [
+   "w_wolf.mp3?v=cd197626",
+   0.42,
+   0.547,
+   0.98
+  ],
+  "w:zebra": [
+   "w_zebra.mp3?v=52857108",
+   0.42,
+   0.682,
+   1.05
+  ],
+  "w:yogurt": [
+   "w_yogurt.mp3?v=5d17b39a",
+   0.42,
+   0.455,
+   1.21
+  ],
+  "s:b": [
+   "s_b.mp3",
+   0.43,
+   0.521,
+   0.72
   ],
   "s:e": [
    "s_e.mp3",
    0.43,
    0.295,
    0.59
+  ],
+  "s:g": [
+   "s_g.mp3",
+   0.43,
+   0.513,
+   0.62
+  ],
+  "s:h": [
+   "s_h.mp3",
+   0.43,
+   0.82,
+   0.75
+  ],
+  "s:j": [
+   "s_j.mp3",
+   0.42,
+   0.856,
+   0.7
+  ],
+  "s:k": [
+   "s_k.mp3",
+   0.43,
+   0.583,
+   0.5
+  ],
+  "s:l": [
+   "s_l.mp3",
+   0.42,
+   0.462,
+   0.92
+  ],
+  "s:o": [
+   "s_o.mp3",
+   0.46,
+   0.597,
+   0.77
+  ],
+  "s:q": [
+   "s_q.mp3",
+   0.42,
+   0.433,
+   0.66
+  ],
+  "s:r": [
+   "s_r.mp3",
+   0.42,
+   0.615,
+   1.06
+  ],
+  "s:u": [
+   "s_u.mp3",
+   0.43,
+   0.453,
+   0.6
+  ],
+  "s:v": [
+   "s_v.mp3",
+   0.42,
+   0.848,
+   1.2
+  ],
+  "s:w": [
+   "s_w.mp3",
+   0.44,
+   0.581,
+   0.64
+  ],
+  "s:y": [
+   "s_y.mp3",
+   0.43,
+   0.666,
+   0.65
+  ],
+  "s:z": [
+   "s_z.mp3",
+   0.43,
+   0.946,
+   1.24
   ]
  }
 };

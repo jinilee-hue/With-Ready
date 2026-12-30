@@ -584,7 +584,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Toy Catch",
      "sub": "POLY Game",
-     "url": "games/toy-catch/?week=3&day=1",
+     "url": "games/play.html?week=3&day=1",
      "thumb": "996aded9a9d1.webp"
     },
     {
@@ -611,7 +611,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Toy Catch",
      "sub": "POLY Game",
-     "url": "games/toy-catch/?week=3&day=2",
+     "url": "games/play.html?week=3&day=2",
      "thumb": "996aded9a9d1.webp"
     },
     {
@@ -682,7 +682,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Croco Phonics",
      "sub": "POLY Game",
-     "url": "games/croco/?week=3&day=5&lesson=3",
+     "url": "games/play.html?week=3&day=5",
      "thumb": "6f92ab943476.webp"
     },
     {
@@ -784,10 +784,10 @@ window.WR_DATA = {
     },
     {
      "cat": "game",
-     "name": "Eye Catch",
+     "name": "Croco Phonics",
      "sub": "POLY Game",
-     "url": "games/eye-catch/?week=4&lesson=4",
-     "thumb": "555f48dac0a0.webp"
+     "url": "games/croco/?week=4&lesson=4",
+     "thumb": "6f92ab943476.webp"
     }
    ],
    "plan": [
@@ -858,7 +858,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Phonics Puzzle",
      "sub": "POLY Game",
-     "url": "games/puzzle/?week=4&day=3&lesson=4",
+     "url": "games/play.html?week=4&day=3",
      "thumb": "48c8c971cc0b.webp"
     },
     {
@@ -884,7 +884,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Phonics Puzzle",
      "sub": "POLY Game",
-     "url": "games/puzzle/?week=4&day=4&lesson=4",
+     "url": "games/play.html?week=4&day=4",
      "thumb": "48c8c971cc0b.webp"
     },
     {
@@ -901,10 +901,10 @@ window.WR_DATA = {
     },
     {
      "cat": "game",
-     "name": "Eye Catch",
+     "name": "Croco Phonics",
      "sub": "POLY Game",
-     "url": "games/eye-catch/?week=4&day=5&lesson=4",
-     "thumb": "555f48dac0a0.webp"
+     "url": "games/play.html?week=4&day=5",
+     "thumb": "6f92ab943476.webp"
     },
     {
      "cat": "review",
@@ -1030,7 +1030,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Phonics Puzzle",
      "sub": "POLY Game",
-     "url": "games/puzzle/?week=5&day=1&lesson=5",
+     "url": "games/play.html?week=5&day=1",
      "thumb": "48c8c971cc0b.webp"
     },
     {
@@ -1057,7 +1057,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Phonics Puzzle",
      "sub": "POLY Game",
-     "url": "games/puzzle/?week=5&day=2&lesson=5",
+     "url": "games/play.html?week=5&day=2",
      "thumb": "48c8c971cc0b.webp"
     },
     {
@@ -1084,7 +1084,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Toy Catch",
      "sub": "POLY Game",
-     "url": "games/toy-catch/?week=5&day=3",
+     "url": "games/play.html?week=5&day=3",
      "thumb": "996aded9a9d1.webp"
     },
     {
@@ -1111,7 +1111,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Toy Catch",
      "sub": "POLY Game",
-     "url": "games/toy-catch/?week=5&day=4",
+     "url": "games/play.html?week=5&day=4",
      "thumb": "996aded9a9d1.webp"
     },
     {
@@ -1130,7 +1130,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Croco Phonics",
      "sub": "POLY Game",
-     "url": "games/croco/?week=5&day=5&lesson=5",
+     "url": "games/play.html?week=5&day=5",
      "thumb": "6f92ab943476.webp"
     },
     {
@@ -1225,10 +1225,10 @@ window.WR_DATA = {
     },
     {
      "cat": "game",
-     "name": "Eye Catch",
+     "name": "Croco Phonics",
      "sub": "POLY Game",
-     "url": "games/eye-catch/?week=6&lesson=6",
-     "thumb": "555f48dac0a0.webp"
+     "url": "games/croco/?week=6&lesson=6",
+     "thumb": "6f92ab943476.webp"
     }
    ],
    "plan": [
@@ -1249,7 +1249,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Toy Catch",
      "sub": "POLY Game",
-     "url": "games/toy-catch/?week=6&day=1",
+     "url": "games/play.html?week=6&day=1",
      "thumb": "996aded9a9d1.webp"
     },
     {
@@ -1275,7 +1275,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Toy Catch",
      "sub": "POLY Game",
-     "url": "games/toy-catch/?week=6&day=2",
+     "url": "games/play.html?week=6&day=2",
      "thumb": "996aded9a9d1.webp"
     },
     {
@@ -1342,10 +1342,10 @@ window.WR_DATA = {
     },
     {
      "cat": "game",
-     "name": "Eye Catch",
+     "name": "Croco Phonics",
      "sub": "POLY Game",
-     "url": "games/eye-catch/?week=6&day=5&lesson=6",
-     "thumb": "555f48dac0a0.webp"
+     "url": "games/play.html?week=6&day=5",
+     "thumb": "6f92ab943476.webp"
     },
     {
      "cat": "review",
@@ -1492,7 +1492,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Phonics Puzzle",
      "sub": "POLY Game",
-     "url": "games/puzzle/?week=7&day=3&lesson=7",
+     "url": "games/play.html?week=7&day=3",
      "thumb": "48c8c971cc0b.webp"
     },
     {
@@ -1518,7 +1518,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Phonics Puzzle",
      "sub": "POLY Game",
-     "url": "games/puzzle/?week=7&day=4&lesson=7",
+     "url": "games/play.html?week=7&day=4",
      "thumb": "48c8c971cc0b.webp"
     },
     {
@@ -1544,7 +1544,7 @@ window.WR_DATA = {
      "cat": "game",
      "name": "Croco Phonics",
      "sub": "POLY Game",
-     "url": "games/croco/?week=7&day=5&lesson=7",
+     "url": "games/play.html?week=7&day=5",
      "thumb": "6f92ab943476.webp"
     },
     {
