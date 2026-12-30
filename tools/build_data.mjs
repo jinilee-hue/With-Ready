@@ -123,7 +123,7 @@ const weeks = Array.from({ length: N }, (_, w) => {
   // the week opens all at once (no days in the UI — user 2026-12-29: "요일별로 오픈 … 아니라 … 콘텐츠 순서만"): its cards day by day
   // exactly as the deck's table (slide 6) — every day its song, chant, game and Quick Review, the same song again each day
   // (user picked "매일 넣기"); Day 5 = the four chants as one "이어 보기" place, the family game, Quick Review
-  const plan = planWeek(w + 1, L).flatMap(x => x.items);
+  const plan = planWeek(w + 1, L).flatMap(x => x.items.map(it => ({ ...it, day: x.d })));   // day = its Day tab (user 2026-12-30: Day 1–5 tabs)
   return { n: w + 1, from: iso(from), label: `${md(from)} – ${md(to)}`, open: md(from), letters: L,
     items: [...parts.chant[w], ...parts.abc[w], ...parts.letter[w], ...parts.game[w]],   // 메뉴별's lists (unchanged)
     plan };                                                                              // 주차별: the curriculum's order

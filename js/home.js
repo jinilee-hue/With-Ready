@@ -298,19 +298,33 @@ window.WRHome = (() => {
       markOpened(n); const t = $('#wmap .ws-new'); if (t && n === cur) t.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: .3 }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
     }
     wEl().classList.add('diving');    // the camera dives toward the sign while the week's sheet rises
-    selWeek = n; sheet = { kind: 'week', n };
+    selWeek = n; sheet = { kind: 'week', n, day: 1 };   // a week opens on Day 1
     wMove(wDive(i), 950, 'cubic-bezier(.7, 0, .2, 1)'); await sleep(RM.matches ? 0 : 360);
     draw(); rise(); busy = false;
   }
   // ---------------------------------------------------------------- the sheet (winter): a week's or a menu's content rising from the bottom
+  // Day 1–5 tabs in the middle of a week's header (user 2026-12-30: "가운데 day1~day5까지 탭 버튼 추가 … 주차 처음 들어오면 day1만
+  // 보이게"): the rail shows one day's cards (w.plan[].day, tools/build_data.mjs); a week always opens on Day 1
+  const daysOf = w => [...new Set((w.plan || []).map(x => x.day).filter(Boolean))];
+  const dayTabs = (w, d) => { const ds = daysOf(w); return ds.length < 2 ? '' : `<div class="sh-days" role="tablist" aria-label="Day">${ds.map(n =>
+    `<button role="tab" data-day="${n}" aria-selected="${n === d}"${n === d ? ' class="on"' : ''}>Day ${n}</button>`).join('')}</div>`; };
+  const dayRail = (w, d) => (w.plan || w.items).filter(x => !daysOf(w).length || x.day === d).map((x, i) => x.soon ? soonCard(x, i) : card(x, i)).join('');
+  function setDay(d) {
+    if (!sheet || sheet.kind !== 'week' || sheet.day === d) return;
+    sheet.day = d;
+    const w = D.weeks[sheet.n - 1], r = $('#hRail');
+    $$('.sh-days button').forEach(b => { const on = +b.dataset.day === d; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    r.innerHTML = dayRail(w, d); r.scrollLeft = 0;
+    railNav(); bind(); rise();
+  }
   function sheetHTML() {
     const s = sheet;
-    const head = (c, t, sub, k, rail, lts = '') => `<div class="sh-grab" aria-hidden="true"></div><div class="sh-top" style="--c:${c}"><div class="sh-tt"><h2>${t}</h2><span class="sh-sub">${sub}</span></div>${lts}
+    const head = (c, t, sub, k, rail, lts = '', mid = '') => `<div class="sh-grab" aria-hidden="true"></div><div class="sh-top" style="--c:${c}"><div class="sh-tt"><h2>${t}</h2><span class="sh-sub">${sub}</span></div>${lts}${mid}
         ${RNAV}<button class="sh-x" id="shX" aria-label="닫기" title="닫기">${IC.close}</button></div>
       <div class="rail" id="hRail" data-k="${k}">${rail}</div>`;
     if (s.kind === 'week') {   // the week's letters as the cute letter characters next to the title (as in the mockup), the dates under it
       const w = D.weeks[s.n - 1], lts = `<span class="sh-lts" aria-label="${w.letters.map(l => l[0]).join(' ')}">${w.letters.map(l => `<img src="assets/img/letters/${l[0].toLowerCase()}.webp" alt="" draggable="false">`).join('')}</span>`;
-      return head(WEEKC[w.n - 1], `Week ${w.n}`, w.label, 'w' + w.n, (w.plan || w.items).map((x, i) => x.soon ? soonCard(x, i) : card(x, i)).join(''), lts);
+      return head(WEEKC[w.n - 1], `Week ${w.n}`, w.label, 'w' + w.n, dayRail(w, s.day), lts, dayTabs(w, s.day));
     }
     const c = CAT[s.k], items = menuItems(s.k);
     return head(c.c, c.name, `${items.length}개`, s.k, items.map(card).join(''));
@@ -595,6 +609,7 @@ window.WRHome = (() => {
     $$('#hPick [data-w]').forEach(b => b.onclick = () => pickWeek(+b.dataset.w, b));
     $$('#hPick [data-cat]').forEach(b => b.onclick = () => { selCat = b.dataset.cat; draw(); top(); });
     const shx = $('#shX'); if (shx) shx.onclick = closeSheet;
+    $$('.sh-days button').forEach(b => b.onclick = () => setDay(+b.dataset.day));
     const all = $('#wnAll'); if (all) {
       all.onclick = toMap;
       $('#wnPrev').onclick = () => goWeek(selWeek - 1);
@@ -863,7 +878,7 @@ window.WRHome = (() => {
     root = el; opts = o;
     root.innerHTML = `<header class="htop"><wr-brand id="hBrand" class="hbrand" kind="lock" size="40" word="24"></wr-brand>
         <div class="seg" role="tablist" aria-label="보기 방식">
-          <button role="tab" data-view="week">${HI.week}<span>주차별</span></button><button role="tab" data-view="menu">${HI.menu}<span>메뉴별</span></button></div>
+          <button role="tab" data-view="week">${HI.week}<span>주차별</span></button><button role="tab" data-view="menu">${HI.menu}<span>Play Zone</span></button></div>
         <div class="hwho"><span class="hchip">${HI.user}<span id="hName"></span></span><button class="hout" id="hOut" aria-label="로그아웃" title="로그아웃">${HI.out}</button></div></header>
       <i class="snowfall home-snow" aria-hidden="true"></i>
       <div class="hbody" id="hBody"><nav class="pick" id="hPick"></nav><div class="secs" id="hSecs"></div></div>`;

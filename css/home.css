@@ -528,6 +528,20 @@
 .wsheet .rnav { margin: 0; gap: 10px; } .wsheet .rn { width: 50px; height: 50px; } .wsheet .rn svg { width: 24px; height: 24px; }
 .sh-x { flex: none; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink); transition: background .2s, color .2s; }
 .sh-x:hover { background: var(--ink); color: #fff; } .sh-x svg { width: 24px; height: 24px; }
+/* Day 1–5 tabs in the middle of a week's header (user 2026-12-30): a grey track, the day on view in the week's colour.
+   Wide screens: the exact middle of the header; narrower: in the row between the letters and ← → ✕ */
+.sh-top { position: relative; }
+.sh-days { display: flex; gap: 4px; padding: 5px; border-radius: 99px; background: var(--chip); flex: none; }
+.sh-days button { height: 44px; padding: 0 18px; border-radius: 99px; font: 600 18px/1 'Fredoka', var(--font); color: var(--ink2); white-space: nowrap; transition: background .2s, color .2s, box-shadow .2s; }
+.sh-days button:hover:not(.on) { color: var(--ink); background: rgba(255, 255, 255, .7); }
+.sh-days button.on { background: var(--c); color: #fff; box-shadow: 0 8px 16px -8px var(--c); }
+@media (min-width: 1300px) { .sh-days { position: absolute; left: 50%; top: calc(14px + 29px); transform: translate(-50%, -50%); } }
+@media (max-width: 1299.98px) { .sh-top:has(.sh-days) .sh-lts { margin-right: 0; } .sh-days { margin: 0 auto; } }
+@media (max-height: 500px) and (orientation: landscape) {   /* phones sideways: smaller letters and tabs so the row fits */
+  .sh-top:has(.sh-days) .sh-lts { height: 40px; } .sh-days { padding: 4px; gap: 2px; } .sh-days button { height: 34px; padding: 0 11px; font-size: 14px; } }
+@media (max-width: 600px) {   /* phones upright: the tabs get a row of their own under the title */
+  .sh-top:has(.sh-days) { flex-wrap: wrap; } .sh-days { order: 9; flex-basis: 100%; justify-content: space-between; margin: 8px 0 0; }
+  .sh-days button { flex: 1; height: 34px; padding: 0; font-size: 14px; } }
 .wsheet .rail { flex: 1; min-height: 0; margin: 0; padding: 46px 32px 22px; align-items: flex-start; }
 .wsheet .rail .card, .wsheet.secs .rail .card { width: clamp(150px, calc((100cqh - 150px) / 1.055), min(380px, 74vw)); }   /* header ~80 + room above / below the cards */
 /* 메뉴별 (winter): the menus as snowy 3D things standing on the village's snowfield; while a sheet is up they ride above it as small tabs */

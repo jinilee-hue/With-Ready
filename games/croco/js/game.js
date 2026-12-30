@@ -155,7 +155,7 @@
   }
   function wordFit(word, tgt) {
     // inside width: card .788 (border .036 + padding .07 a side), target card .808; × .88 for the glow
-    return Math.min(tgt ? 0.13 : 0.19, (tgt ? 0.71 : 0.69) / (wordWidth(word) / 100));
+    return Math.min(tgt ? 0.16 : 0.19, (tgt ? 0.71 : 0.69) / (wordWidth(word) / 100));   // top card .13 → .16 (3rd feedback: "텍스트 키우기")
   }
   function fitCardWord(el) {
     el.style.setProperty('--wf', wordFit(el.dataset.word, el.classList.contains('tgt')).toFixed(4));

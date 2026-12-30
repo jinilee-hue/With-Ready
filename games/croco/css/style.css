@@ -77,7 +77,9 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
   box-shadow: 0 calc(var(--cw) * .045) calc(var(--cw) * .09) rgba(90,60,30,.2), inset 0 calc(var(--cw) * -.025) 0 rgba(170,130,90,.1);
   display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: calc(var(--cw) * .07) calc(var(--cw) * .07) calc(var(--cw) * .045); }
 .card .pic { min-height: 0; position: relative; }
-.card .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 calc(var(--cw) * .012) calc(var(--cw) * .015) rgba(0,0,0,.12)); }
+.card .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block;
+  /* a soft warm contour first (3rd feedback 2026-12-30, Croco 2 "goat 그림 잘 안 보여요": a white goat on the cream card had no edge) */
+  filter: drop-shadow(0 0 calc(var(--cw) * .007) rgba(120,85,50,.5)) drop-shadow(0 calc(var(--cw) * .012) calc(var(--cw) * .015) rgba(0,0,0,.12)); }
 /* the word in black, its sound letter (b) in the orange point colour (user: "그림카드에 음가 포인트 컬러 말고 나머지 글씨도
    검은색으로 해줘"; it was the brown --ink) */
 .card .word { font: 700 calc(var(--cw) * var(--wf, .19))/1.05 var(--font); text-align: center; color: #000; letter-spacing: .01em; white-space: nowrap; }
@@ -111,14 +113,16 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
 @keyframes wordGlow { 40% { transform: scale(1.12); color: #e05d12; } }
 
 /* landscape target card (top centre), like the reference prompt card */
-.card.tgt { aspect-ratio: 1.36; grid-template-rows: minmax(0, 1fr) auto; padding: calc(var(--cw) * .045) calc(var(--cw) * .06) calc(var(--cw) * .1); --edge: #f5b54a; }
-.card.tgt .word { font-size: calc(var(--cw) * var(--wf, .13)); }
+/* 3rd feedback (2026-12-30, Croco 1 "위에 카드 안에 그림과 텍스트 키우기"): a little taller (1.36 → 1.2), less padding under the
+   word, word .13 → .16 cw, the drawing fills its box (96 → 100 %) */
+.card.tgt { aspect-ratio: 1.2; grid-template-rows: minmax(0, 1fr) auto; padding: calc(var(--cw) * .04) calc(var(--cw) * .06) calc(var(--cw) * .055); --edge: #f5b54a; }
+.card.tgt .word { font-size: calc(var(--cw) * var(--wf, .16)); }
 /* every drawing the same size on the top card (user: "상단 카드에 이미지 크기 제각각 인거 같은데 크기 통일되게 맞춰줘"): sized
    by its DRAWN area (tools/card_boxes.py → --bx/--by/--bw/--bh, fractions of the 512×539 canvas), not the canvas with
    its different empty margins: the same AREA as a square drawing 96 % of the box high (--q = 1/√aspect), so a wide map
    isn't twice a man, and none is lost in its margins; capped at 96 % of the box's height and width; centred */
 .card.tgt .pic { container-type: size; }
-.card.tgt .pic img.fit { --hc: min(96cqh, 96cqh * var(--q), 96cqw / var(--r));   /* the drawing's height */
+.card.tgt .pic img.fit { --hc: min(100cqh, 100cqh * var(--q), 100cqw / var(--r));   /* the drawing's height */
   inset: auto; height: calc(var(--hc) / var(--bh)); width: calc(var(--hc) / var(--bh) * .9499); max-width: none; object-fit: fill;
   left: calc(50cqw - var(--hc) / var(--bh) * .9499 * (var(--bx) + var(--bw) / 2)); top: calc(50cqh - var(--hc) / var(--bh) * (var(--by) + var(--bh) / 2)); }
 .card.tgt .snd { font-size: calc(var(--cw) * .1); bottom: calc(var(--cw) * -.07); }   /* .2cw (user 2026-12-30: "너무 작은거 아냐?" at .17cw, "너무 큰데 … 이미지 보다는 작아야" at .24cw): about half the picture */

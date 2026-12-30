@@ -270,6 +270,10 @@
           m.userData.deco = true;
         });
     } catch (e) { console.warn('3d letters', e); }
+    // 3rd feedback (2026-12-30, Toy Catch 2 "오른쪽 아래에 있는 노란색 공이 깨졌어요"): the yellow 'e' half under the balls read as a
+    // broken ball (lifted, it still hid behind the robots' feet round by round) — the pit letters are left out; the day's
+    // letters are on the top pill
+    letters.visible = false;
 
     // ── the claw ─────────────────────────────────────────────────────────────────────────────────
     const RAIL_Y = H - 0.14;

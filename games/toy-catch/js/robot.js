@@ -34,15 +34,17 @@
   /* 1.5 tall (×1.15 a friend's 1.3): PIVOT's 2nd round of feedback 2026-12-30, Toy Catch 6 — "인형 크기 키우기" */
   const RS = 1.5 / yAntTop;
 
-  /* white candy-plastic shells with one strong colour each (feedback 2026-12-30, Toy Catch 6: "현재 색깔이 가챠 공에 묻혀
-     잘 안 보이는데 잘 보이도록"): the pastel mint / sky / lavender bodies were the balls' own colours. Now the body and head
-     are white — no ball is white — and the colour goes to the screen frame, neck, feet, shoulders and ear bolts, saturated
-     so it still tells the three toys apart; accent = the candy balls on the antennae, hands and shoulder lights */
+  /* soft pastel candy-plastic shells, each with one strong trim colour (3rd feedback 2026-12-30, Toy Catch 1: "로봇이 하얗게
+     되어 있어 잘 보이지 않아요" → user: colour back, a soft pastel that isn't too strong). 2nd feedback (Toy Catch 6: "가챠 공에
+     묻혀") was about the old mid pastels (#7fdcc5 …), the balls' own colours: these are lighter and greyer than any ball, and the
+     colour that tells the three toys apart stays saturated on the screen frame, neck, feet, shoulders and ear bolts; accent =
+     the candy balls on the antennae, hands and shoulder lights */
   const COLORS = [
-    { body: '#fbfcff', trim: '#14b8a6', frame: '#2cc9b4', accent: '#ffc21a' },   // teal
-    { body: '#fbfcff', trim: '#3b82f6', frame: '#4f93ff', accent: '#ff5fa8' },   // blue
-    { body: '#fbfcff', trim: '#8b5cf6', frame: '#9b6dff', accent: '#ffc21a' },   // violet
+    { body: '#6fd6bb', trim: '#14b8a6', frame: '#2cc9b4', accent: '#ffc21a' },   // mint
+    { body: '#84b6ff', trim: '#3b82f6', frame: '#4f93ff', accent: '#ff5fa8' },   // sky
+    { body: '#b496ff', trim: '#8b5cf6', frame: '#9b6dff', accent: '#ffc21a' },   // lavender
   ];
+
 
   /* a box with round edges: a finely divided box whose points are pushed out from the inner box by r (normals point
      straight out of the rounding, so no seams along the edges) */
@@ -84,7 +86,8 @@
      word's picture filling it: the picture's own drawn part (its alpha box, not the square with its margins) is fitted to
      the screen, and a soft white glow round it keeps dark parts (shoes, hair) apart from the navy. Drawn when its image
      has loaded; an opaque, unlit picture — no sorting with the machine's glass, true colours like the friends' pictures */
-  const LCD = !/[?&]scr=white(&|$)/.test(location.search);   // (?scr=white: the old white screen, enlarged — to compare)
+  // 3rd feedback (2026-12-30, user: "이미지 카드 배경은 흰색으로"): the screen is white again; ?scr=lcd = the navy LCD, to compare
+  const LCD = /[?&]scr=lcd(&|$)/.test(location.search);
   function picBox(im) {
     const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
     const g = c.getContext('2d'); g.drawImage(im, 0, 0);
@@ -110,9 +113,7 @@
         for (let x = step; x < W; x += step) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
         for (let y = step; y < H; y += step) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
       } else {
-        const grd = g.createRadialGradient(W / 2, H * 0.42, H * 0.12, W / 2, H / 2, W * 0.62);
-        grd.addColorStop(0, '#ffffff'); grd.addColorStop(1, '#e6f2ff');
-        g.fillStyle = grd; g.fillRect(0, 0, W, H);
+        g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
       }
       if (im) {
         const b = picBox(im), k = Math.min(W * 0.9 / b.w, H * 0.9 / b.h), w = b.w * k, h = b.h * k;
