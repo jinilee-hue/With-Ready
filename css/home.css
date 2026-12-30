@@ -598,7 +598,7 @@
   background: rgba(255, 255, 255, .96); box-shadow: 0 6px 14px -6px rgba(30, 80, 150, .45); transition: translate .45s cubic-bezier(.3, 1.35, .5, 1); }
 .home.winter .seg:has([data-view="menu"].on)::before { translate: 100% 0; }
 .home.winter .seg button { position: relative; z-index: 1; height: 56px; min-width: 168px; justify-content: center; padding: 0 26px 0 22px; gap: 10px; background: none; box-shadow: none;
-  font-family: 'Jua', var(--ko); font-weight: 400; font-size: 24px; letter-spacing: .01em; color: #1d4f86; transition: color .3s; }
+  font-family: 'Jua', var(--ko); font-weight: 400; font-size: 24px; letter-spacing: .01em; color: #1d4f86; transition: color .3s; white-space: nowrap; }
 .home.winter .seg button svg { width: 26px; height: 26px; stroke-width: 2.4; }
 .home.winter .seg button.on { background: none; box-shadow: none; color: #2b74c4; }
 .home.winter .seg button:hover:not(.on) { color: #123a66; }
@@ -633,7 +633,7 @@
   .tv { position: relative; top: 0; max-width: 640px; width: 100%; justify-self: center; }
 }
 @media (max-width: 600px) {                  /* phones portrait */
-  .home.winter .seg button { height: 50px; min-width: 0; flex: 1; font-size: 20px; padding: 0 14px; } .home.winter .seg button svg { width: 22px; height: 22px; }
+  .home.winter .seg button { height: 50px; min-width: 0; flex: 1; font-size: 18px; padding: 0 10px; gap: 7px; } .home.winter .seg button svg { width: 22px; height: 22px; }
   .home.winter .hchip { height: 46px; padding: 0 18px 0 15px; font-size: 18px; } .home.winter .hout { width: 46px; height: 46px; }
   .home.winter .seg button .ic3d { width: 28px; height: 28px; } .home.winter .hchip .ic3d, .home.winter .hout .ic3d { width: 26px; height: 26px; }
   .ms-row { --mh: 30vw; flex-wrap: wrap; justify-content: center; width: 92%; row-gap: 18px; bottom: 6%; } .mo-nm { height: 34px; } .mo-nm b { font-size: 14px; } .mf { display: none; }   /* no room beside the 2 × 2 menus */

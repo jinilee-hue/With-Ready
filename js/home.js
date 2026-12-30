@@ -883,7 +883,7 @@ window.WRHome = (() => {
     root = el; opts = o;
     root.innerHTML = `<header class="htop"><wr-brand id="hBrand" class="hbrand" kind="lock" size="40" word="24"></wr-brand>
         <div class="seg" role="tablist" aria-label="보기 방식">
-          <button role="tab" data-view="week">${HI.week}<span>Weekly Zone</span></button><button role="tab" data-view="menu">${HI.menu}<span>Play Zone</span></button></div>
+          <button role="tab" data-view="week">${HI.week}<span>WEEKLY</span></button><button role="tab" data-view="menu">${HI.menu}<span>PLAY ZONE</span></button></div>
         <div class="hwho"><span class="hchip">${HI.user}<span id="hName"></span></span><button class="hout" id="hOut" aria-label="로그아웃" title="로그아웃">${HI.out}</button></div></header>
       <i class="snowfall home-snow" aria-hidden="true"></i>
       <div class="hbody" id="hBody"><nav class="pick" id="hPick"></nav><div class="secs" id="hSecs"></div></div>`;
