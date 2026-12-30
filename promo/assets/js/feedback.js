@@ -28,23 +28,38 @@
   const hero = document.querySelector('.hero');
   if (hero) new IntersectionObserver(([e]) => quick.classList.toggle('is-past', !e.isIntersecting), { rootMargin: '-120px 0px 0px 0px' }).observe(hero);
   /* the AI notice chip sits on the content grid's right edge at the page end — when it is on screen and under the
-     buttons, the buttons rise just above it (user 2026-12-30: "그리드에 맞춰줘") */
+     buttons, the buttons rise just above it (user 2026-12-30: "그리드에 맞춰줘"). On phones it would sit on the
+     characters, so it shows for a moment once fully in view, then fades out and the buttons settle back down
+     ("모바일일때는 콘텐츠를 가리지 않게 있다가 없어지게"); it shows again on the next visit to the page end. */
   const note = document.querySelector('.ai-note');
   if (note) {
-    let raf = 0;
+    const phone = matchMedia('(max-width: 767px)');
+    let raf = 0, hideT = 0;
     const place = () => {
       raf = 0;
       quick.style.bottom = '';
+      if (note.classList.contains('is-gone')) return;
       const n = note.getBoundingClientRect(), q = quick.getBoundingClientRect();
       if (n.right < q.left - 8 || n.top > innerHeight) return;
       const lift = innerHeight - n.top + 12;
       if (lift > innerHeight - q.bottom) quick.style.bottom = lift + 'px';
     };
     const onMove = () => { if (!raf) raf = requestAnimationFrame(place); };
+    const fadeOut = () => {
+      note.classList.add('is-gone');
+      quick.classList.add('is-settle'); place();
+      setTimeout(() => quick.classList.remove('is-settle'), 450);
+    };
+    const reset = () => { clearTimeout(hideT); hideT = 0; note.classList.remove('is-gone'); };
     new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { place(); addEventListener('scroll', onMove, { passive: true }); addEventListener('resize', onMove); }
-      else { removeEventListener('scroll', onMove); removeEventListener('resize', onMove); quick.style.bottom = ''; }
-    }).observe(note);
+      if (e.isIntersecting) {
+        place(); addEventListener('scroll', onMove, { passive: true }); addEventListener('resize', onMove);
+        if (phone.matches && e.intersectionRatio > .99 && !hideT) hideT = setTimeout(fadeOut, 3500);
+      } else {
+        removeEventListener('scroll', onMove); removeEventListener('resize', onMove); quick.style.bottom = ''; reset();
+      }
+    }, { threshold: [0, 1] }).observe(note);
+    phone.addEventListener('change', () => { reset(); place(); });
   }
 
   /* ---------- the popup: text + attachments ---------- */

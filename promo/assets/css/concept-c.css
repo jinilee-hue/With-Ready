@@ -1268,5 +1268,8 @@ button.g:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--c-n
 /* AI notice: see-through white chip, bottom-right of the last section, right edge on the content grid (.wrap);
    feedback.js lifts the floating 피드백/맨 위로 buttons above it when they would cover it */
 .ai-note { position: absolute; right: calc(max(0px, (100% - var(--wrap)) / 2) + var(--gutter)); bottom: 16px; z-index: 3; margin: 0; padding: 10px 20px; border-radius: 12px;
-  background: var(--c-white-a60); color: var(--c-black-a55); font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: 0; pointer-events: none; }
+  background: var(--c-white-a60); color: var(--c-black-a55); font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: 0; pointer-events: none; transition: opacity .6s ease; }
+.ai-note.is-gone { opacity: 0; }   /* phones: fades after a moment so it doesn't sit on the characters (feedback.js) */
+.quick.is-settle { transition: bottom .4s ease; }
+@media (prefers-reduced-motion: reduce) { .ai-note, .quick.is-settle { transition: none; } }
 @media (max-width: 767px) { .ai-note { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding: 8px 14px; font-size: 11px; } }
