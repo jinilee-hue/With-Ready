@@ -128,7 +128,7 @@ window.WR_DATA = {
      "name": "Picture Reveal",
      "sub": "Picture Game",
      "url": "games/picture-reveal/w1d1.html",
-     "thumb": "../img/thumbs-wr/pr-w1d1.webp",
+     "thumb": "../img/thumbs-wr/pr-title.webp",
      "bar": 1,
      "day": 1
     },
@@ -137,7 +137,7 @@ window.WR_DATA = {
      "name": "Picture Match",
      "sub": "Quick Review",
      "url": "games/picture-match/w1d1.html",
-     "thumb": "../img/thumbs-wr/pm-w1d1.webp",
+     "thumb": "../img/thumbs-wr/pm-title.webp",
      "bar": 1,
      "day": 1
     },

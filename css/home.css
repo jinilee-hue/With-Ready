@@ -513,7 +513,7 @@
   border-radius: 34px 34px 0 0; background: var(--canvas); box-shadow: 0 -24px 60px -20px rgba(20, 40, 80, .45); container-type: size;
   transform: translateY(105%); transition: transform .7s cubic-bezier(.2, .9, .25, 1); }
 .home.winter .secs.wsheet.up { transform: none; }
-.sh-grab { position: absolute; left: 50%; top: 9px; translate: -50% 0; width: 46px; height: 5px; border-radius: 99px; background: var(--line); }
+/* (no grab bar on top of the sheet any more — user 2026-12-30: "위에 회색 라인을 빼는게 좋겠다") */
 .sh-top { display: flex; align-items: center; gap: 14px; padding: 22px 26px 0 32px; flex: none; }
 .sh-tt { display: flex; align-items: baseline; gap: 14px; min-width: 0; margin-right: auto; flex: none; }   /* the title never gives way to the letters */
 .sh-tt h2 { margin: 0; font: 700 36px/1 'Fredoka', var(--font); letter-spacing: -.01em; color: var(--c); white-space: nowrap; }
@@ -528,13 +528,13 @@
 .wsheet .rnav { margin: 0; gap: 10px; } .wsheet .rn { width: 50px; height: 50px; } .wsheet .rn svg { width: 24px; height: 24px; }
 .sh-x { flex: none; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink); transition: background .2s, color .2s; }
 .sh-x:hover { background: var(--ink); color: #fff; } .sh-x svg { width: 24px; height: 24px; }
-/* Day 1–5 tabs in the middle of a week's header (user 2026-12-30): a grey track, the day on view in the week's colour.
+/* Day 1–5 tabs in the middle of a week's header (user 2026-12-30): a grey track, the day on view in black (the top switch's ink).
    Wide screens: the exact middle of the header; narrower: in the row between the letters and ← → ✕ */
 .sh-top { position: relative; }
 .sh-days { display: flex; gap: 4px; padding: 5px; border-radius: 99px; background: var(--chip); flex: none; }
 .sh-days button { height: 44px; padding: 0 18px; border-radius: 99px; font: 600 18px/1 'Fredoka', var(--font); color: var(--ink2); white-space: nowrap; transition: background .2s, color .2s, box-shadow .2s; }
 .sh-days button:hover:not(.on) { color: var(--ink); background: rgba(255, 255, 255, .7); }
-.sh-days button.on { background: var(--c); color: #fff; box-shadow: 0 8px 16px -8px var(--c); }
+.sh-days button.on { background: var(--ink); color: #fff; box-shadow: 0 8px 18px -8px rgba(20, 24, 40, .5); }   /* black tone like the top switch (user 2026-12-30) */
 @media (min-width: 1300px) { .sh-days { position: absolute; left: 50%; top: calc(14px + 29px); transform: translate(-50%, -50%); } }
 @media (max-width: 1299.98px) { .sh-top:has(.sh-days) .sh-lts { margin-right: 0; } .sh-days { margin: 0 auto; } }
 @media (max-height: 500px) and (orientation: landscape) {   /* phones sideways: smaller letters and tabs so the row fits */
@@ -543,6 +543,9 @@
   .sh-top:has(.sh-days) { flex-wrap: wrap; } .sh-days { order: 9; flex-basis: 100%; justify-content: space-between; margin: 8px 0 0; }
   .sh-days button { flex: 1; height: 34px; padding: 0; font-size: 14px; } }
 .wsheet .rail { flex: 1; min-height: 0; margin: 0; padding: 46px 32px 22px; align-items: flex-start; }
+/* a week's day fits on screen → its cards in the middle (user 2026-12-30: "콘텐츠들 정렬도 가운데로"); auto margins, not justify-content:
+   center, so a day wider than the screen still starts at its first card and scrolls */
+.wsheet .rail.fits > :first-child { margin-left: auto; } .wsheet .rail.fits > :last-child { margin-right: auto; } .wsheet .rail.fits::after { display: none; }   /* (home.js railNav sets .fits) */
 .wsheet .rail .card, .wsheet.secs .rail .card { width: clamp(150px, calc((100cqh - 150px) / 1.055), min(380px, 74vw)); }   /* header ~80 + room above / below the cards */
 /* 메뉴별 (winter): the menus as snowy 3D things standing on the village's snowfield; while a sheet is up they ride above it as small tabs */
 .mscene { position: absolute; inset: 0; overflow: hidden; background: #e4f1fb; }

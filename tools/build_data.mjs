@@ -79,8 +79,8 @@ const REVEAL = () => soon('game', 'Picture Reveal', 'Picture Game');
 // what PIVOT has delivered so far (user 2026-12-30, from the mail): one self-contained page a day, in games/picture-*/w<w>d<d>.html.
 // They have no exit of their own, so the player keeps its bar (bar: 1). Thumbnails: assets/img/thumbs-wr (not the catalog's).
 const DELIVERED = {
-  'reveal:1:1': { cat: 'game', name: 'Picture Reveal', sub: 'Picture Game', url: 'games/picture-reveal/w1d1.html', thumb: '../img/thumbs-wr/pr-w1d1.webp', bar: 1 },
-  'review:1:1': { cat: 'game', name: 'Picture Match', sub: 'Quick Review', url: 'games/picture-match/w1d1.html', thumb: '../img/thumbs-wr/pm-w1d1.webp', bar: 1 },
+  'reveal:1:1': { cat: 'game', name: 'Picture Reveal', sub: 'Picture Game', url: 'games/picture-reveal/w1d1.html', thumb: '../img/thumbs-wr/pr-title.webp', bar: 1 },
+  'review:1:1': { cat: 'game', name: 'Picture Match', sub: 'Quick Review', url: 'games/picture-match/w1d1.html', thumb: '../img/thumbs-wr/pm-title.webp', bar: 1 },
 };
 const REVIEW = () => soon('review', 'Quick Review', 'Picture Match');   // that day's words (Day 5: the week's)
 // the one game page (2026-12-30, "한 개 html 페이지로"): a day in games/days.js — the table the three games share — opens as

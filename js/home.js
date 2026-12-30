@@ -95,7 +95,8 @@ window.WRHome = (() => {
   };
   // G-Learning cards: each game's own tutor leans on its card (user 2026-12-22) — copied from the game folders into assets/img/tutors
   const TUTOR = { 'Toy Catch': 'tutors/monkey', 'Croco Phonics': 'tutors/croc', 'Eye Catch': 'tutors/monster', 'Magic Block': 'tutors/fox',
-    'Phonics Puzzle': 'tutors/bunny', 'Phonics Run': 'chars/tata-jump', 'Phonics Match': 'tutors/fuzz' };
+    'Phonics Puzzle': 'tutors/bunny', 'Phonics Run': 'chars/tata-jump', 'Phonics Match': 'tutors/fuzz',
+    'Picture Reveal': 'tutors/parrot-pr', 'Picture Match': 'tutors/parrot-pm' };   // PIVOT's games: their parrot (the user's asset folders)
   const card = (x, i = 0) => {
     if (x.cat === 'letter') return letterCard(x, i);
     const lock = !isOpen(x.w), cat = CAT[x.cat], tut = x.cat === 'game' && TUTOR[x.name];
@@ -319,7 +320,7 @@ window.WRHome = (() => {
   }
   function sheetHTML() {
     const s = sheet;
-    const head = (c, t, sub, k, rail, lts = '', mid = '') => `<div class="sh-grab" aria-hidden="true"></div><div class="sh-top" style="--c:${c}"><div class="sh-tt"><h2>${t}</h2><span class="sh-sub">${sub}</span></div>${lts}${mid}
+    const head = (c, t, sub, k, rail, lts = '', mid = '') => `<div class="sh-top" style="--c:${c}"><div class="sh-tt"><h2>${t}</h2><span class="sh-sub">${sub}</span></div>${lts}${mid}
         ${RNAV}<button class="sh-x" id="shX" aria-label="닫기" title="닫기">${IC.close}</button></div>
       <div class="rail" id="hRail" data-k="${k}">${rail}</div>`;
     if (s.kind === 'week') {   // the week's letters as the cute letter characters next to the title (as in the mockup), the dates under it
@@ -541,8 +542,12 @@ window.WRHome = (() => {
   }
   // the row's ← → (for a mouse) sit under the cards, in the middle — on every row (user 2026-12-22)
   const RNAV = `<div class="rnav"><button class="rn" data-d="-1" aria-label="이전">${IC.prev}</button><button class="rn" data-d="1" aria-label="다음">${IC.next}</button></div>`;
+  const fitRail = () => { const r = $('#hRail'); if (!r) return; r.classList.remove('fits'); r.classList.toggle('fits', /^w/.test(r.dataset.k || '') && r.scrollWidth <= r.clientWidth + 2); };
+  addEventListener('resize', fitRail);
   function railNav() {
     const r = $('#hRail'); if (!r) return;
+    // a week's day that fits = cards in the middle (css .rail.fits): its end spacer (::after) would leave the right side a gap wider
+    fitRail();
     const nav = $$('.rn'), upd = () => { const max = r.scrollWidth - r.clientWidth - 2; nav.forEach(b => b.disabled = +b.dataset.d < 0 ? r.scrollLeft <= 2 : r.scrollLeft >= max); };
     r.onscroll = upd; upd();
     nav.forEach(b => b.onclick = () => r.scrollBy({ left: +b.dataset.d * Math.max(200, r.clientWidth * .75), behavior: 'smooth' }));
@@ -878,7 +883,7 @@ window.WRHome = (() => {
     root = el; opts = o;
     root.innerHTML = `<header class="htop"><wr-brand id="hBrand" class="hbrand" kind="lock" size="40" word="24"></wr-brand>
         <div class="seg" role="tablist" aria-label="보기 방식">
-          <button role="tab" data-view="week">${HI.week}<span>주차별</span></button><button role="tab" data-view="menu">${HI.menu}<span>Play Zone</span></button></div>
+          <button role="tab" data-view="week">${HI.week}<span>Weekly Zone</span></button><button role="tab" data-view="menu">${HI.menu}<span>Play Zone</span></button></div>
         <div class="hwho"><span class="hchip">${HI.user}<span id="hName"></span></span><button class="hout" id="hOut" aria-label="로그아웃" title="로그아웃">${HI.out}</button></div></header>
       <i class="snowfall home-snow" aria-hidden="true"></i>
       <div class="hbody" id="hBody"><nav class="pick" id="hPick"></nav><div class="secs" id="hSecs"></div></div>`;
