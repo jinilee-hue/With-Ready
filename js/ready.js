@@ -39,7 +39,7 @@
       <div class="lg-fr" aria-hidden="true"><img class="bobo" src="assets/img/chars/bobo-point.webp" alt=""><img class="nunu" src="assets/img/chars/nunu-book.webp" alt=""><img class="tata" src="assets/img/chars/tata-stand.webp" alt=""></div>
       <form class="lcard" id="lgForm" autocomplete="off" novalidate>
         <div class="lcol">
-        <div class="lhead"><wr-brand kind="lock" size="60" word="32"></wr-brand><p class="lsub">입학 전, 아이와 함께 먼저 만나요</p></div>
+        <div class="lhead"><wr-brand kind="lock" size="60" word="32"></wr-brand></div><!-- no line under the name (user 2026-12-30) -->
         <label class="field">${IC.user}<input id="lgId" placeholder="폴리 학생 아이디" autocomplete="username" spellcheck="false" autocapitalize="off"></label>
         <p class="err" id="lgErr"></p>
         <button class="lbtn go" type="submit">${IC.login}<span>로그인</span></button>
