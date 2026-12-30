@@ -382,7 +382,14 @@
   const deckKey = () => (LES.n === 1 ? 'pp.mdeck.v1' : 'pp.mdeck.v1.L' + LES.n);
   let qWords = 0;
   function nextSet() {
-    if (READY) return READY.words.slice();                            // the day's pictures, in the workbook's order
+    // the day's pictures: the first game in the workbook's order; Again deals them in another order than the last game
+    // (2차 피드백 2026-12-30: "다시 했을 때 문제 순서 랜덤하게" — with two pictures that is the other order)
+    if (READY) {
+      const last = G.order && G.order.length ? G.order.map(w => w.w).join() : null;
+      let set = READY.words.slice();
+      if (last) for (let n = 0; n < 20 && set.map(w => w.w).join() === last; n++) set = shuffle(READY.words);
+      return set;
+    }
     const byW = new Map(WORDS.map(w => [w.w, w]));
     if (Q.get('words')) {
       const list = Q.get('words').split(',').filter(w => ALLW.has(w));
@@ -445,7 +452,7 @@
     FX.frameComets(E.frame.getBoundingClientRect(), FAST ? 60 : 1100);
     await wait(500);
     if (!alive(tok)) return;
-    G.skipTeach = false;
+    G.skipTeach = false; G.puzzleOn = false;
     if (!G.taught) explaining(true);               // SKIP shows from the greeting through the how-to demo
     await Promise.race([S.say('t:hello'), skipped()]);
     if (!alive(tok)) return;
@@ -472,6 +479,7 @@
   }
   async function startPuzzle() {
     const tok = ++G.tok;
+    G.puzzleOn = true;                                // SKIP from here on starts this picture over (skipTeach)
     if (G.idx === 0 && !READY) {                      // a game begins: the record keeps its lesson + level (the title continues from it)
       if (PP && progress().level !== G.level + 1) PP.setLevel(GAME_ID, G.level + 1);
       if (run.lesson !== G.lesson) { run.lesson = G.lesson; saveRun(); }
@@ -791,6 +799,10 @@
     if (!app.classList.contains('explain')) return;
     G.skipTeach = true; S.sfx('tap'); S.stopVoice(); hideHint(); explaining(false);
     skipFns.splice(0).forEach(r => r());
+    // SKIP once the first picture is up (2차 피드백 2026-12-30: "Skip 버튼을 누르면 단어 음원 나오는 것부터 다시 시작"): that
+    // picture starts over — whole picture + its word, then the pieces — without the demo. A SKIP in the greeting already
+    // goes on to the picture's start.
+    if (G.puzzleOn && G.screen === 'game') { G.taught = true; buildTray([]); startPuzzle(); }   // the tray empties: the pieces fly in again
   }
   async function teachDemo() {
     const slot = liveSlots()[G.top];

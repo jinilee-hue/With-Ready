@@ -2,7 +2,7 @@
  *
  * PIVOT's request sheet (체험수업_G-Learning_수정요청_261229.xlsx, Toy Catch 3: "알파벳 대신 단어 이미지 넣기 — 로봇 인형으로
  * 바꾸고 로봇 배에 이미지를 넣으면 어떨까요?"; user 2026-12-29: "로봇 인형으로 바꾸고 로봇 배에 단어 이미지를 넣어 주세요"):
- * a soft candy-plastic robot — boxy body with a white-framed screen on its belly showing the word's Constella picture,
+ * a soft candy-plastic robot — boxy body with a framed screen on its belly showing the word's Constella picture,
  * a round-cornered head with a navy face screen, two glowing eyes and a smile, two springy antennae, little arms and
  * feet. Built from three.js shapes here (no generated art), so every robot is the same toy in one of three colours and
  * only the belly picture tells them apart — the picture is what the child reads.
@@ -29,12 +29,17 @@
   const BEZ = { w: 0.84, h: 0.68, r: 0.11 };                            // its white frame
   const yBodyTop = B.y0 + B.h, yNeckTop = yBodyTop + NECK.h, yHeadTop = yNeckTop + HD.h;
   const yAntTop = yHeadTop + ANT.h * Math.cos(ANT.tilt) + ANT.ball;
-  const RS = 1.3 / yAntTop;                                             // as tall as a friend (1.3)
+  /* 1.5 tall (×1.15 a friend's 1.3): PIVOT's 2nd round of feedback 2026-12-30, Toy Catch 6 — "인형 크기 키우기" */
+  const RS = 1.5 / yAntTop;
 
+  /* white candy-plastic shells with one strong colour each (feedback 2026-12-30, Toy Catch 6: "현재 색깔이 가챠 공에 묻혀
+     잘 안 보이는데 잘 보이도록"): the pastel mint / sky / lavender bodies were the balls' own colours. Now the body and head
+     are white — no ball is white — and the colour goes to the screen frame, neck, feet, shoulders and ear bolts, saturated
+     so it still tells the three toys apart; accent = the candy balls on the antennae, hands and shoulder lights */
   const COLORS = [
-    { body: '#7fdcc5', trim: '#45bba1', accent: '#ffd23f' },             // mint
-    { body: '#8fc6ff', trim: '#5598ec', accent: '#ff8fc4' },             // sky
-    { body: '#c6a8ff', trim: '#9775ef', accent: '#7fdcc5' },             // lavender
+    { body: '#fbfcff', trim: '#14b8a6', frame: '#2cc9b4', accent: '#ffc21a' },   // teal
+    { body: '#fbfcff', trim: '#3b82f6', frame: '#4f93ff', accent: '#ff5fa8' },   // blue
+    { body: '#fbfcff', trim: '#8b5cf6', frame: '#9b6dff', accent: '#ffc21a' },   // violet
   ];
 
   /* a box with round edges: a finely divided box whose points are pushed out from the inner box by r (normals point
@@ -114,7 +119,7 @@
       if (window.Mats) { m.onBeforeCompile = Mats.candy(c, { rough }).onBeforeCompile; m.customProgramCacheKey = () => 'candy'; }
       return m;
     };
-    const mBody = candy(col.body, 0.55), mTrim = candy(col.trim, 0.5), mAcc = candy(col.accent, 0.35), mWhite = candy('#ffffff', 0.4);
+    const mBody = candy(col.body, 0.55), mTrim = candy(col.trim, 0.5), mAcc = candy(col.accent, 0.35), mFrame = candy(col.frame || '#ffffff', 0.4);
     const mVisor = new T.MeshStandardMaterial({ color: '#28305e', roughness: 0.22, metalness: 0 });
     const mGlow = new T.MeshBasicMaterial({ color: '#a7f2ff', toneMapped: false });
     const mCheek = new T.MeshBasicMaterial({ color: '#ff9cc6', toneMapped: false });
@@ -146,7 +151,7 @@
     // body + the belly screen in its white frame
     add(rbox(B.w, B.h, B.d, B.r), mBody, model, [0, B.y0 + B.h / 2, 0]);
     const yScr = B.y0 + B.h * 0.47;
-    add(rrect(BEZ.w, BEZ.h, BEZ.r, 0.025, 0.012), mWhite, model, [0, yScr, B.d / 2 - 0.022]);
+    add(rrect(BEZ.w, BEZ.h, BEZ.r, 0.025, 0.012), mFrame, model, [0, yScr, B.d / 2 - 0.022]);
     const scr = add(rrect(SCR.w, SCR.h, SCR.r), new T.MeshBasicMaterial({ map: screenTex(o.pic), toneMapped: false }), model, [0, yScr, B.d / 2 + 0.017], { cast: false });
     P.screen = scr;
     // little lights on the shoulders' front edge, above the frame
@@ -298,7 +303,7 @@
       eyes.forEach(e => { e.scale.y = 1.2 * Math.min(lid, 1 - 0.55 * s.ck); });
       // the claw's spotlight: a little glow on its colour
       const lk = Math.min(1, s.lit);
-      for (const m of lits) { m.emissive.set(col.body); m.emissiveIntensity = 0.22 * lk; }
+      for (const m of lits) { m.emissive.copy(m.color); m.emissiveIntensity = 0.22 * lk; }   // (each part its own colour)
       // the contact shadow stays on the seat (fades out at once when lifted, as the friends')
       s.sh = (s.sh == null ? 1 : s.sh) + ((s.held ? 0 : 1) - (s.sh == null ? 1 : s.sh)) * Math.min(1, dt * (s.held ? 14 : 4));
       P.blob.material.opacity = s.held ? Math.min(s.sh, Math.max(0, 1 - s.hk * 6)) : Math.max(0, Math.min(s.sh, 1 - s.hk * 1.6));

@@ -117,6 +117,10 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
   inset: auto; height: calc(var(--hc) / var(--bh)); width: calc(var(--hc) / var(--bh) * .9499); max-width: none; object-fit: fill;
   left: calc(50cqw - var(--hc) / var(--bh) * .9499 * (var(--bx) + var(--bw) / 2)); top: calc(50cqh - var(--hc) / var(--bh) * (var(--by) + var(--bh) / 2)); }
 .card.tgt .snd { font-size: calc(var(--cw) * .085); bottom: calc(var(--cw) * -.07); }
+/* With-Ready 2nd feedback (2026-12-30, Croco 2차 1 "일부 알파벳은 오디오 버튼 부근에서 잘림"): under the word the button covered
+   the descenders (egg, gate, guitar, girl …); it sits beside the card on its right edge at mid-height, as on phones */
+.card.tgt .snd { left: calc(100% - var(--cw) * .05); top: 50%; bottom: auto; transform: translateY(-50%); }
+.card.tgt.say-m .snd { animation-name: pillPulseSide; }
 /* the trap word's badge = the game croc's own face with teeth showing (user: "이건 악어얼굴에서 입을 닫았을때 이빨을
    보여주면"), CHOMPING in a loop (user: "여기 카드 위에 악어는 입을 계속 열었다 닫히는 모션"): an animated WebP that
    tools/make_bite_badge.py renders from the 3D model. Only the face is drawn, down to the red lip, so no edge is cut
@@ -570,6 +574,24 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
   background: linear-gradient(#93e38c, #4fbf5a); text-shadow: 0 calc(var(--u) * .2) 0 rgba(25,105,40,.4); }
 #app[data-screen="title"] .lvtag, #app[data-screen="result"] .lvtag { opacity: 0; }
 
+/* With-Ready 2nd feedback (2026-12-30, Croco 2차 2 · 6 "현재 몇 라운드인지 눈에 보이게" / "왼쪽 상단에 게임 진행도 … 별"):
+   the day's 8 rounds as 8 stars under the game logo — finished rounds filled gold, the one being played outlined and
+   pulsing, the rest pale (game.js renderRounds); game screen only */
+.rounds { display: none; }
+#app.ready .rounds { position: absolute; left: calc(var(--u) * 2.4); top: calc(var(--u) * 13.75); z-index: 5; display: flex; align-items: center;
+  gap: calc(var(--u) * .45); padding: calc(var(--u) * .75) calc(var(--u) * 1.2); border-radius: 999px; background: rgba(255,255,255,.92);
+  box-shadow: 0 calc(var(--u) * .4) calc(var(--u) * 1.1) rgba(80,60,120,.16); pointer-events: none; transition: opacity .4s; }
+#app[data-screen="title"] .rounds, #app[data-screen="result"] .rounds { opacity: 0; }
+.rounds i { --ss: calc(var(--u) * 3.4); width: var(--ss); height: var(--ss); display: block; }
+.rounds svg { width: 100%; height: 100%; display: block; overflow: visible; fill: #efe5d6; stroke: #e0cfb6; stroke-width: 1.5; }
+.rounds i.done svg { fill: #ffd34d; stroke: #f0a72e; }
+.rounds i.cur svg { fill: #fff3c4; stroke: #ffbf1f; stroke-width: 2.3; }
+.rounds i.cur { animation: starCur .9s ease-in-out infinite alternate; }
+@keyframes starCur { from { transform: scale(1.08); } to { transform: scale(1.32); } }
+/* a round's crown flying to the winner's chip (game.js crownTo) */
+.cards .crownfly { position: absolute; width: calc(var(--u) * 9); height: auto; z-index: 7; pointer-events: none;
+  filter: drop-shadow(0 calc(var(--u) * .55) calc(var(--u) * .7) rgba(176,110,20,.45)); }
+
 /* level up: between rounds, a banner with the new level and its letter (its sound is said) */
 .lvup { position: absolute; left: 50%; top: 42%; z-index: 30; display: grid; justify-items: center; gap: calc(var(--u) * 1.4); pointer-events: none;
   opacity: 0; transform: translate(-50%, -50%) scale(.4); transition: opacity .25s, transform .5s cubic-bezier(.2,.9,.3,1.4); }
@@ -690,7 +712,7 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
   .ribbon { top: calc(12px + env(safe-area-inset-top)); }
   /* listen-again buttons on the cards: 64 px (round 2; target card 17 px, reveal card 31 px at first) — the reveal card's
      hangs under the card's middle as before (game.js revealSlot nudges the card so it clears the "Your turn!" pill) */
-  .card .snd { font-size: 32px; bottom: -44px; }
+  .card .snd { font-size: 32px; bottom: -54px; }   /* (-44 covered the descenders of egg / gate / guitar: Croco 2차 1) */
   /* the target card's speaker beside the card, on its right edge at mid-height: hanging under the card it reached
      down over the croc's head */
   .card.tgt .snd { font-size: 32px; left: calc(100% - var(--cw) * .05); top: 50%; bottom: auto; transform: translateY(-50%); }
@@ -700,6 +722,10 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
   /* HUD labels */
   .glogo { left: calc(14px + env(safe-area-inset-left)); top: calc(14px + env(safe-area-inset-top)); }   /* (14: out of the rounded corner) */
   .lvtag { left: calc(14px + env(safe-area-inset-left)); top: calc(14px + env(safe-area-inset-top) + var(--u) * 11.25 + 6px); font-size: 12.5px; }   /* 6 px under the logo (16u wide = 11.25u high), was 2 px */
+  /* beside the logo, its middle on the logo's middle (16u × 11.25u): under it the row touched the reveal card's top */
+  #app.ready .rounds { left: calc(14px + env(safe-area-inset-left) + var(--u) * 16 + 8px); top: calc(14px + env(safe-area-inset-top) + var(--u) * 5.625 - 13px);
+    gap: 3px; padding: 5px 8px; }
+  .rounds i { --ss: 16px; }
   .player { bottom: calc(14px + env(safe-area-inset-bottom)); }
   .player.p1 { left: calc(12px + env(safe-area-inset-left)); }
   .player.p2 { right: calc(12px + env(safe-area-inset-right)); }

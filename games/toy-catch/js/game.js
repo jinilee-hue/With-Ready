@@ -141,6 +141,7 @@
     S.onResize = layout;
     S.resize();
     setupPlushes();
+    if (RD) fillTarget(RD[0].sound);                     // (the page's pill says "M": a With-Ready day's letter instead)
     buildTray();
     S.onTick.push(tick);
     S.start();
@@ -491,6 +492,7 @@
   const TG_U = 10.6, jellyCache = {};
   // phones held sideways only (tablets / PCs never match: css has the same query) — bigger play controls there
   const PHONE_L = matchMedia('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)');
+  const TG_GAP = 0.2;                                      // the space in "G g" (× font size; + the letters' own gap .055)
   const TG_PHONE = 54;                                     // css: .tg-letter .jelly 54 px tall on phones
   /* the game's pop-up words — GO! at each round, TIME'S UP! — in the same jelly letters (user: "게임에 들어가는 go
      텍스트들도 스타일 다 맞춰줘"; they were plain text with a white stroke): GO! the logo's yellow (the result title's),
@@ -511,7 +513,9 @@
   function targetJelly(L) {
     const u = Math.min(innerHeight / 100, innerWidth / 177.78), h = Math.round((PHONE_L.matches ? TG_PHONE : TG_U * u) * (window.devicePixelRatio || 1) * 1.25);
     const key = L + ':' + Math.round(h / 6);
-    return jellyCache[key] || (jellyCache[key] = jellyWord(L.toUpperCase() + L, JELLY[LETTER_JELLY[L] || 'pink'], { plate: false, H: h }));
+    // "G g", not "Gg" (feedback 2026-12-30, Toy Catch 3/4: "G와 g가 붙어 있음 · H와 h가 붙어 있음 — 간격 조정"): a space
+    // between the capital and the small letter, as on the machine's screen ("FIND G g")
+    return jellyCache[key] || (jellyCache[key] = jellyWord(L.toUpperCase() + ' ' + L, JELLY[LETTER_JELLY[L] || 'pink'], { plate: false, H: h, space: TG_GAP }));
   }
   /* the result's title: the logo's jelly letters, one gold-yellow jelly (the logo's Y — with the stars and the card's
      gold rim, fewer colours than the rainbow), straight on a blue ribbon (the plate is off: user "퍼펙트 같은건 리본형태가
@@ -846,7 +850,7 @@
   function setupPlushes() {
     for (const p of Object.values(G.all)) { if (p.root.parent) p.root.parent.remove(p.root); p.hold(false); p.st.cheer = 0; p.excite(0); }
     claw.setHolding(false);
-    if (RD) { placeRound(0); return; }
+    if (RD) { if (G.rdPlayed) { rdShuffle(); G.rdPlayed = false; } placeRound(0); return; }   // (a game was played: another order / seats)
     const shuffle = arr => arr.slice().sort(() => Math.random() - 0.5);
     const fixed = qs.get('kinds');
     let kinds;
@@ -924,15 +928,44 @@
      chute, the outer ones of the glass. `pop`: the new toys pop up out of the balls / onto the shelf */
   // (the front two sit up on the balls, not in them as the friends do: down at y 0.2 the balls covered the bottom of the
   // belly pictures — the girl's legs, half the egg)
-  const RD_SEATS = [{ x: -1.05, y: 0.52, z: 0.74, row: 'front' }, { x: 1.6, y: 0.52, z: 0.74, row: 'front' }];
+  // (2nd feedback 2026-12-30, Toy Catch 5: "인형 3개가 중앙에 밀집되어 있고 작음 — 팔을 흔들 때 뒤쪽 인형이 가려지지 않도록
+  // 인형 간 간격 확대, 앞 인형을 좌우로": the front two go out as far as the prize chute (left) and the glass (right) let
+  // them, the back one sits on the shelf in the middle of the gap, so a front toy waving its arms (its tap pose, a cheer)
+  // stays clear of the back toy's picture. Was x -1.05 / 1.6, back 0.28.)
+  const RD_SEATS = [{ x: -1.6, y: 0.52, z: 0.74, row: 'front' }, { x: 2.45, y: 0.52, z: 0.74, row: 'front' }];
+  /* which question comes when and which seat each toy takes (feedback 2026-12-30, Toy Catch 9: "다시 했을 때 문제 순서와
+     정답 위치 랜덤하게, 그리고 앞과 같지 않게"): the first game of a visit plays the sheet as written (question 1 first,
+     front-left / front-right / back as listed); every later game — PLAY AGAIN, or home and START — takes another question
+     order than the last game and puts each question's right toy on another seat than last time, the other two on the
+     seats left, at random. G.rdOrder[round] = question; G.rdSeat[question][toy] = seat (0 front-left, 1 front-right, 2 back). */
+  function rdShuffle() {
+    const n = RD.length, perm = (k) => { const a = [...Array(k).keys()]; for (let i = k - 1; i > 0; i--) { const j = Math.floor(G.rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    if (!G.rdOrder) { G.rdOrder = [...Array(n).keys()]; G.rdSeat = RD.map(() => [0, 1, 2]); return; }
+    const was = G.rdOrder.join();
+    let order = perm(n);
+    for (let k = 0; k < 20 && n > 1 && order.join() === was; k++) order = perm(n);
+    G.rdOrder = order;
+    G.rdSeat = G.rounds.map((q, qi) => {
+      const right = q.robots.findIndex(p => p.sound === q.sound), prev = G.rdSeat[qi][right];
+      const seat = [0, 1, 2].filter(x => x !== prev)[Math.floor(G.rand() * 2)];
+      const rest = perm(3).filter(x => x !== seat), out = [];
+      q.robots.forEach((p, i) => { out[i] = i === right ? seat : rest.shift(); });
+      return out;
+    });
+  }
   function placeRound(r, pop) {
     for (const p of Object.values(G.all)) { if (p.root.parent) p.root.parent.remove(p.root); p.hold(false); p.st.cheer = 0; p.excite(0); }
+    if (!G.rdOrder) rdShuffle();
     const back = machine.slots.find(s => s.row === 'back') || { y: 1.2, z: -1.02 };
-    const seats = [...RD_SEATS, { x: 0.28, y: back.y, z: back.z, row: 'back' }];
     const CH = machine.chute.box, WALL = machine.W / 2 - 0.02;
+    const L0 = CH.x1 + 0.03, R0 = WALL - 0.1;                                  // (the chute's wall · the glass, a little room for the prongs)
+    const half = G.rounds[0].robots[0].span[1] * PS;
+    const fl = Math.max(RD_SEATS[0].x, L0 + half), fr = Math.min(RD_SEATS[1].x, R0 - half);
+    const seats = [{ ...RD_SEATS[0], x: fl }, { ...RD_SEATS[1], x: fr }, { x: (fl + fr) / 2, y: back.y, z: back.z, row: 'back' }];
+    const q = G.rdOrder[r];
     G.inMachine = [];
-    G.rounds[r].robots.forEach((p, i) => {
-      const s = seats[i], lo = s.row === 'front' && s.x < CH.x1 + 1.5 ? CH.x1 + 0.03 : -WALL, hi = WALL;
+    G.rounds[q].robots.forEach((p, i) => {
+      const s = seats[G.rdSeat[q][i]], lo = s.row === 'front' && s.x < CH.x1 + 1.5 ? CH.x1 + 0.03 : -WALL, hi = WALL;
       const x = Math.min(hi - p.span[1] * PS, Math.max(lo - p.span[0] * PS, s.x));
       p.root.position.set(x, s.y, s.z); p.root.rotation.set(0, 0, 0); p.root.scale.setScalar(PS);
       p.home = { x, y: s.y, z: s.z, ry: 0, lo: lo - p.span[0] * PS, hi: hi - p.span[1] * PS };
@@ -1239,18 +1272,23 @@
     if (tok !== G.tok) return;
     S.shotTo(null, 800, tok); setTimeout(() => app.classList.remove('shot'), 450);
     app.classList.remove('inserting');
+    // the game's sounds first, and the HUD's letters set to the first one BEFORE the HUD shows (feedback 2026-12-30, Toy
+    // Catch 2: "Start를 누르면 위에 M이 나왔다가 본 문제가 나와요" — the pill still held the page's "M", or the last game's
+    // letter, until round 1 set it after the camera's push-in)
+    const base = (G.roundLetters || LETTERS).slice();
+    const order = (qs.get('order') || '').split(',').filter(x => base.includes(x));
+    G.targets = RD ? G.rdOrder.map(q => RD[q].sound) : order.length ? order : base.sort(() => Math.random() - 0.5);
+    if (RD) G.rdPlayed = true;                           // (the next game takes another order / seats — rdShuffle)
+    G.target = G.targets[0]; fillTarget(G.target);
+    buildTray();
     setScreen('game');
-    machine.setScreen(['LEVEL ' + G.level, 'READY TO PLAY!'], '#ffd23f');   // (the level this game is played at)
+    machine.setScreen([RD ? 'DAY ' + RD_WD[1] : 'LEVEL ' + G.level, 'READY TO PLAY!'], '#ffd23f');   // (the level this game is played at)
     G.score = 0; G.caught = []; G.round = -1; G.tries = 0; G.miss = 0; G.interacted = false; G.demoRan = false;   // (the round-1 guide again)
     G.streak = 0; G.praised = false;                     // (a new game: its first right friend is praised again — praiseOk)
     G.stats = { goes: 0, wrong: 0, misses: 0, t0: performance.now(), saved: false, level: G.level };
     resetScore();
     const coins = LV().coins;
     setTimeout(() => { if (tok === G.tok) addScore(coins); }, 500);   // this game's coins come in as the HUD shows
-    const base = (G.roundLetters || LETTERS).slice();
-    const order = (qs.get('order') || '').split(',').filter(x => base.includes(x));
-    G.targets = RD ? RD.map(q => q.sound) : order.length ? order : base.sort(() => Math.random() - 0.5);
-    buildTray();
     G.aimX = 0;
     await dolly(1, 1000);
     if (tok !== G.tok) return;
@@ -1277,6 +1315,12 @@
   }
   /* the panel's little screen in a round: the level over the sound to find */
   function findScreen(L) { machine.setScreen([RD ? 'DAY ' + RD_WD[1] : 'LEVEL ' + G.level, 'FIND ' + L.toUpperCase() + ' ' + L], '#ff8fd0'); }
+  /* the pill's letters and colours without the pop (set before the HUD shows; setTarget pops them in each round) */
+  function fillTarget(L) {
+    const pal = JELLY[LETTER_JELLY[L] || 'pink'];
+    $('#tgLetter').replaceChildren(targetJelly(L)); $('#tgLetter').setAttribute('aria-label', L.toUpperCase() + L);
+    ['--jt', '--jm', '--jl', '--jb', '--js', '--jd', '--jg'].forEach((k, i) => $('#target').style.setProperty(k, pal[i]));
+  }
   function setTarget(L) {
     const up = L.toUpperCase();
     // the letters and the speaker button as one set: jelly letters straight on the blue pill (no plate of their own —
@@ -1672,7 +1716,7 @@
     setTimeout(() => { if (tok === G.tok) S.tween(900, k => { if (tok === G.tok) fs.textContent = Math.round(total * k); }, 'out'); }, 700);
     // (the word under each friend in navy, its first letter in that letter's jelly colour — the HUD target's)
     $('#caught').innerHTML = G.targets.map((L, i) => {
-      const k = RD ? G.caught.find(kind => kind.startsWith(`rb${i}_`)) : G.caught.find(kind => G.all[kind].sound === L);
+      const k = RD ? G.caught.find(kind => kind.startsWith(`rb${G.rdOrder[i]}_`)) : G.caught.find(kind => G.all[kind].sound === L);
       return k ? `<div class="slot got"><img src="${G.icons[k]}" alt=""><em style="--lc:${JELLY[LETTER_JELLY[L] || 'pink'][3]}"><b>${G.all[k].word[0]}</b>${G.all[k].word.slice(1)}</em></div>` : `<div class="slot">${L}</div>`;
     }).join('');
     // LEVEL UP! (2+ stars): a sticker by the stars with the new level, popping in after them (css .res-level)
@@ -1787,7 +1831,7 @@
     for (const p of Object.values(G.all)) { if (p.root.parent) p.root.parent.remove(p.root); }
     setupPlushes();
     claw.set(claw.x, claw.HOME_Y, 0.15); claw.setGrip(claw.OPEN * 0.55);
-    machine.setScreen(['LEVEL ' + G.level, unitLabel()]);
+    machine.setScreen(RD ? ['WEEK ' + RD_WD[0], 'DAY ' + RD_WD[1]] : ['LEVEL ' + G.level, unitLabel()]);   // (as at boot)
     machine.coin.visible = false;
     resetScore();
     app.classList.remove('inserting');

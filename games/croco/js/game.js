@@ -62,8 +62,10 @@
   const SVG_SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5v5a1 1 0 0 0 1 1h3l4.4 3.7a.8.8 0 0 0 1.3-.6V5.4a.8.8 0 0 0-1.3-.6L7 8.5H4a1 1 0 0 0-1 1z"/><path d="M15.6 8.2a5 5 0 0 1 0 7.6M18.3 5.6a8.6 8.6 0 0 1 0 12.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
   const SVG_MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0" fill="none" stroke="#ff7d2e" stroke-width="2.2" stroke-linecap="round"/><path d="M12 17.5V21" stroke="#ff7d2e" stroke-width="2.2" stroke-linecap="round"/></svg>';
   const SVG_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+  // a rounded star for the With-Ready round row (#rounds)
+  const SVG_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.67l-5.5 2.88 1.05-6.12L3.1 9.1l6.15-.9z" stroke-linejoin="round"/></svg>';
 
-  const G = { screen: 'title', token: 0, busy: true, target: null, nextTarget: null, winner: null, lastTarget: null, teeth: [], pressed: new Set(), turn: 0, starter: 0, got: [[], []], idle: null, said: new Set(), level: 0, bootHowto: null, wins: {},
+  const G = { order: null, playAns: {}, lastPlayAns: null, finished: 0, screen: 'title', token: 0, busy: true, target: null, nextTarget: null, winner: null, lastTarget: null, teeth: [], pressed: new Set(), turn: 0, starter: 0, got: [[], []], idle: null, said: new Set(), level: 0, bootHowto: null, wins: {},
     jumpTold: false,          // the JUMP guide was shown in this round (once per round/level, on the first quiet turn)
     stat: null,               // this round's say turns: said / missed / jumped / skipped, cards lost on the trap, + its start time (progress record)
     praise: { n: [0, 0], run: [0, 0] },   // each player's words said right this round / run in a row: when praise is said (praiseOk)
@@ -482,6 +484,8 @@
     document.querySelectorAll('.player').forEach(p => p.classList.remove('win', 'lose', 'on'));
     $('#turn').classList.remove('show');
     if (!READY || G.round === 0) G.got = [[], []];   // With-Ready: the piles go on over the day's 8 rounds
+    if (READY && G.round === 0) readyPlay();        // With-Ready: a new play — its round order, crowns 0 : 0, the stars
+    if (READY) renderRounds();
     renderStack(0); renderStack(1);
     G.stat = { said: 0, missed: 0, jumped: 0, skipped: 0, lost: 0, t0: performance.now() };
     G.praise = { n: [0, 0], run: [0, 0] };            // praise counts from 0 each round (praiseOk)
@@ -493,9 +497,9 @@
     const pool = WORDS.map(w => w.w), traps = STEP().traps;
     let target;
     if (READY) {
-      target = READY[G.round][0];
+      target = RD()[0];
       G.nextTarget = null;
-      G.teeth = readyTeeth(READY[G.round]);
+      G.teeth = readyTeeth(RD());
     } else {
       do { target = pool[rand(pool.length)]; } while (pool.length > 1 && target === G.lastTarget);
       if (G.nextTarget) { target = G.nextTarget; G.nextTarget = null; }      // the word the intro's explanation used
@@ -560,11 +564,81 @@
         WORK.forEach(k => { if (prev[k] && prev[k] === t[k]) bad++; });
         if (t.indexOf(ans) === G.prevAns) bad += 10;
       }
+      if (G.lastPlayAns && t.indexOf(ans) === G.lastPlayAns[ans]) bad += 10;   // replay: not where it was last play
       if (bad < bestBad) { best = t; bestBad = bad; }
     }
     G.prevTeeth = best;
     G.prevAns = best.indexOf(ans);
+    G.playAns[ans] = G.prevAns;
     return best;
+  }
+
+  /* With-Ready, 2nd feedback (2026-12-30, PIVOT sheet Croco 2차):
+     - 7 "다시 했을 때 문제 순서와 정답 이빨 위치 랜덤하게, 그리고 앞과 같지 않게": the first play keeps the table's order
+       (the intro explains with round 1's word); every later play (Play Again, or START again from the title) shuffles the
+       8 rounds so that no round keeps its place from the play before, and each answer avoids the tooth it had then
+       (readyTeeth)
+     - 5 "한 라운드를 이기면 왕관을 얻게 … 마지막에 누가 이기는 지": a round's winner = the player who did NOT press the trap
+       tooth (the croc bit the other one); +1 crown on the chip by their name plate; most crowns after 8 rounds wins
+     - 2 · 6 the round row: 8 stars under the game logo (top left) — finished rounds filled, the one being played outlined
+       and pulsing, the rest pale */
+  const RD = () => READY[G.order ? G.order[G.round] : G.round];
+  function readyPlay() {
+    const n = READY.length, last = G.order;
+    let order = [...Array(n).keys()];
+    if (last) {
+      let best = null, bestBad = Infinity;
+      for (let k = 0; k < 400 && bestBad > 0; k++) {
+        const o = shuffle(order.slice()), bad = o.filter((r, i) => r === last[i]).length;
+        if (bad < bestBad) { best = o; bestBad = bad; }
+      }
+      order = best;
+    }
+    if (window.__test && Array.isArray(window.__test.order)) order = window.__test.order.slice();
+    G.order = order;
+    G.lastPlayAns = last ? G.playAns : null;      // each answer's tooth in the play before (readyTeeth avoids it)
+    G.playAns = {};
+    G.finished = 0;
+    G.wins[G.level] = [0, 0];
+    renderWins();
+  }
+  function renderRounds(pop = -1) {
+    const box = $('#rounds');
+    if (!box) return;
+    if (box.children.length !== READY.length) box.innerHTML = READY.map(() => `<i>${SVG_STAR}</i>`).join('');
+    [...box.children].forEach((s, k) => { s.className = k < G.finished ? 'done' : k === G.round ? 'cur' : ''; });
+    box.setAttribute('aria-label', `${Math.min(G.round + 1, READY.length)} / ${READY.length}`);
+    const s = pop >= 0 && box.children[pop];
+    if (s) {
+      s.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.5)', offset: 0.55 }, { transform: 'none' }], { duration: 560, easing: 'ease-out' });
+      const r = s.getBoundingClientRect();
+      FX.burst(r.left + r.width / 2, r.top + r.height / 2, { kind: 'stars', n: 10, speed: 0.5 });
+    }
+  }
+  /* the round's crown flies from the bitten card to the winner's chip, which counts it up */
+  async function crownTo(w, tok, from) {
+    G.wins[G.level] = G.wins[G.level] || [0, 0];
+    const chip = document.querySelector(`.player.p${w + 1} .wins .wchip.cur`) || document.querySelector(`.player.p${w + 1} .wins`);
+    const r = chip.getBoundingClientRect(), to = { x: r.left + r.width * 0.3, y: r.top + r.height / 2 };
+    const img = document.createElement('img');
+    img.className = 'crownfly';
+    img.src = 'assets/img/crown.webp';
+    img.alt = '';
+    img.style.left = from.x + 'px';
+    img.style.top = from.y + 'px';
+    $('#cards').appendChild(img);
+    A.sfxPlay('sparkle');
+    const dx = to.x - from.x, dy = to.y - from.y;
+    await img.animate([{ translate: '-50% -50%', scale: 0.3, opacity: 0 },
+      { translate: '-50% -50%', scale: 1.25, opacity: 1, offset: 0.25 },
+      { translate: `calc(-50% + ${dx * 0.5}px) calc(-50% + ${dy * 0.5 - 12 * u()}px)`, scale: 1, opacity: 1, offset: 0.62 },
+      { translate: `calc(-50% + ${dx}px) calc(-50% + ${dy}px)`, scale: 0.42, opacity: 1 }],
+      { duration: 1050, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {});
+    img.remove();
+    if (tok !== G.token) return;
+    G.wins[G.level][w]++;
+    renderWins([w]);
+    A.sfxPlay('ding');
   }
 
   function setTurn(p) {
@@ -914,6 +988,13 @@
     croc.glow(i, 0);
     await penalty(p, tok);                       // the trap's cost: 2 cards off the bitten player's pile
     if (tok !== G.token) return;
+    if (READY) {                                 // With-Ready: the round goes to the other player — a crown, a star
+      const cr = card.getBoundingClientRect();
+      await crownTo(1 - p, tok, { x: cr.left + cr.width / 2, y: cr.top + cr.height * 0.1 });
+      if (tok !== G.token) return;
+      G.finished = G.round + 1;
+      renderRounds(G.round);
+    }
     // the word that bit, once more (user: "마지막 걸린 단어 다시 한번 음가랑 단어 읽어주고"): its sound, then the word
     await sayWord(G.target, card, tok);
     if (tok !== G.token) return;
@@ -931,8 +1012,8 @@
       startRound();
       return;
     }
-    const [n0, n1] = G.got.map(g => g.length);
-    showResult(n0 > n1 ? 0 : n1 > n0 ? 1 : -1, tok, p);         // more cards wins; the same number = a tie
+    const [n0, n1] = READY ? G.wins[G.level] : G.got.map(g => g.length);
+    showResult(n0 > n1 ? 0 : n1 > n0 ? 1 : -1, tok, p);         // more cards (With-Ready: crowns) wins; the same = a tie
   }
   /* the trap's cost (user 2026-11-22: the game needs a cost, and the cards decide the winner): the bitten player loses
      2 cards, or as many as the pile has — the top ones fly off it and fade, a "−2" pops over it, with the bite's snap.
@@ -979,7 +1060,7 @@
     G.winner = winner;
     applyPicks();
     const wl = G.wins[G.level] = G.wins[G.level] || [0, 0];
-    [0, 1].filter(won).forEach(k => wl[k]++);
+    if (!READY) [0, 1].filter(won).forEach(k => wl[k]++);       // (With-Ready: counted round by round, crownTo)
     // the round in the shared record: level, who won (0 = a tie), each player's cards, the cards lost on the trap, who
     // pressed it, safe teeth pressed, words said right / not, seconds
     const st = G.stat || { said: 0, missed: 0, jumped: 0, skipped: 0, lost: 0, t0: performance.now() };
@@ -991,7 +1072,7 @@
     G.last = st;                                 // this round's stats (the last result), for QA
     G.stat = null;
     planNext(st);
-    setTimeout(() => { if (tok === G.token) renderWins([0, 1].filter(won)); }, 650);
+    if (!READY) setTimeout(() => { if (tok === G.token) renderWins([0, 1].filter(won)); }, 650);
     setRibbon(winner + 1);
     A.sfxPlay('fanfare');
     FX.pop(window.innerWidth * 0.25, window.innerHeight * 0.6, 60);
