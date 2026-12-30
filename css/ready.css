@@ -2,7 +2,7 @@
    Look = With Family concept D ("Cards"): grey page, white rounded canvas, tall gradient cards with a picture / friend popping
    out of the top, dark navy pills, Outfit + Pretendard. Structure and content are its own (user: "디자인 스타일은 가져가더라도
    구성이나 내용은 with family와 달라"). Screens so far: title → sign in → home (empty until the home layout is decided). */
-@font-face { font-family: 'Lilita One'; src: url('../assets/fonts/LilitaOne.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Poly Teachers'; font-weight: 700; src: url('../assets/fonts/PolyTeachers-Bold.woff2') format('woff2'); font-display: swap; }   /* logo tile letters (FPR guide font, OFL); was Lilita One until 2026-12-30 */
 
 :root {
   --bg: #eceef3; --canvas: #ffffff; --ink: #1c2032; --ink2: #5b6178; --soft: #9ba1b5; --line: #e8ebf2; --chip: #f2f4f8;

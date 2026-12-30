@@ -29,7 +29,7 @@ window.WRBrand = (() => {
     animation: land ${T / 3}s cubic-bezier(.3, .7, .4, 1) infinite; }
   .bg { position: absolute; inset: 0; z-index: -1; display: block; background: radial-gradient(120% 95% at 30% 12%, var(--a), var(--b) 58%, var(--d));
     animation: show ${T}s linear infinite; animation-delay: calc((var(--i) - 3) * ${T / 3}s); }
-  .l { position: absolute; z-index: 0; display: block; font: 400 calc(var(--s) * .22)/1 'Lilita One', 'Fredoka', sans-serif; color: rgba(255, 255, 255, .4);
+  .l { position: absolute; z-index: 0; display: block; font: 700 calc(var(--s) * .22)/1 'Poly Teachers', 'Fredoka', sans-serif; color: rgba(255, 255, 255, .4);
     left: var(--x); top: 100%; animation: drift 6s linear infinite; animation-delay: var(--dl); }
   .chs { position: absolute; inset: 0; clip-path: polygon(-60% -300%, 160% -300%, 160% 0%, 100% 0%, 100% 73%, 99.48% 78.27%, 97.94% 83.33%, 95.45% 88.00%, 92.09% 92.09%, 88.00% 95.45%, 83.33% 97.94%, 78.27% 99.48%, 73% 100%, 27% 100%, 21.73% 99.48%, 16.67% 97.94%, 12.00% 95.45%, 7.91% 92.09%, 4.55% 88.00%, 2.06% 83.33%, 0.52% 78.27%, 0% 73%, 0% 0%, -60% 0%); pointer-events: none; }
   .ch { position: absolute; display: block; left: -2%; bottom: -4%; width: 104%; height: auto; max-width: none; transform-origin: 50% 100%; transform: translateY(112%);
@@ -96,8 +96,9 @@ window.WRBrand = (() => {
       const l = document.createElement('link'); l.rel = 'stylesheet';
       l.href = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap'; document.head.appendChild(l);
     }
-    if (![...document.fonts].some(f => f.family.replace(/['"]/g, '') === 'Lilita One')) {
-      const s = document.createElement('style'); s.textContent = `@font-face { font-family: 'Lilita One'; src: url('${BASE}assets/fonts/LilitaOne.woff2') format('woff2'); }`; document.head.appendChild(s);
+    // tile letters: Poly Teachers, the FPR guide font (OFL, license in assets/fonts/PolyTeachers-OFL.txt); was Lilita One until 2026-12-30
+    if (![...document.fonts].some(f => f.family.replace(/['"]/g, '') === 'Poly Teachers')) {
+      const s = document.createElement('style'); s.textContent = `@font-face { font-family: 'Poly Teachers'; font-weight: 700; src: url('${BASE}assets/fonts/PolyTeachers-Bold.woff2') format('woff2'); }`; document.head.appendChild(s);
     }
   }
   const tag = (kind, size, tone, word) => `<wr-brand kind="${kind}" size="${size}" tone="${tone || 'light'}"${word ? ` word="${word}"` : ''}></wr-brand>`;
