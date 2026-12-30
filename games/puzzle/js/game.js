@@ -409,7 +409,7 @@
   }
   async function startGame() {
     S.unlock(); S.startBgm(); S.sfx('start'); S.stopVoice();
-    G.sttWanted = true; sttIfNeeded();   // the on-device backup recogniser loads while the first puzzle plays (only without the server)
+    G.sttWanted = true; sttIfNeeded();   // the on-device backup recogniser loads while the first puzzle plays (not while the server judges)
     const tok = ++G.tok;
     starting = true;
     clearInterval(ambient);
@@ -1025,11 +1025,7 @@
         return j.verdict === 'ok' ? 'ok' : j.verdict === 'wrong' ? 'wrong' : 'unclear';
       }
       if (Q.has('log')) console.log('phonics-api failed -> on-device', r.reason, r.status || '');
-      // the server couldn't this time (expired token, busy, too many tries — GAME-SPEECH.md): whisper isn't fetched while
-      // the server judges, so it starts loading now; this word gets no star (never a pass on a sound), the next ones use it
-      if (STT.state !== 'ready') { STT.preload(); return null; }
     }
-    if (STT.state === 'off') STT.preload();
     return dev();
   }
   async function chant(w) {
@@ -1323,20 +1319,20 @@
     if (history.length > 1) history.back(); else { window.close(); setTimeout(() => location.reload(), 150); }
   });
   document.addEventListener('pointerdown', () => S.unlock(), { once: true });
-  // Phonics Ready opens the game with its login token after # (GAME-SPEECH.md): the words go to the Ready server, which adds
-  // the service key. No key on this device and none stored (no setKey: an expired token would stay); the key button hides
-  const readyToken = new URLSearchParams(location.hash.slice(1)).get('token');
-  if (readyToken) { PhonicsAPI.base = 'https://phonics-ready.polarislabs.ai.kr/phonics'; PhonicsAPI.key = readyToken; }
-  // whisper (~51 MB) only when the server can't judge — from START on, and again whenever the server's state changes
-  function sttIfNeeded() { const s = PhonicsAPI.status(); if (G.sttWanted && s !== 'on' && s !== 'unknown') STT.preload(); }
+  // GAME-SPEECH.md (the Phonics Ready developer's guide): Phonics Ready opens the game with its login token after # — the
+  // words go to the Phonics Ready server, which adds phonics-api's key (no key on this device, none stored). No token, or the
+  // server can't judge (401 · 413 · 429 · 502 · 503): the on-device whisper. Whisper (~51 MB) isn't fetched while the server can.
+  const token = new URLSearchParams(location.hash.slice(1)).get('token');
+  if (token) {
+    PhonicsAPI.base = 'https://phonics-ready.polarislabs.ai.kr/phonics';
+    PhonicsAPI.key = token;
+  }
+  $('#btnKey').style.display = 'none';
+  function sttIfNeeded() { if (G.sttWanted && (!token || !['on', 'unknown'].includes(PhonicsAPI.status()))) STT.preload(); }
   addEventListener('phonicsapi:status', sttIfNeeded);
-  // phonics-api key: entered once per device (kit dialog); the dot shows who judges the words
-  const keyBtn = $('#btnKey');
-  if (readyToken) keyBtn.style.display = 'none';
-  const showApi = () => { keyBtn.dataset.api = PhonicsAPI.status(); };
-  addEventListener('phonicsapi:status', showApi);
-  keyBtn.addEventListener('click', async () => { S.unlock(); S.sfx('tap'); await PhonicsAPI.keyDialog(); showApi(); });
-  PhonicsAPI.init().then(showApi);
+  const analyze = PhonicsAPI.analyze;
+  PhonicsAPI.analyze = async (...a) => { const r = await analyze(...a); if (!r.ok) STT.preload(); return r; };
+  if (token) PhonicsAPI.init();
 
   // ── QA hooks ────────────────────────────────────────────────────────────────────────────────────────────
   /** put the top tray piece (or piece i) in place through the real drag path */
