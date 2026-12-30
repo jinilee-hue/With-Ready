@@ -584,12 +584,12 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
   gap: calc(var(--u) * .45); padding: calc(var(--u) * .75) calc(var(--u) * 1.2); border-radius: 999px; background: rgba(255,255,255,.92);
   box-shadow: 0 calc(var(--u) * .4) calc(var(--u) * 1.1) rgba(80,60,120,.16); pointer-events: none; transition: opacity .4s; }
 #app[data-screen="title"] .rounds, #app[data-screen="result"] .rounds { opacity: 0; }
-.rounds i { --ss: calc(var(--u) * 3.4); width: var(--ss); height: var(--ss); display: block; }
-.rounds svg { width: 100%; height: 100%; display: block; overflow: visible; fill: #efe5d6; stroke: #e0cfb6; stroke-width: 1.5; }
-.rounds i.done svg { fill: #ffd34d; stroke: #f0a72e; }
-.rounds i.cur svg { fill: #fff3c4; stroke: #ffbf1f; stroke-width: 2.3; }
-.rounds i.cur { animation: starCur .9s ease-in-out infinite alternate; }
-@keyframes starCur { from { transform: scale(1.08); } to { transform: scale(1.32); } }
+/* the stars = Phonics Puzzle's candy star (user 2026-12-30: "진행중인 라운드 표시는 다 별로 통일해" → "puzzle에 있는걸로";
+   assets/img/ui/clear_star.svg, copied), dim until the round is over; lit ones a little softer than Puzzle's ("채도가 좀더
+   낮아야 … 배경이랑 맞춰서": the onsen's pastel creams) */
+.rounds i { --ss: calc(var(--u) * 3.4); width: var(--ss); height: var(--ss); display: block;
+  background: url(../assets/img/ui/clear_star.svg) center / contain no-repeat; filter: grayscale(1) brightness(1.2) opacity(.45); transition: filter .2s; }
+.rounds i.done { filter: saturate(.72) brightness(1.06) drop-shadow(0 calc(var(--u) * .25) calc(var(--u) * .3) rgba(150,90,30,.25)); }
 /* a round's crown flying to the winner's chip (game.js crownTo) */
 .cards .crownfly { position: absolute; width: calc(var(--u) * 9); height: auto; z-index: 7; pointer-events: none;
   filter: drop-shadow(0 calc(var(--u) * .55) calc(var(--u) * .7) rgba(176,110,20,.45)); }

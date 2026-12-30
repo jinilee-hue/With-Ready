@@ -63,7 +63,6 @@
   const SVG_MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0" fill="none" stroke="#ff7d2e" stroke-width="2.2" stroke-linecap="round"/><path d="M12 17.5V21" stroke="#ff7d2e" stroke-width="2.2" stroke-linecap="round"/></svg>';
   const SVG_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
   // a rounded star for the With-Ready round row (#rounds)
-  const SVG_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.67l-5.5 2.88 1.05-6.12L3.1 9.1l6.15-.9z" stroke-linejoin="round"/></svg>';
 
   const G = { order: null, playAns: {}, lastPlayAns: null, finished: 0, screen: 'title', token: 0, busy: true, target: null, nextTarget: null, winner: null, lastTarget: null, teeth: [], pressed: new Set(), turn: 0, starter: 0, got: [[], []], idle: null, said: new Set(), level: 0, bootHowto: null, wins: {},
     jumpTold: false,          // the JUMP guide was shown in this round (once per round/level, on the first quiet turn)
@@ -605,7 +604,7 @@
   function renderRounds(pop = -1) {
     const box = $('#rounds');
     if (!box) return;
-    if (box.children.length !== READY.length) box.innerHTML = READY.map(() => `<i>${SVG_STAR}</i>`).join('');
+    if (box.children.length !== READY.length) box.innerHTML = READY.map(() => '<i></i>').join('');   // (the star: css, Phonics Puzzle's)
     [...box.children].forEach((s, k) => { s.className = k < G.finished ? 'done' : k === G.round ? 'cur' : ''; });
     box.setAttribute('aria-label', `${Math.min(G.round + 1, READY.length)} / ${READY.length}`);
     const s = pop >= 0 && box.children[pop];

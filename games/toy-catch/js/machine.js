@@ -458,6 +458,9 @@
     sg.rotation.x = -0.55;
     mesh(rbox(1.15, 0.56, 0.12, 0.06), M.plastic('#c49af0', { rough: 0.35 }), sg, [0, 0.28, 0]);
     mesh(new T.PlaneGeometry(1.0, 0.44), new T.MeshBasicMaterial({ map: scrTex, toneMapped: false }), sg, [0, 0.28, 0.063], { cast: false });
+    // taken off the panel (PIVOT's 2nd feedback 2026-12-30, Toy Catch 8 "텍스트 삭제" → user: "전광판을 아예 삭제해"): hidden, not
+    // removed — phones still size START by its place (game.js layout, Box3 counts hidden parts)
+    sg.visible = false;
     // coin slot
     // (the slit runs across, so a coin going in shows its face to the player; a candy rim round it lights up as a coin
     // goes in — slotFlash)

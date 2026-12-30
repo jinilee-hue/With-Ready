@@ -492,7 +492,7 @@
   const TG_U = 10.6, jellyCache = {};
   // phones held sideways only (tablets / PCs never match: css has the same query) — bigger play controls there
   const PHONE_L = matchMedia('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)');
-  const TG_GAP = 0.2;                                      // the space in "G g" (× font size; + the letters' own gap .055)
+  const TG_GAP = 0.14;                                     // the space in "G g" (× font size; + the letters' own gap .055) — 0.2 read too wide (user 2026-12-30), 0.1 touched again
   const TG_PHONE = 54;                                     // css: .tg-letter .jelly 54 px tall on phones
   /* the game's pop-up words — GO! at each round, TIME'S UP! — in the same jelly letters (user: "게임에 들어가는 go
      텍스트들도 스타일 다 맞춰줘"; they were plain text with a white stroke): GO! the logo's yellow (the result title's),
@@ -1642,7 +1642,7 @@
     const anim = fly.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${sr.left + sr.width / 2 - p0.x}px, ${sr.top + sr.height / 2 - p0.y}px) scale(${endH / hh})` }], { duration: 650, easing: 'cubic-bezier(.5,0,.3,1)' });
     await anim.finished.catch(() => {});
     fly.remove();
-    slot.innerHTML = `<img src="${G.icons[p.kind]}" alt="${p.word}">`; slot.classList.add('got'); slot.classList.remove('now');
+    slot.setAttribute('aria-label', p.word); slot.classList.add('got'); slot.classList.remove('now');   // (the round's star lights up)
     A.sfxPlay('sparkle');
   }
 

@@ -25,8 +25,10 @@
   const HD = { w: 0.70, h: 0.33, d: 0.52, r: 0.11 };                    // head
   const ANT = { x: 0.21, h: 0.09, tilt: 0.38, ball: 0.048 };            // antennae on the head's top corners
   const ARM = { r: 0.072, len: 0.17, x: B.w / 2 + 0.035, y: 0.80 };    // shoulder pivot (arms hang from it)
-  const SCR = { w: 0.74, h: 0.58, r: 0.07 };                            // the belly screen (picture area)
-  const BEZ = { w: 0.84, h: 0.68, r: 0.11 };                            // its white frame
+  /* the belly screen as big as the body's front allows (PIVOT's 2nd feedback 2026-12-30, Toy Catch 7: "보기 이미지가 작아요 →
+     이미지 최대한 확대 … 전자판처럼"): the frame reaches the body's rounded edges (sunk into them, no gap at the sides) */
+  const SCR = { w: 0.84, h: 0.66, r: 0.08 };                            // the belly screen (picture area)
+  const BEZ = { w: 0.92, h: 0.74, r: 0.11 };                            // its coloured frame
   const yBodyTop = B.y0 + B.h, yNeckTop = yBodyTop + NECK.h, yHeadTop = yNeckTop + HD.h;
   const yAntTop = yHeadTop + ANT.h * Math.cos(ANT.tilt) + ANT.ball;
   /* 1.5 tall (×1.15 a friend's 1.3): PIVOT's 2nd round of feedback 2026-12-30, Toy Catch 6 — "인형 크기 키우기" */
@@ -78,17 +80,46 @@
     return (geoCache[key] = g);
   }
 
-  /* the belly screen: a soft white-to-sky glow with the word's picture in the middle (drawn when its image has loaded;
-     an opaque, unlit picture — no sorting with the machine's glass, true colours like the friends' pictures) */
+  /* the belly screen: the machine panel's little LCD (navy, a faint grid, a soft glow — machine.js drawScreen) with the
+     word's picture filling it: the picture's own drawn part (its alpha box, not the square with its margins) is fitted to
+     the screen, and a soft white glow round it keeps dark parts (shoes, hair) apart from the navy. Drawn when its image
+     has loaded; an opaque, unlit picture — no sorting with the machine's glass, true colours like the friends' pictures */
+  const LCD = !/[?&]scr=white(&|$)/.test(location.search);   // (?scr=white: the old white screen, enlarged — to compare)
+  function picBox(im) {
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+      if (d[(y * c.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    return x1 < 0 ? { x: 0, y: 0, w: c.width, h: c.height } : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  }
   function screenTex(pic) {
-    const W = 512, H = Math.round(W * SCR.h / SCR.w);
+    const W = 640, H = Math.round(W * SCR.h / SCR.w);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
     const paint = (im) => {
-      const grd = g.createRadialGradient(W / 2, H * 0.42, H * 0.12, W / 2, H / 2, W * 0.62);
-      grd.addColorStop(0, '#ffffff'); grd.addColorStop(1, '#e6f2ff');
-      g.fillStyle = grd; g.fillRect(0, 0, W, H);
-      if (im) { const s = H * 0.96; g.drawImage(im, (W - s) / 2, (H - s) / 2, s, s); }
+      if (LCD) {
+        g.fillStyle = '#101a3a'; g.fillRect(0, 0, W, H);
+        const glow = g.createRadialGradient(W / 2, H / 2, H * 0.08, W / 2, H / 2, W * 0.6);
+        glow.addColorStop(0, 'rgba(95,242,255,0.22)'); glow.addColorStop(1, 'rgba(95,242,255,0)');
+        g.fillStyle = glow; g.fillRect(0, 0, W, H);
+        g.strokeStyle = 'rgba(80,140,255,0.16)'; g.lineWidth = 2;
+        const step = W / 20;
+        for (let x = step; x < W; x += step) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+        for (let y = step; y < H; y += step) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+      } else {
+        const grd = g.createRadialGradient(W / 2, H * 0.42, H * 0.12, W / 2, H / 2, W * 0.62);
+        grd.addColorStop(0, '#ffffff'); grd.addColorStop(1, '#e6f2ff');
+        g.fillStyle = grd; g.fillRect(0, 0, W, H);
+      }
+      if (im) {
+        const b = picBox(im), k = Math.min(W * 0.9 / b.w, H * 0.9 / b.h), w = b.w * k, h = b.h * k;
+        if (LCD) { g.shadowColor = 'rgba(255,255,255,0.95)'; g.shadowBlur = 16; }
+        g.drawImage(im, b.x, b.y, b.w, b.h, (W - w) / 2, (H - h) / 2, w, h);
+        g.shadowBlur = 0;
+      }
     };
     paint(null);
     const tex = new T.CanvasTexture(cv);
@@ -150,12 +181,12 @@
     }
     // body + the belly screen in its white frame
     add(rbox(B.w, B.h, B.d, B.r), mBody, model, [0, B.y0 + B.h / 2, 0]);
-    const yScr = B.y0 + B.h * 0.47;
-    add(rrect(BEZ.w, BEZ.h, BEZ.r, 0.025, 0.012), mFrame, model, [0, yScr, B.d / 2 - 0.022]);
+    const yScr = B.y0 + B.h / 2;
+    add(rrect(BEZ.w, BEZ.h, BEZ.r, 0.07, 0.012), mFrame, model, [0, yScr, B.d / 2 - 0.067]);
     const scr = add(rrect(SCR.w, SCR.h, SCR.r), new T.MeshBasicMaterial({ map: screenTex(o.pic), toneMapped: false }), model, [0, yScr, B.d / 2 + 0.017], { cast: false });
     P.screen = scr;
-    // little lights on the shoulders' front edge, above the frame
-    for (const s of [-1, 1]) add(SPH, mAcc, model, [s * 0.36, yBodyTop - 0.035, B.d / 2 - 0.01], { scale: [0.03, 0.03, 0.02] });
+    // little lights on the shoulders, on the body's top (the bigger frame took their place on the front edge)
+    for (const s of [-1, 1]) add(SPH, mAcc, model, [s * 0.36, yBodyTop - 0.004, B.d / 2 - 0.07], { scale: [0.03, 0.02, 0.03] });
     // arms on shoulder pivots (they swing: cheering, waving, dangling while held)
     const arms = [-1, 1].map(s => {
       const g = new T.Group(); g.position.set(s * ARM.x, ARM.y, 0); model.add(g);
