@@ -133,6 +133,13 @@
         G.all[kind] = p; G.icons[kind] = p.icon;
         return p;
       }) }));
+      // the how-to demo's own robots: a sample question, never one of the day's (TOY_READY.demo — 4th feedback 2026-12-31)
+      const D = TOY_READY.demo;
+      if (D) G.demoRobots = [D.front[0], D.front[1], D.back].map((w, i) => {
+        const kind = `rbd_${w}`, p = Robot.build({ kind, word: w, sound: w[0], pic: TOY_READY.pics[w], color: i });
+        G.all[kind] = p; G.icons[kind] = p.icon;
+        return p;
+      });
     }
     setBar(85);
     spot = makeSpot(); machine.group.add(spot.group);
@@ -972,16 +979,17 @@
   function placeRound(r, pop) {
     for (const p of Object.values(G.all)) { if (p.root.parent) p.root.parent.remove(p.root); p.hold(false); p.st.cheer = 0; p.excite(0); }
     if (!G.rdOrder) rdShuffle();
+    const demo = r === 'demo';                                                 // (the how-to demo's sample robots, seats as listed)
     const back = machine.slots.find(s => s.row === 'back') || { y: 1.2, z: -1.02 };
     const CH = machine.chute.box, WALL = machine.W / 2 - 0.02;
     const L0 = CH.x1 + 0.03, R0 = WALL - 0.1;                                  // (the chute's wall · the glass, a little room for the prongs)
     const half = G.rounds[0].robots[0].span[1] * PS;
     const fl = Math.max(RD_SEATS[0].x, L0 + half), fr = Math.min(RD_SEATS[1].x, R0 - half);
     const seats = [{ ...RD_SEATS[0], x: fl }, { ...RD_SEATS[1], x: fr }, { x: (fl + fr) / 2, y: back.y, z: back.z, row: 'back' }];
-    const q = G.rdOrder[r];
+    const q = demo ? -1 : G.rdOrder[r];
     G.inMachine = [];
-    G.rounds[q].robots.forEach((p, i) => {
-      const s = seats[G.rdSeat[q][i]], lo = s.row === 'front' && s.x < CH.x1 + 1.5 ? CH.x1 + 0.03 : -WALL, hi = WALL;
+    (demo ? G.demoRobots : G.rounds[q].robots).forEach((p, i) => {
+      const s = seats[demo ? i : G.rdSeat[q][i]], lo = s.row === 'front' && s.x < CH.x1 + 1.5 ? CH.x1 + 0.03 : -WALL, hi = WALL;
       const x = Math.min(hi - p.span[1] * PS, Math.max(lo - p.span[0] * PS, s.x));
       p.root.position.set(x, s.y, s.z); p.root.rotation.set(0, 0, 0); p.root.scale.setScalar(PS);
       p.home = { x, y: s.y, z: s.z, ry: 0, lo: lo - p.span[0] * PS, hi: hi - p.span[1] * PS };
@@ -1295,7 +1303,7 @@
     const order = (qs.get('order') || '').split(',').filter(x => base.includes(x));
     G.targets = RD ? G.rdOrder.map(q => RD[q].sound) : order.length ? order : base.sort(() => Math.random() - 0.5);
     if (RD) G.rdPlayed = true;                           // (the next game takes another order / seats — rdShuffle)
-    G.target = G.targets[0]; fillTarget(G.target);
+    G.target = G.targets[0]; fillTarget(!G.taught && !NOHINT && RD && G.demoRobots ? TOY_READY.demo.sound : G.target);   // (the how-to demo comes first: its sample sound)
     buildTray();
     setScreen('game');
     machine.setScreen([RD ? 'DAY ' + RD_WD[1] : 'LEVEL ' + G.level, 'READY TO PLAY!'], '#ffd23f');   // (the level this game is played at)
@@ -2031,7 +2039,11 @@
   let demoAnim = null;
   async function teachDemo(tok) {
     G.taught = true; G.demoRan = true;
-    const L = G.targets[0], mine = G.inMachine.filter(p => p.sound === L);
+    // a With-Ready day: the sample question's robots pop in instead of round 1's, so the glove never shows a real answer
+    // (4th feedback 2026-12-31, Toy Catch 1: "학생이 문제를 풀기 전에 정답이 미리 노출" → /a/ ax · ball · cat)
+    const RDD = RD && G.demoRobots ? TOY_READY.demo : null;
+    if (RDD) { await placeRound('demo', true); if (tok !== G.tok) return; }
+    const L = RDD ? RDD.sound : G.targets[0], mine = G.inMachine.filter(p => (RDD ? p.word === RDD.answer : p.sound === L));
     if (!mine.length) return nextRound(tok);
     // (of two friends with the sound, the one further from the claw: the stick has a way to go)
     const p = mine.reduce((a, b) => (Math.abs(b.x - claw.x) > Math.abs(a.x - claw.x) ? b : a));
@@ -2126,6 +2138,7 @@
     if (G.score !== LV().coins) { G.score = LV().coins; resetScore(); }   // (demoOff above: the level's coins, not the demo's)
     G.stats = { goes: 0, wrong: 0, misses: 0, t0: performance.now(), saved: false, level: G.level };   // (the record starts at round 1)
     G.aimX = claw.x;
+    if (RD && G.demoRobots) { placeRound(0, true).then(() => { if (tok === G.tok) nextRound(tok); }); return; }   // (the day's robots replace the sample's)
     nextRound(tok);
   }
   function demoOff() {

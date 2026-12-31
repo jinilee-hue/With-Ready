@@ -39,10 +39,12 @@
      묻혀") was about the old mid pastels (#7fdcc5 …), the balls' own colours: these are lighter and greyer than any ball, and the
      colour that tells the three toys apart stays saturated on the screen frame, neck, feet, shoulders and ear bolts; accent =
      the candy balls on the antennae, hands and shoulder lights */
+  // card = the belly screen behind the picture (4th feedback 2026-12-31, Toy Catch 2: "로봇 카드를 하얗게 하니, 하얀 오브젝트들은
+  // 묻히게 되어서 흰색이 아닌 로봇 색깔에 맞는 연한 색" — PIVOT's swatches 민트 화이트 #F2FCF9 · 라벤더 화이트 #F5F0FA · 블루 화이트 #F1F7FE)
   const COLORS = [
-    { body: '#6fd6bb', trim: '#14b8a6', frame: '#2cc9b4', accent: '#ffc21a' },   // mint
-    { body: '#84b6ff', trim: '#3b82f6', frame: '#4f93ff', accent: '#ff5fa8' },   // sky
-    { body: '#b496ff', trim: '#8b5cf6', frame: '#9b6dff', accent: '#ffc21a' },   // lavender
+    { body: '#6fd6bb', trim: '#14b8a6', frame: '#2cc9b4', accent: '#ffc21a', card: '#f2fcf9' },   // mint
+    { body: '#84b6ff', trim: '#3b82f6', frame: '#4f93ff', accent: '#ff5fa8', card: '#f1f7fe' },   // sky
+    { body: '#b496ff', trim: '#8b5cf6', frame: '#9b6dff', accent: '#ffc21a', card: '#f5f0fa' },   // lavender
   ];
 
 
@@ -98,7 +100,7 @@
     }
     return x1 < 0 ? { x: 0, y: 0, w: c.width, h: c.height } : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
   }
-  function screenTex(pic) {
+  function screenTex(pic, card) {
     const W = 640, H = Math.round(W * SCR.h / SCR.w);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
@@ -113,7 +115,7 @@
         for (let x = step; x < W; x += step) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
         for (let y = step; y < H; y += step) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
       } else {
-        g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+        g.fillStyle = card || '#ffffff'; g.fillRect(0, 0, W, H);
       }
       if (im) {
         const b = picBox(im), k = Math.min(W * 0.9 / b.w, H * 0.9 / b.h), w = b.w * k, h = b.h * k;
@@ -184,7 +186,7 @@
     add(rbox(B.w, B.h, B.d, B.r), mBody, model, [0, B.y0 + B.h / 2, 0]);
     const yScr = B.y0 + B.h / 2;
     add(rrect(BEZ.w, BEZ.h, BEZ.r, 0.07, 0.012), mFrame, model, [0, yScr, B.d / 2 - 0.067]);
-    const scr = add(rrect(SCR.w, SCR.h, SCR.r), new T.MeshBasicMaterial({ map: screenTex(o.pic), toneMapped: false }), model, [0, yScr, B.d / 2 + 0.017], { cast: false });
+    const scr = add(rrect(SCR.w, SCR.h, SCR.r), new T.MeshBasicMaterial({ map: screenTex(o.pic, col.card), toneMapped: false }), model, [0, yScr, B.d / 2 + 0.017], { cast: false });
     P.screen = scr;
     // little lights on the shoulders, on the body's top (the bigger frame took their place on the front edge)
     for (const s of [-1, 1]) add(SPH, mAcc, model, [s * 0.36, yBodyTop - 0.004, B.d / 2 - 0.07], { scale: [0.03, 0.02, 0.03] });
