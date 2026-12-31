@@ -14,7 +14,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe7ee; }
-body { font-family: var(--font); color: var(--ink); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+body { font-family: var(--font); color: var(--ink); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: pan-x pan-y; }   /* (was manipulation: it allows pinch zoom — no zoom in a game, 2026-12-31) */
 button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #app { position: fixed; inset: 0; overflow: hidden; }
 /* chomp: one downward thump (no trembling: user didn't want shaking) */
@@ -784,3 +784,8 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
   .rotate-hint p { margin: 0; font: 800 20px/1.3 var(--font, system-ui), system-ui, sans-serif; letter-spacing: .02em; }
 }
 @keyframes rhTurn { 0%, 18% { transform: rotate(0deg); } 50%, 78% { transform: rotate(90deg); } 100% { transform: rotate(0deg); } }
+
+/* Android: no backdrop blur (2026-12-31, a Samsung phone: the frosted panes came out pink and an icon inside one as a grey blob in a
+   purple box — the phone's GPU fails on backdrop-filter; filters elsewhere, the locked week signs', drew fine). The class comes from
+   the one-line script in index.html <head>; iPhone, iPad and PC keep the frosted glass. */
+.android * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

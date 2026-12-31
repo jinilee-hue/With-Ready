@@ -838,3 +838,8 @@ img { -webkit-user-drag: none; user-select: none; }
 #app.ready .clear-stars.n4 i:nth-child(2) { rotate: -5deg; translate: 0 0; }
 #app.ready .clear-stars.n4 i:nth-child(3) { rotate: 5deg; translate: 0 0; }
 #app.ready .clear-stars.n4 i:nth-child(4) { display: block; rotate: 14deg; translate: 0 calc(2.4 * var(--u)); }
+
+/* Android: no backdrop blur (2026-12-31, a Samsung phone: the frosted panes came out pink and an icon inside one as a grey blob in a
+   purple box — the phone's GPU fails on backdrop-filter; filters elsewhere, the locked week signs', drew fine). The class comes from
+   the one-line script in index.html <head>; iPhone, iPad and PC keep the frosted glass. */
+.android * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

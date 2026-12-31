@@ -2,7 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>/Android/i.test(navigator.userAgent) && document.documentElement.classList.add('android');   /* (css: no backdrop blur on Android) */
+document.addEventListener('gesturestart', e => e.preventDefault());   /* no pinch zoom (iOS ignores user-scalable=no): zoomed in, a game's own touch handling left no way back out (2026-12-31) */</script>
 <title>Poly Phonics</title>
 <meta name="description" content="Poly Phonics — 5세 유치부 입학 예비생을 위한 콘텐츠 플랫폼 (POLY)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,8 +12,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="css/ready.css?v=20261231a">
-<link rel="stylesheet" href="css/home.css?v=20261231a">
+<link rel="stylesheet" href="css/ready.css?v=20261231c">
+<link rel="stylesheet" href="css/home.css?v=20261231b">
 </head>
 <body>
 <main class="wr" id="app"></main>

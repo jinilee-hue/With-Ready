@@ -753,3 +753,10 @@
   .wsheet .rail { padding: 26px 16px 8px; }
   .wsheet .rail .card { width: clamp(96px, calc((100vh - 106px) / 1.06), 230px) !important; width: clamp(96px, calc((100dvh - 106px) / 1.06), 230px) !important; }
 }
+
+/* Android: no backdrop blur (2026-12-31, a Samsung phone: the frosted panes came out pink and an icon inside one as a grey blob in a
+   purple box — the phone's GPU fails on backdrop-filter; filters elsewhere, the locked week signs', drew fine). The class comes from
+   the one-line script in index.html <head>; iPhone, iPad and PC keep the frosted glass. */
+.android * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.android .home.winter :is(.seg, .hchip, .hout) { background: rgba(255, 255, 255, .72); }   /* (without the blur the map shows through: a milkier pane) */
+.android .home.winter .seg button:not(.on) .ic3d { filter: none; opacity: .85; }   /* (the icon that broke: no filter layer of its own inside the pane) */

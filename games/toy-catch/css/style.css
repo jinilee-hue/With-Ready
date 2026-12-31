@@ -616,3 +616,8 @@ button { font-family: inherit; border: 0; padding: 0; background: none; cursor: 
   .rotate-hint p { margin: 0; font: 800 20px/1.3 var(--font, system-ui), system-ui, sans-serif; letter-spacing: .02em; }
 }
 @keyframes rhTurn { 0%, 18% { transform: rotate(0deg); } 50%, 78% { transform: rotate(90deg); } 100% { transform: rotate(0deg); } }
+
+/* Android: no backdrop blur (2026-12-31, a Samsung phone: the frosted panes came out pink and an icon inside one as a grey blob in a
+   purple box — the phone's GPU fails on backdrop-filter; filters elsewhere, the locked week signs', drew fine). The class comes from
+   the one-line script in index.html <head>; iPhone, iPad and PC keep the frosted glass. */
+.android * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

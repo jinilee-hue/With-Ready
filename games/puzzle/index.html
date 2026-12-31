@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<script>/Android/i.test(navigator.userAgent) && document.documentElement.classList.add('android');   /* (css: no backdrop blur on Android) */
+document.addEventListener('gesturestart', e => e.preventDefault());   /* no pinch zoom (iOS ignores user-scalable=no): zoomed in, a game's own touch handling left no way back out (2026-12-31) */</script>
 <title>Phonics Puzzle</title>
 <link rel="stylesheet" href="css/font.css?v=wr1230a">
 <link rel="stylesheet" href="css/font-ko.css?v=f86c6c2b">
-<link rel="stylesheet" href="css/style.css?v=wr1230m">
+<link rel="stylesheet" href="css/style.css?v=wr1231a">
 <link rel="stylesheet" href="../ai-notice.css?v=1">
 <!-- the "turn your phone sideways" hint is for phones only: an iPad's narrow Split View / Slide Over pane looks like an
      upright phone to the CSS query, so a screen whose short side is over 500 px (every tablet) never shows it -->

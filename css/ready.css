@@ -34,6 +34,9 @@
 :root[data-tex="clay"][data-bg="2"] { --bg-road: url('../assets/img/bg/road-2.webp?v=6'); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
+/* no pinch / double-tap zoom (2026-12-31: zoomed in on home, a game then opened in the player took every touch — no way to zoom back
+   out, the close button off screen); scrolling and the map's own drag stay */
+html { touch-action: pan-x pan-y; }
 body { background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: hidden; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -245,3 +248,6 @@ svg.fill { fill: currentColor; stroke: none; }
   .lcol { gap: 6px; } .field, .lbtn { height: 40px; } .lbtn.go { margin-top: 2px; }
   .lnote { font-size: 12px; line-height: 1.4; margin-top: 2px; }
 }
+/* phones sideways with the browser's bars (≤ 360 px tall): the note under the button sits left, the AI notice right — centred, the two ran
+   into each other (217 px: on top of each other; 320 px: the notice's pane over the end of the second line) */
+@media (max-height: 360px) { #app[data-s="login"] .lnote { text-align: left; } }
