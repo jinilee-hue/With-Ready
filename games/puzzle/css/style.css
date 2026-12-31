@@ -644,6 +644,14 @@ img { -webkit-user-drag: none; user-select: none; }
 @keyframes micOn { 50% { filter: brightness(1.15); } }
 .mic.think::before { opacity: 1; transform: none; border-color: var(--green) transparent var(--green) transparent; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+/* the recogniser's first download, at a say turn: what the child said waits for it; the ring fills (game.js judgeSpeech) */
+.mic.prep { filter: saturate(.75); }
+.mic.prep::before { animation: prepBreathe 1.6s ease-in-out infinite; }
+@keyframes prepBreathe { 50% { opacity: .5; } }
+.mic.prep::before { opacity: 1; transform: none; border: 0; transition: none;
+  background: conic-gradient(var(--green) calc(var(--pr, 0) * 360deg), var(--white-a70) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - .7 * var(--u)), #000 calc(100% - .7 * var(--u) + .5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - .7 * var(--u)), #000 calc(100% - .7 * var(--u) + .5px)); }
 .mic.idle { filter: saturate(.75); }
 .mic.ok { background: radial-gradient(130% 80% at 50% -6%, var(--white-a70) 0 40%, var(--white-a0) 52%), linear-gradient(var(--gold-hi), var(--gold) 50%, var(--star-deep)); box-shadow: 0 calc(.5 * var(--u)) 0 var(--gold-ink), 0 calc(.9 * var(--u)) calc(1 * var(--u)) var(--shadow); animation: bump .5s cubic-bezier(.2, 1.8, .4, 1); }
 .mic:active { transform: translateY(calc(.4 * var(--u))); }

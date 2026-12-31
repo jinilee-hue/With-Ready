@@ -479,6 +479,14 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
   transform: scale(calc(1 + var(--lv) * .5)); opacity: calc(.35 + var(--lv) * .65); transition: transform .08s, opacity .08s; }
 .mic::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: calc(var(--ms) * .05) solid rgba(255,154,77,.6); animation: listenRing 1.2s ease-out infinite; }
 .mic.listen { transform: scale(1); }
+/* the recogniser's first download, at a say turn: what the child said waits for it; the ring fills (game.js judgeWord) */
+.mic.prep::before { transform: none; opacity: 1; border: 0; transition: none;
+  background: conic-gradient(#ff9a4d calc(var(--pr, 0) * 360deg), rgba(255,154,77,.25) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ms) * .07), #000 calc(100% - var(--ms) * .07 + .5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--ms) * .07), #000 calc(100% - var(--ms) * .07 + .5px)); }
+.mic.prep::after { animation: none; opacity: 0; }
+.mic.prep::before { animation: prepBreathe 1.6s ease-in-out infinite; }
+@keyframes prepBreathe { 50% { opacity: .5; } }
 /* (no microphone: the say turn is skipped with no card — phonics-kit rule F3; the old tap-the-mic button is gone) */
 /* JUMP (phonics-kit rule F0, 2026-11-22): skip saying this word — no card for it. Phonics Match's say-card button: a green
    circle (#a6ea6f → #4fbf43, a #339132 rim at the bottom), the white 'jumping child' line icon, jump-in as the turn starts

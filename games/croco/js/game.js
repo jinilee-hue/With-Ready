@@ -123,6 +123,7 @@
     if (croc.ready && window.__croco) {
       if (READY) { croc.setOff(DOWN); croc.resetTeeth(0, DOWN); }   // With-Ready: the 4 teeth out of play, from the start
       $('#loading').classList.add('done'); bootIntro(); window.__ready = true;
+      G.sttWanted = true; sttIfNeeded();     // no token: the on-device recogniser starts coming on the title already (was: at the first tap)
     } else setTimeout(waitCroc, 50);
   })();
   const cvCroc = $('#croc');
@@ -800,7 +801,8 @@
   const PH = Object.assign({}, window.CROCO_PH || {}, Object.fromEntries(Object.values(RW).filter(w => w.ph).map(w => [w.w, w.ph])));   // + With-Ready words (ready-words.js ph)
   const scripted = () => !!(window.__test && window.__test.heard != null);
   const apiOk = word => !!(window.PhonicsAPI && PhonicsAPI.usable() && PH[word]);
-  const devOk = () => !!(window.STT && STT.state === 'ready');
+  // the recogniser still loading counts: the child says the word now and it's judged when the model is here (judgeWord)
+  const devOk = () => !!(window.STT && (STT.state === 'ready' || STT.state === 'loading'));
   const canJudge = word => scripted() || apiOk(word) || devOk();
   // for whisper: peak-normalised, 0.25 s of silence each side (Eye Catch Mic.prepare)
   function forDevice(pcm) {
@@ -809,6 +811,7 @@
     for (let i = 0; i < pcm.length; i++) out[pad + i] = pcm[i] * g;
     return out;
   }
+  const STT_WAIT = 180000;   // the longest wait for the recogniser's first download at a say turn
   async function judgeWord(word, heard) {
     if (scripted()) return heard === true || heard === 'ok' ? 'ok' : heard === 'miss' || heard === 'other' ? heard : null;
     const pcm = Mic.lastPcm;
@@ -827,6 +830,15 @@
       if (Q.has('log')) console.log('phonics-api failed -> on-device', r.reason, r.status || '');
     }
     if (!window.STT || STT.state === 'off' || STT.state === 'error') return null;
+    // first visit: the recogniser (~55 MB) may still be coming — what the child said waits for it, the download shown as a
+    // ring on the mic (2026-12-31: the turn was skipped after 8 s — "음성판정 안된다" on phones). JUMP still ends the wait.
+    if (STT.state === 'loading') {
+      const mc = $('#mic'), ring = () => mc.style.setProperty('--pr', (.06 + .84 * STT.progress).toFixed(3));
+      mc.classList.add('prep'); ring(); const t = setInterval(ring, 250);
+      await Promise.race([STT.whenReady(STT_WAIT), S.cutP]);
+      clearInterval(t); mc.classList.remove('prep');
+      if (S.jumped) return null;
+    }
     const v = await STT.judge(forDevice(pcm16), word, rivals);         // null: it failed / timed out → can't judge
     const text = STT.last && STT.last.text || '';
     G.lastJudge = { by: 'device', word, verdict: v, text, ms: STT.last && STT.last.ms };
@@ -897,12 +909,8 @@
       // can't judge: no mic, or neither phonics-api nor the on-device recogniser — the say turn is skipped, no card.
       // (QA: scripted listens need no microphone, as before; __test.mic = false still means none)
       const micOk = scripted() ? window.__test.mic !== false : Mic.ready();
-      // no server judge and the recogniser still loading: wait for it ~8 s at most — JUMP works meanwhile
-      if (micOk && !scripted() && !apiOk(word) && window.STT) {
-        if (STT.state === 'off') STT.preload();
-        if (STT.state === 'loading') { showJump(); await Promise.race([STT.whenReady(8000), S.cutP]); }
-        if (!live()) return false;
-      }
+      // no server judge: make sure the recogniser is coming (still loading → the child speaks now, judgeWord waits for it)
+      if (micOk && !scripted() && !apiOk(word) && window.STT && STT.state === 'off') STT.preload();
       if (!micOk || !canJudge(word)) { out = 'skipped'; return false; }
       showJump();
       mic.classList.add('listen');

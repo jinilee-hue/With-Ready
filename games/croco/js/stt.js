@@ -27,7 +27,7 @@
       const d = e.data;
       if (d.type === 'ready') { STT.state = 'ready'; readyFns.splice(0).forEach(f => f(true)); }
       else if (d.type === 'error') { STT.state = 'error'; console.warn('stt load failed', d.error); readyFns.splice(0).forEach(f => f(false)); }
-      else if (d.type === 'progress') { STT.progress = d.total ? d.loaded / d.total : 0; }
+      else if (d.type === 'progress') { STT.progress = Math.min(1, d.loaded / Math.max(d.total, 4.1e7)); }   // (the worker adds each model file as it starts: over the ~41 MB of model files, so the share only grows)
       else if (d.type === 'checked') { const f = waiting.get(d.id); waiting.delete(d.id); f && f(d.error ? null : d.r); }
     };
     worker.onerror = (e) => { STT.state = 'error'; console.warn('stt worker', e.message); readyFns.splice(0).forEach(f => f(false)); };

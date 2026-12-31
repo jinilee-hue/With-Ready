@@ -1025,14 +1025,27 @@
     if (r.kind === 'silence') return 'silence';
     mic.className = 'mic think';
     const pcm = await Mic.prepare(r.pcm, r.sr);
-    const v = await judgeSpeech(pcm, w);
+    const v = await judgeSpeech(pcm, w, mic);
     if (Q.has('log')) console.log('heard', v, STT.last);
     return v;
   }
   /** the company phonics-api first (key on this device), the on-device whisper as backup — Eye Catch's rule */
-  async function judgeSpeech(pcm16k, target) {
+  const STT_WAIT = 180000;   // the longest wait for the recogniser's first download at a say turn
+  async function judgeSpeech(pcm16k, target, mic) {
     const rv = WORDS.map(x => x.w).filter(x => x !== target);
-    const dev = () => STT.judge(pcm16k, target, rv);   // (only when the server can't judge)
+    // (only when the server can't judge). First visit: the recogniser (~55 MB) may still be coming when the child speaks —
+    // keep what was said and judge it the moment it's here, with the download shown as a ring on the mic (2026-12-31: it gave
+    // up after 20 s and the mic just vanished — "음성판정 안된다" on phones; 30 Mbps takes ~36 s, 10 Mbps ~90 s). JUMP still skips.
+    const dev = async () => {
+      if (mic && STT.state === 'loading') {
+        mic.className = 'mic prep';
+        const ring = () => mic.style.setProperty('--pr', (.06 + .84 * STT.progress).toFixed(3));
+        ring(); const t = setInterval(ring, 250);
+        await STT.whenReady(STT_WAIT);
+        clearInterval(t); mic.style.setProperty('--pr', 1); mic.className = 'mic think';
+      }
+      return STT.judge(pcm16k, target, rv);
+    };
     if (window.PhonicsAPI && PhonicsAPI.usable()) {
       const r = await PhonicsAPI.analyze(PhonicsAPI.encodeWav(pcm16k, 16000), target);
       if (r.ok) {
@@ -1371,5 +1384,6 @@
   }
   window.__pp = { G, E, READY, startGame, showTitle, startPuzzle, solveOne, beginDrag, moveDrag, endDrag, gameEnd, levelClear: gameEnd, LEVELS, LESSONS, lesson: () => LES, words: () => WORDS, run: () => run, fake, judgeSpeech, setFace, openBook, turnBook, earnStar, openDecor, closeDecor, decals: () => decals };
   showTitle();
+  G.sttWanted = true; sttIfNeeded();   // no token: the on-device recogniser starts coming on the title already (was: at START)
   window.__ready = true;
 })();
