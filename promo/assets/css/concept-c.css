@@ -607,6 +607,8 @@ button.g:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--c-n
 .g-label { display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px 10px 16px; border-radius: 16px; border: var(--bd); box-shadow: var(--hard-sm); font-family: var(--f-disp); font-weight: 400; font-size: clamp(22px, 2.3vw, 28px); rotate: -2deg; }
 .g-label .ic { width: 26px; height: 26px; }
 .group-head p { font-size: 15px; color: var(--c-muted); font-weight: 600; }
+.group-head p b { color: var(--c-navy); font-weight: 800; }   /* G-Learning legend labels (user 2026-12-31): one line on PC, two on phones */
+@media (max-width: 767px) { .group-head .gh-sep { display: none; } }
 
 .player { display: grid; grid-template-columns: 1.75fr 1fr; gap: 14px; padding: 14px; border-radius: 30px; border: var(--bd); background: var(--c-navy); box-shadow: 8px 8px 0 var(--c-yellow), 8px 8px 0 var(--bw) var(--c-navy); }
 .screen { position: relative; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: var(--c-navy-900); border: 2px solid var(--c-white-a20); }
