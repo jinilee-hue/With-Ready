@@ -237,3 +237,11 @@ svg.fill { fill: currentColor; stroke: none; }
   .ai-notice.peek { animation: aiPeek 5.6s ease both; }
 }
 @keyframes aiPeek { 0% { opacity: 0; visibility: visible; } 8%, 86% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+/* phones sideways with the browser's bars showing (~217–300 px tall, user 2026-12-31: Samsung Internet): a flatter sign-in card so the
+   logo, the ID field, the button and both note lines all fit; if it still overflows it starts at the top (safe) instead of cutting it */
+@media (max-height: 300px) {
+  .lcard { padding: 8px 24px; justify-content: safe center; align-content: safe center; }
+  .lhead { margin: 0 0 4px; } .lhead wr-brand { --s: 34px; --w: 20px; }
+  .lcol { gap: 6px; } .field, .lbtn { height: 40px; } .lbtn.go { margin-top: 2px; }
+  .lnote { font-size: 12px; line-height: 1.4; margin-top: 2px; }
+}

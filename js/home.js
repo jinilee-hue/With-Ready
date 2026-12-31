@@ -542,7 +542,11 @@ window.WRHome = (() => {
   }
   // the row's ← → (for a mouse) sit under the cards, in the middle — on every row (user 2026-12-22)
   const RNAV = `<div class="rnav"><button class="rn" data-d="-1" aria-label="이전">${IC.prev}</button><button class="rn" data-d="1" aria-label="다음">${IC.next}</button></div>`;
-  const fitRail = () => { const r = $('#hRail'); if (!r) return; r.classList.remove('fits'); r.classList.toggle('fits', /^w/.test(r.dataset.k || '') && r.scrollWidth <= r.clientWidth + 2); };
+  // fits = the cards' own span fits between the rail's paddings (scrollWidth also counts the ::after end spacer, so a row with room
+  // to spare at 1280 px still read as overflowing and sat left: 32 / 52 px — ego check 2026-12-30)
+  const fitRail = () => { const r = $('#hRail'); if (!r) return; r.classList.remove('fits'); const k = r.children; if (!/^w/.test(r.dataset.k || '') || !k.length) return;
+    const cs = getComputedStyle(r), span = k[k.length - 1].getBoundingClientRect().right - k[0].getBoundingClientRect().left;
+    r.classList.toggle('fits', span <= r.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 2); };
   addEventListener('resize', fitRail);
   // the white pill under WEEKLY / PLAY ZONE takes the chosen tab's own place and width (user 2026-12-30: "weekly 박스가 커" —
   // a half-width pill spilled 19 px into PLAY ZONE and sat on its icon); measured again whenever a tab changes size (the font
@@ -922,7 +926,7 @@ window.WRHome = (() => {
   }
   function fit({ phone: p, size }) {
     phone = p; if (!root) return;
-    size($('#hBrand'), p ? 30 : 40);   // "With Phonics Ready" is long: a smaller lock-up on phones so the header fits
+    size($('#hBrand'), p ? 30 : innerWidth < 900 && innerHeight > 520 ? 34 : 40);   // a smaller lock-up on phones and upright tablets so the header fits
     fitTV();
     if (view === 'week' && MAP && !listOpen && $('#road')) layoutMap();
     if (view === 'week' && WK === 'winter') wFit();

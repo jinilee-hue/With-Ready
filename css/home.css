@@ -76,8 +76,8 @@
 .rail::after { content: ''; flex: none; width: 1px; }   /* end room for the last card's friend (the gap before it) */
 /* big cards (user 2026-12-22), as big as the height allows with the ← → under the row still on screen: the header and the menu / week tiles
    take ~410px (menu, tiles); a week's own screen has no tiles above (~320px) */
-.rail .card { flex: none; width: clamp(180px, min(36vw, calc((100vh - 426px) / 1.06)), 460px); scroll-snap-align: start; }   /* no vertical scroll (user 2026-12-22): sized so the row and its ← → fit the height */
-.secs.wt .rail .card { width: clamp(240px, min(36vw, calc((100vh - 450px) / 1.06)), 460px); }   /* the week tiles + letter chips are taller */
+.rail .card { flex: none; width: clamp(180px, min(36vw, calc((100vh - 426px) / 1.06)), 460px); width: clamp(180px, min(36vw, calc((100dvh - 426px) / 1.06)), 460px); scroll-snap-align: start; }   /* no vertical scroll (user 2026-12-22): sized so the row and its ← → fit the height */
+.secs.wt .rail .card { width: clamp(240px, min(36vw, calc((100vh - 450px) / 1.06)), 460px); width: clamp(240px, min(36vw, calc((100dvh - 450px) / 1.06)), 460px); }   /* the week tiles + letter chips are taller */
 .rail.dragging { scroll-snap-type: none; cursor: grabbing; }
 .rail.dragging .card { pointer-events: none; }
 
@@ -509,7 +509,7 @@
 
 /* the sheet (winter): a week's or a menu's content rising from the bottom over the scene (user 2026-12-24: "누르면 밑에 팝업이 올라오는
    형태", both views). A size container: the cards are as big as its height allows, with room above them for the friend leaning out. */
-.home.winter .secs.wsheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; height: clamp(330px, 62%, 640px); display: flex; flex-direction: column;
+.home.winter .secs.wsheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; height: min(100%, clamp(330px, 62%, 640px)); display: flex; flex-direction: column;
   border-radius: 34px 34px 0 0; background: var(--canvas); box-shadow: 0 -24px 60px -20px rgba(20, 40, 80, .45); container-type: size;
   transform: translateY(105%); transition: transform .7s cubic-bezier(.2, .9, .25, 1); }
 .home.winter .secs.wsheet.up { transform: none; }
@@ -697,10 +697,10 @@
   .home.winter .seg button { height: 42px; min-width: 118px; font-size: 18px; padding: 0 14px; } .home.winter .seg button svg { width: 20px; height: 20px; }
   .home.winter .hchip { height: 44px; padding: 0 16px 0 14px; font-size: 17px; } .home.winter .hout { width: 44px; height: 44px; }
   .home.winter .seg button .ic3d { width: 26px; height: 26px; } .home.winter .hchip .ic3d, .home.winter .hout .ic3d { width: 24px; height: 24px; }
-  .ms-row { --mh: 30vh; bottom: 8%; } .mscene.open .ms-row { opacity: 0; pointer-events: none; }   /* no room above the sheet: the menus wait under it */ .mf { display: none; }
+  .ms-row { --mh: 30vh; --mh: 30dvh; bottom: 8%; } .mscene.open .ms-row { opacity: 0; pointer-events: none; }   /* no room above the sheet: the menus wait under it */ .mf { display: none; }
   .land .gb .new.pin { bottom: auto; top: 16%; left: auto; right: -4%; translate: none; width: 52px; }   /* too short above the box: the pin sits on its lid corner */
   .secs[class*=" m-"] > .whead { display: none; }   /* too short for a title row: the picked icon's name says it */
-  .rail .card, .secs.wt .rail .card { width: clamp(130px, calc((100vh - 184px) / 1.06), 230px) !important; }
+  .rail .card, .secs.wt .rail .card { width: clamp(130px, calc((100vh - 184px) / 1.06), 230px) !important; width: clamp(130px, calc((100dvh - 184px) / 1.06), 230px) !important; }
   .tvb { margin-top: 18px; }
   .whead.wnavs { margin: 5px 0 26px; } .secs[class*=" m-"] > .whead { margin-top: 10px; } .wn { width: 52px; height: 52px; border-radius: 16px; } .wn svg { width: 24px; height: 24px; } .wtitle h2 { font-size: 22px; } .wsub { font-size: 12px; }
   .htop { padding: 10px 20px 8px; }
@@ -730,4 +730,26 @@
 @media (max-height: 520px) and (max-width: 720px) {   /* small phones landscape (iPhone SE 667×375): WEEKLY / PLAY ZONE pushed the logout off the right edge (ego check 2026-12-30) */
   .home.winter .seg button { font-size: 16px; padding: 0 10px; gap: 6px; min-width: 0; }
   .home.winter .hchip { padding: 0 12px 0 10px; font-size: 16px; }
+  .sh-days button { padding: 0 8px; } .sh-top { gap: 10px; }   /* the week sheet's ✕ ran 15 px off the right edge */
+}
+/* tablets upright and other 600–900 px wide windows (not phones sideways): WEEKLY / PLAY ZONE + the Day tabs made both rows too
+   wide — the logout and the sheet's ✕ ran off the right edge on an iPad (ego check 2026-12-30). The top bar gets a little smaller
+   (home.js fit: brand 34) and the Day tabs take a row of their own under the week's title, centred. */
+@media (min-width: 600.02px) and (max-width: 899.98px) and (min-height: 520.02px) {
+  .htop { padding: 18px 20px 12px; gap: 12px; }
+  .home.winter .seg button { height: 50px; min-width: 0; font-size: 20px; padding: 0 14px 0 12px; gap: 7px; } .home.winter .seg button .ic3d { width: 28px; height: 28px; }
+  .home.winter .hchip { height: 50px; padding: 0 14px 0 12px; font-size: 18px; } .home.winter .hout { width: 50px; height: 50px; }
+  .home.winter .hchip .ic3d, .home.winter .hout .ic3d { width: 26px; height: 26px; }
+  .sh-top:has(.sh-days) { flex-wrap: wrap; } .sh-top:has(.sh-days)::after { content: ''; order: 8; flex-basis: 100%; }
+  .sh-top:has(.sh-days) .sh-lts { margin-right: auto; } .sh-days { order: 9; margin: 12px auto 0; }
+}
+/* phones sideways with the browser's bars showing (user 2026-12-31: Samsung Internet with its address bar and bottom toolbar leaves
+   ~217 px — the 330 px week sheet ran off the top, title, Day tabs and ✕ gone). 100vh there is the height WITHOUT the bars, so the
+   card sizes above also read 100dvh (the height you can see). Very short: a flat sheet head and smaller cards so all of it fits. */
+@media (max-height: 300px) {
+  .sh-top, .sh-top:has(.sh-lts) { padding: 8px 10px 0 16px; gap: 8px; }
+  .sh-tt h2 { font-size: 20px; } .sh-sub { font-size: 11px; } .sh-top .sh-lts, .sh-top:has(.sh-days) .sh-lts { height: 30px; }
+  .sh-days button { height: 30px; font-size: 13px; padding: 0 8px; } .sh-x { width: 38px; height: 38px; }
+  .wsheet .rail { padding: 26px 16px 8px; }
+  .wsheet .rail .card { width: clamp(96px, calc((100vh - 106px) / 1.06), 230px) !important; width: clamp(96px, calc((100dvh - 106px) / 1.06), 230px) !important; }
 }
