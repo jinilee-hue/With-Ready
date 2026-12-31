@@ -69,7 +69,8 @@
   // a compound may come back split ("Pop corn."): two words heard side by side count as one
   const said = (w, text) => {
     const ws = words(text), all = ws.concat(ws.slice(1).map((x, i) => ws[i] + x));
-    return all.includes(w) || (SAME[w] || []).some(x => all.includes(x));
+    // a hyphenated word (yo-yo) as the letters alone: words() splits "Yo-yo" into yo + yo, the pair above makes "yoyo" (2026-12-31: yo-yo never passed)
+    return all.includes(w) || all.includes(String(w).toLowerCase().replace(/[^a-z0-9]/g, '')) || (SAME[w] || []).some(x => all.includes(x));
   };
 
   STT.judge = async function (pcm16k, target, rivals) {
