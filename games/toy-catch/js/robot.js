@@ -40,11 +40,12 @@
      colour that tells the three toys apart stays saturated on the screen frame, neck, feet, shoulders and ear bolts; accent =
      the candy balls on the antennae, hands and shoulder lights */
   // card = the belly screen behind the picture (4th feedback 2026-12-31, Toy Catch 2: "로봇 카드를 하얗게 하니, 하얀 오브젝트들은
-  // 묻히게 되어서 흰색이 아닌 로봇 색깔에 맞는 연한 색" — PIVOT's swatches 민트 화이트 #F2FCF9 · 라벤더 화이트 #F5F0FA · 블루 화이트 #F1F7FE)
+  // 묻히게 되어서 흰색이 아닌 로봇 색깔에 맞는 연한 색" — PIVOT's swatches 민트 화이트 #F2FCF9 · 라벤더 화이트 #F5F0FA · 블루 화이트 #F1F7FE;
+  // too faint to see, so the user's own swatches 2026-12-31: 연한 민트 #D5F1EA · 연한 라벤더 #E4D9F4 · 연한 블루 #D8E7FA)
   const COLORS = [
-    { body: '#6fd6bb', trim: '#14b8a6', frame: '#2cc9b4', accent: '#ffc21a', card: '#f2fcf9' },   // mint
-    { body: '#84b6ff', trim: '#3b82f6', frame: '#4f93ff', accent: '#ff5fa8', card: '#f1f7fe' },   // sky
-    { body: '#b496ff', trim: '#8b5cf6', frame: '#9b6dff', accent: '#ffc21a', card: '#f5f0fa' },   // lavender
+    { body: '#6fd6bb', trim: '#14b8a6', frame: '#2cc9b4', accent: '#ffc21a', card: '#d5f1ea' },   // mint
+    { body: '#84b6ff', trim: '#3b82f6', frame: '#4f93ff', accent: '#ff5fa8', card: '#d8e7fa' },   // sky
+    { body: '#b496ff', trim: '#8b5cf6', frame: '#9b6dff', accent: '#ffc21a', card: '#e4d9f4' },   // lavender
   ];
 
 
